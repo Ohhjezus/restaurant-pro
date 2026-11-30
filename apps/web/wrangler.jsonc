@@ -2,6 +2,9 @@
   // Serves the static Next.js export (out/) on Cloudflare.
   "name": "restaurant-pro-web",
   "compatibility_date": "2025-01-01",
+  "routes": [
+    { "pattern": "demo.burmadigital.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
