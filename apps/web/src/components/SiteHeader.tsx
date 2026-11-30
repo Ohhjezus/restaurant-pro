@@ -1,0 +1,47 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { restaurant } from "@/data/restaurant";
+
+const links = [
+  { href: "/menu/", label: "Menu" },
+  { href: "/about/", label: "About" },
+  { href: "/gallery/", label: "Gallery" },
+  { href: "/faq/", label: "FAQ" },
+  { href: "/contact/", label: "Contact" },
+];
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="absolute inset-x-0 top-0 z-30">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 text-white">
+        <Link href="/" className="font-display text-xl font-semibold">
+          Sunset <span className="text-sun-300">Kitchen</span>
+        </Link>
+        <div className="hidden items-center gap-7 text-sm md:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="opacity-85 transition hover:opacity-100">{l.label}</Link>
+          ))}
+          <span className="rounded-full border border-white/25 px-2.5 py-1 text-xs opacity-80" title="Thai, Chinese and Russian coming soon">EN</span>
+          <Link href="/book/" className="rounded-full bg-sun-500 px-5 py-2.5 font-semibold transition hover:bg-sun-600">Book a table</Link>
+        </div>
+        <button className="rounded-lg p-2 md:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
+        </button>
+      </nav>
+      {open && (
+        <div className="mx-4 rounded-2xl bg-white p-4 shadow-xl md:hidden">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="block rounded-lg px-3 py-3 text-ink-900 hover:bg-sand-100" onClick={() => setOpen(false)}>{l.label}</Link>
+          ))}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <a href={restaurant.phoneHref} className="rounded-full border border-sea-900 px-4 py-3 text-center font-semibold text-sea-900">📞 Call</a>
+            <Link href="/book/" className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white">Book</Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

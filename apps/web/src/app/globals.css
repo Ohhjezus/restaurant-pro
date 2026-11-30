@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* ── Design system: Sunset Kitchen ──
+   sea (deep teal) · sun (warm orange) · sand (cream) · ink (text) */
+@theme {
+  --color-sea-950: #0b2a33;
+  --color-sea-900: #12404c;
+  --color-sea-800: #1a5363;
+  --color-sea-100: #e3eef0;
+  --color-sun-600: #d4612a;
+  --color-sun-500: #e8743b;
+  --color-sun-300: #f6b48a;
+  --color-sand-50: #fdf9f3;
+  --color-sand-100: #f8efe2;
+  --color-sand-200: #efe0c8;
+  --color-ink-900: #1c2326;
+  --color-ink-600: #55626a;
+  --color-leaf-600: #2f7a45;
+  --color-leaf-100: #e5f3e8;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--color-sand-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+/* Subtle wave pattern used behind hero and section breaks */
+.bg-waves {
+  background-image: radial-gradient(circle at 20% 0%, rgba(246, 180, 138, 0.35), transparent 45%),
+    radial-gradient(circle at 90% 30%, rgba(232, 116, 59, 0.25), transparent 40%),
+    linear-gradient(160deg, var(--color-sea-950) 0%, var(--color-sea-900) 55%, var(--color-sea-800) 100%);
+}
+
+.dish-art {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), transparent 35%),
+    linear-gradient(135deg, var(--from), var(--to));
+}
