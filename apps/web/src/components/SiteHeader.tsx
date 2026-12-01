@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { restaurant } from "@/data/restaurant";
 
 const links = [
@@ -14,9 +14,23 @@ const links = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Always visible, see-through "glass" bar; a little darker once the page scrolls.
   return (
-    <header className="absolute inset-x-0 top-0 z-30">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 text-white">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
+        scrolled ? "border-white/10 bg-sea-950/70 shadow-lg shadow-black/10" : "border-white/0 bg-sea-950/25"
+      }`}
+    >
+      <nav className={`mx-auto flex max-w-6xl items-center justify-between px-5 text-white transition-all duration-300 ${scrolled ? "py-3" : "py-5"}`}>
         <Link href="/" className="font-display text-xl font-semibold">
           Sunset <span className="text-sun-300">Kitchen</span>
         </Link>

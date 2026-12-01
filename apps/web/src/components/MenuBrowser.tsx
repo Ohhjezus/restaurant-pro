@@ -74,17 +74,17 @@ export function MenuBrowser() {
   return (
     <>
       {/* Filters */}
-      <div className="sticky top-0 z-20 -mx-5 border-b border-sand-200 bg-sand-50/95 px-5 py-4 backdrop-blur">
+      <div className="sticky top-[60px] z-20 -mx-5 border-b border-sand-200 bg-sand-50/95 px-5 py-4 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {CATEGORIES.map((c) => (
             <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${cat === c ? "bg-sea-900 text-white" : "bg-white text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{c}</button>
           ))}
         </div>
-        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 text-sm [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {[["🌿 Vegetarian", vegOnly, setVegOnly], ["🥜 No peanuts", noNuts, setNoNuts], ["🦐 No shellfish", noShellfish, setNoShellfish]].map(([label, on, set]) => (
             <button key={label as string} onClick={() => (set as (v: boolean) => void)(!on)} className={`rounded-full px-3 py-1.5 transition ${on ? "bg-sun-500 text-white" : "bg-white text-ink-600 ring-1 ring-sand-200"}`}>{label as string}</button>
           ))}
-          <button data-open-chat="Can you recommend some dishes for me?" className="ml-auto rounded-full bg-white px-3 py-1.5 font-medium text-sea-900 ring-1 ring-sea-900/30 hover:bg-sea-100">✨ Ask AI for recommendations</button>
+          <button data-open-chat="Can you recommend some dishes for me?" className="rounded-full bg-white px-3 py-1.5 font-medium text-sea-900 ring-1 ring-sea-900/30 hover:bg-sea-100">✨ Ask AI for recommendations</button>
         </div>
       </div>
 
