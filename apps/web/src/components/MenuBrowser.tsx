@@ -20,6 +20,9 @@ export function MenuBrowser() {
   const [noNuts, setNoNuts] = useState(false);
   const [noShellfish, setNoShellfish] = useState(false);
   const [open, setOpen] = useState<Dish | null>(null);
+  const [view, setViewState] = useState<"photos" | "list">("photos");
+  const setView = (v: "photos" | "list") => { setViewState(v); try { localStorage.setItem("sk-menu-view", v); } catch { /* private mode */ } };
+  useEffect(() => { try { if (localStorage.getItem("sk-menu-view") === "list") setViewState("list"); } catch { /* ignore */ } }, []);
   const [qty, setQty] = useState(1);
   const { cart, setQty: setCartQty, count, total, openDrawer } = useCart();
 
@@ -74,8 +77,53 @@ export function MenuBrowser() {
         </div>
       </div>
 
+      {/* View switch: photo cards or a classic printed-style list */}
+      <div className="mt-6 flex items-center justify-between">
+        <p className="text-sm text-ink-600">{list.length} dishes</p>
+        <div role="tablist" aria-label="Menu view" className="flex rounded-full bg-white p-1 text-sm ring-1 ring-sand-200">
+          {(["photos", "list"] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 py-1.5 font-medium transition ${view === v ? "bg-sea-900 text-white" : "text-ink-600 hover:text-ink-900"}`}>
+              {v === "photos" ? "▦ Photos" : "☰ List"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {view === "list" && (
+        <div data-testid="menu-list" className="mt-6 mb-32 rounded-[2rem] bg-sea-950 px-5 py-10 text-white sm:px-10 md:px-14">
+          <p className="text-center text-xs uppercase tracking-[0.3em] text-white/50">Made to share · family style</p>
+          {CATEGORIES.filter((c) => c !== "All").map((c) => {
+            const rows = list.filter((d) => d.category === c);
+            if (!rows.length) return null;
+            return (
+              <section key={c} className="mt-10 first-of-type:mt-6">
+                <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{c}</h3>
+                <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
+                  {rows.map((d) => (
+                    <button key={d.id} onClick={() => setOpen(d)} className="group border-b border-white/15 py-4 text-left">
+                      <span className="flex items-baseline justify-between gap-4">
+                        <span className="font-semibold lowercase transition group-hover:text-sun-300">
+                          {d.name}
+                          {d.tags.includes("spicy") && <span title="Spicy" className="ml-1.5 text-xs">🌶️</span>}
+                          {d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-xs">🌿</span>}
+                          {d.tags.includes("signature") && <span title="Signature" className="ml-1 text-xs text-sun-300">★</span>}
+                        </span>
+                        <span className="shrink-0 font-semibold tabular-nums">{d.price}</span>
+                      </span>
+                      <span className="mt-1.5 block text-sm lowercase text-white/65">{d.line}</span>
+                      {cart[d.id] ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">✓ {cart[d.id]} in cart</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · 🌶️ spicy · 🌿 vegetarian · ★ signature · tap a dish to pre-order</p>
+        </div>
+      )}
+
       {/* Grid */}
-      <div className="mt-8 grid gap-6 pb-32 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={`mt-6 grid gap-6 pb-32 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
         {list.map((d, idx) => (
           <Reveal key={d.id} delay={(idx % 3) * 80} className="h-full">
           <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
