@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { dishes, type Dish } from "@/data/restaurant";
+import { useCart } from "@/components/CartProvider";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Desserts"] as const;
 const tagStyle: Record<string, string> = {
@@ -11,14 +12,6 @@ const tagStyle: Record<string, string> = {
   signature: "bg-sea-100 text-sea-900",
 };
 
-type Cart = Record<string, number>;
-
-function loadCart(): Cart {
-  try { return JSON.parse(localStorage.getItem("sk-cart") || "{}"); } catch { return {}; }
-}
-function saveCart(c: Cart) {
-  try { localStorage.setItem("sk-cart", JSON.stringify(c)); } catch { /* storage unavailable */ }
-}
 
 export function MenuBrowser() {
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
@@ -27,10 +20,9 @@ export function MenuBrowser() {
   const [noShellfish, setNoShellfish] = useState(false);
   const [open, setOpen] = useState<Dish | null>(null);
   const [qty, setQty] = useState(1);
-  const [cart, setCart] = useState<Cart>({});
+  const { cart, setQty: setCartQty, count, total, openDrawer } = useCart();
 
   useEffect(() => {
-    setCart(loadCart());
     const id = new URLSearchParams(window.location.search).get("dish");
     const d = dishes.find((x) => x.id === id);
     if (d) setOpen(d);
@@ -59,32 +51,25 @@ export function MenuBrowser() {
     [cat, vegOnly, noNuts, noShellfish],
   );
 
-  const items = Object.entries(cart).filter(([, n]) => n > 0).map(([id, n]) => ({ dish: dishes.find((d) => d.id === id)!, n })).filter((x) => x.dish);
-  const count = items.reduce((s, x) => s + x.n, 0);
-  const total = items.reduce((s, x) => s + x.n * x.dish.price, 0);
-  const preorderMsg = `I'd like to book a table and pre-order: ${items.map((x) => `${x.n}× ${x.dish.name}`).join(", ")}`;
-
-  function update(next: Cart) { setCart(next); saveCart(next); }
-  function addToPreorder() {
+  function addToCart() {
     if (!open) return;
-    update({ ...cart, [open.id]: qty });
+    setCartQty(open.id, qty);
     setOpen(null);
   }
 
   return (
     <>
-      {/* Filters */}
-      <div className="sticky top-[60px] z-20 -mx-5 border-b border-sand-200 bg-sand-50/95 px-5 py-4 backdrop-blur">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Filters — one swipeable line */}
+      <div className="sticky top-[60px] z-20 -mx-5 border-b border-sand-200 bg-sand-50/95 px-5 py-3 backdrop-blur">
+        <div className="flex gap-2 overflow-x-auto py-1 text-sm [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${cat === c ? "bg-sea-900 text-white" : "bg-white text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{c}</button>
+            <button key={c} onClick={() => setCat(c)} className={`rounded-full px-4 py-2 font-medium transition ${cat === c ? "bg-sea-900 text-white" : "bg-white text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{c}</button>
           ))}
-        </div>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 text-sm [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-          {[["🌿 Vegetarian", vegOnly, setVegOnly], ["🥜 No peanuts", noNuts, setNoNuts], ["🦐 No shellfish", noShellfish, setNoShellfish]].map(([label, on, set]) => (
-            <button key={label as string} onClick={() => (set as (v: boolean) => void)(!on)} className={`rounded-full px-3 py-1.5 transition ${on ? "bg-sun-500 text-white" : "bg-white text-ink-600 ring-1 ring-sand-200"}`}>{label as string}</button>
+          <span className="mx-1 w-px self-stretch bg-sand-200" />
+          {([["🌿 Veg only", vegOnly, setVegOnly], ["🥜 No peanuts", noNuts, setNoNuts], ["🦐 No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set]) => (
+            <button key={label} onClick={() => set(!on)} className={`rounded-full px-4 py-2 transition ${on ? "bg-sun-500 text-white" : "bg-white text-ink-600 ring-1 ring-sand-200"}`}>{label}</button>
           ))}
-          <button data-open-chat="Can you recommend some dishes for me?" className="rounded-full bg-white px-3 py-1.5 font-medium text-sea-900 ring-1 ring-sea-900/30 hover:bg-sea-100">✨ Ask AI for recommendations</button>
+          <button data-open-chat="Can you recommend some dishes for me?" className="rounded-full bg-white px-4 py-2 font-medium text-sea-900 ring-1 ring-sea-900/30 hover:bg-sea-100">✨ Ask AI</button>
         </div>
       </div>
 
@@ -95,7 +80,7 @@ export function MenuBrowser() {
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
-              {cart[d.id] ? <span className="absolute left-3 top-3 rounded-full bg-leaf-600 px-3 py-1 text-xs font-semibold text-white">✓ {cart[d.id]} pre-ordered</span> : null}
+              {cart[d.id] ? <span className="absolute left-3 top-3 rounded-full bg-leaf-600 px-3 py-1 text-xs font-semibold text-white">✓ {cart[d.id]} in cart</span> : null}
             </div>
             <div className="p-5">
               <h3 className="text-lg font-semibold">{d.name}</h3>
@@ -109,15 +94,12 @@ export function MenuBrowser() {
         {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">No dishes match these filters.</p>}
       </div>
 
-      {/* Pre-order bar */}
+      {/* Cart bar */}
       {count > 0 && (
-        <div className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-2xl bg-sea-950 p-3 pl-5 text-white shadow-2xl">
-          <div className="flex-1 text-sm">
-            <p className="font-semibold">🛒 {count} item{count > 1 ? "s" : ""} · ฿{total}</p>
-            <button onClick={() => update({})} className="text-xs text-white/60 underline">Clear</button>
-          </div>
-          <button data-open-chat={preorderMsg} className="rounded-xl bg-sun-500 px-4 py-3 text-sm font-semibold hover:bg-sun-600">Pre-order with booking →</button>
-        </div>
+        <button onClick={() => openDrawer("cart")} className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-sea-950 px-5 py-4 text-white shadow-2xl">
+          <span className="font-semibold">🛒 {count} item{count > 1 ? "s" : ""} · ฿{total}</span>
+          <span className="rounded-xl bg-sun-500 px-4 py-2 text-sm font-semibold">View cart →</span>
+        </button>
       )}
 
       {/* Dish pop-up — tap outside or ✕ to return to the same place in the menu */}
@@ -149,12 +131,12 @@ export function MenuBrowser() {
                   <span className="w-8 text-center font-semibold">{qty}</span>
                   <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label="More">+</button>
                 </div>
-                <button onClick={addToPreorder} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">
-                  🛒 Pre-order · ฿{open.price * qty}
+                <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">
+                  🛒 {cart[open.id] ? "Update cart" : "Pre-order"} · ฿{open.price * qty}
                 </button>
               </div>
               <button data-open-chat={`Tell me more about ${open.name}`} onClick={() => setOpen(null)} className="mt-3 w-full rounded-full py-3 text-sm font-medium text-sea-900 ring-1 ring-sand-200 hover:bg-sand-50">💬 Ask the assistant about this dish</button>
-              <p className="mt-3 text-center text-xs text-ink-600">Pre-orders are added to your table booking and paid at the restaurant.</p>
+              <p className="mt-3 text-center text-xs text-ink-600">Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.</p>
             </div>
           </div>
         </div>

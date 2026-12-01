@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ChatWidget } from "@/components/ChatWidget";
+import { CartProvider } from "@/components/CartProvider";
+import { CartDrawer } from "@/components/CartDrawer";
+import { SearchOverlay } from "@/components/SearchOverlay";
 
 export const metadata: Metadata = {
   title: { default: "Sunset Kitchen Jomtien — Thai food by the beach", template: "%s · Sunset Kitchen" },
@@ -23,9 +26,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
-        {children}
-        <SiteFooter />
-        <ChatWidget />
+        <CartProvider>
+          {children}
+          <SiteFooter />
+          <ChatWidget />
+          <CartDrawer />
+          <SearchOverlay />
+        </CartProvider>
       </body>
     </html>
   );

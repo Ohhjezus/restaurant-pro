@@ -153,6 +153,70 @@ export async function handleChat(env: Env, body: { messages?: unknown; confirm?:
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
 
+// ───────── Orders (cart checkout) ─────────
+const CANCEL_BEFORE_MIN = 30;
+const bookingMs = (date: string, time: string) => Date.parse(`${date}T${time}:00+07:00`);
+
+type OrderInput = Partial<Booking> & { items?: { id: string; qty: number }[]; payment?: string };
+
+export async function createOrder(env: Env, body: OrderInput) {
+  const items = (Array.isArray(body.items) ? body.items : [])
+    .map((x) => ({ dish: dishes.find((d) => d.id === x?.id), qty: Math.floor(Number(x?.qty)) }))
+    .filter((x) => x.dish && x.qty >= 1 && x.qty <= 20);
+  if (!items.length) return { status: 400, data: { error: "Your cart is empty." } };
+  const problem = validateBooking(body);
+  if (problem) return { status: 400, data: { error: `Booking problem: ${problem}.` } };
+
+  const id = `SK-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  const token = crypto.randomUUID();
+  const total = items.reduce((s, x) => s + x.qty * x.dish!.price, 0); // priced on the server, never trusted from the browser
+  const order = {
+    id,
+    date: body.date!,
+    time: body.time!,
+    guests: Number(body.guests),
+    name: String(body.name).slice(0, 80),
+    phone: String(body.phone).slice(0, 30),
+    notes: cleanNotes(body.notes),
+    payment: body.payment === "promptpay" ? "promptpay" : "restaurant",
+    items: items.map((x) => ({ id: x.dish!.id, name: x.dish!.name, qty: x.qty, price: x.dish!.price })),
+    total,
+    status: "confirmed" as "confirmed" | "cancelled",
+    cancelUntil: new Date(bookingMs(body.date!, body.time!) - CANCEL_BEFORE_MIN * 60000).toISOString(),
+    createdAt: new Date().toISOString(),
+  };
+  await env.BOOKINGS.put(`order:${id}`, JSON.stringify({ ...order, token }), { expirationTtl: 60 * 60 * 24 * 60 });
+  try {
+    await notifyOwner(env, id, { ...order, notes: `Order ฿${total} (${order.payment}): ${order.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${order.notes ? ` · ${order.notes}` : ""}` });
+  } catch (e) { console.log("notify failed", e); }
+  const { name: _n, phone: _p, ...publicOrder } = order;
+  return { status: 200, data: { order: publicOrder, token } };
+}
+
+export async function cancelOrder(env: Env, body: { id?: string; token?: string }, now = Date.now()) {
+  const raw = body.id ? await env.BOOKINGS.get(`order:${String(body.id).slice(0, 20)}`) : null;
+  if (!raw) return { status: 404, data: { error: "Order not found." } };
+  const order = JSON.parse(raw);
+  if (!body.token || body.token !== order.token) return { status: 403, data: { error: "Not allowed." } };
+  if (order.status === "cancelled") return { status: 200, data: { ok: true, status: "cancelled" } };
+  if (now >= Date.parse(order.cancelUntil)) {
+    return { status: 409, data: { error: `Too late to cancel online — less than ${CANCEL_BEFORE_MIN} minutes before your booking. Please call ${R.phone}.` } };
+  }
+  order.status = "cancelled";
+  order.cancelledAt = new Date(now).toISOString();
+  await env.BOOKINGS.put(`order:${order.id}`, JSON.stringify(order), { expirationTtl: 60 * 60 * 24 * 60 });
+  try {
+    if (env.BOT_TOKEN && env.OWNER_CHAT_ID) {
+      await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: env.OWNER_CHAT_ID, text: `❌ Order ${order.id} cancelled (${order.date} ${order.time}, ${order.guests} guests)` }),
+      });
+    }
+  } catch (e) { console.log("notify failed", e); }
+  return { status: 200, data: { ok: true, status: "cancelled" } };
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -164,6 +228,16 @@ export default {
         console.log(e);
         return json({ reply: "Sorry, I am having trouble right now. Please call us or try again in a minute." });
       }
+    }
+
+    if (url.pathname === "/api/order" && req.method === "POST") {
+      try { const r = await createOrder(env, await req.json()); return json(r.data, r.status); }
+      catch (e) { console.log(e); return json({ error: "Could not place the order. Please try again." }, 500); }
+    }
+
+    if (url.pathname === "/api/order/cancel" && req.method === "POST") {
+      try { const r = await cancelOrder(env, await req.json()); return json(r.data, r.status); }
+      catch (e) { console.log(e); return json({ error: "Could not cancel. Please call us." }, 500); }
     }
 
     if (url.pathname === "/api/info") {
