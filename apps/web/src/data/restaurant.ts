@@ -7,9 +7,10 @@ export type Dish = {
   name: string;
   description: string;
   price: number; // THB
-  category: "Starters" | "Mains" | "Seafood" | "Vegetarian" | "Desserts";
+  category: "Starters" | "Mains" | "Seafood" | "Vegetarian" | "Sides" | "Desserts";
   tags: ("vegetarian" | "spicy" | "signature")[];
   allergens: string[];
+  keywords: string[]; // extra words for smart search (ingredients, styles, Thai names)
   photo: string;
 };
 
@@ -53,12 +54,28 @@ export const restaurant = {
 };
 
 export const dishes: Dish[] = [
-  { id: "tom-yum", name: "Tom Yum Goong", description: "Hot & sour prawn soup with lemongrass, galangal and lime.", price: 220, category: "Starters", tags: ["spicy", "signature"], allergens: ["shellfish"], photo: img("1777828827870-92e3069424bd", 900) },
-  { id: "pad-thai", name: "Pad Thai with Prawns", description: "Wok-fried rice noodles, tamarind, egg and crushed peanuts.", price: 180, category: "Mains", tags: ["signature"], allergens: ["shellfish", "peanuts", "egg"], photo: img("1783196736270-d08d63485303", 900) },
-  { id: "green-curry", name: "Green Curry Chicken", description: "Creamy coconut green curry with Thai basil and aubergine.", price: 190, category: "Mains", tags: ["spicy"], allergens: [], photo: img("1788016487976-83c66e2d602c", 900) },
-  { id: "massaman", name: "Massaman Beef", description: "Slow-cooked beef in a mild, fragrant peanut curry.", price: 240, category: "Mains", tags: [], allergens: ["peanuts"], photo: img("1788016487976-26b8b15f0311", 900) },
-  { id: "seabass", name: "Grilled Seabass with Lime", description: "Whole seabass on banana leaf, garlic, chilli and lime dressing.", price: 390, category: "Seafood", tags: ["signature"], allergens: ["fish"], photo: img("1718942899999-b3da4177ee2a", 900) },
-  { id: "spring-rolls", name: "Vegetable Spring Rolls", description: "Crispy rolls with glass noodles and sweet chilli sauce.", price: 120, category: "Vegetarian", tags: ["vegetarian"], allergens: ["gluten"], photo: img("1787273670681-b1886c2807a3", 900) },
-  { id: "tofu-krapow", name: "Tofu Pad Krapow", description: "Holy basil stir-fry with tofu, chilli, jasmine rice and fried egg.", price: 160, category: "Vegetarian", tags: ["vegetarian", "spicy"], allergens: ["soy", "egg"], photo: img("1627308595186-e6bb36712645", 900) },
-  { id: "mango", name: "Mango Sticky Rice", description: "Sweet coconut sticky rice with ripe Thai mango.", price: 140, category: "Desserts", tags: ["vegetarian", "signature"], allergens: [], photo: img("1705234384751-84081009588e", 900) },
+  // Starters
+  { id: "tom-yum", name: "Tom Yum Goong", description: "Hot & sour prawn soup with lemongrass, galangal and lime.", price: 220, category: "Starters", tags: ["spicy", "signature"], allergens: ["shellfish"], keywords: ["soup", "prawn", "shrimp", "seafood", "sour", "ต้มยำกุ้ง", "ต้มยำ", "กุ้ง"], photo: img("1777828827870-92e3069424bd", 900) },
+  { id: "satay", name: "Chicken Satay", description: "Grilled chicken skewers with peanut sauce and cucumber relish.", price: 160, category: "Starters", tags: [], allergens: ["peanuts"], keywords: ["chicken", "skewer", "grilled", "bbq", "meat", "kids", "สะเต๊ะ", "ไก่"], photo: img("1772855386828-a18ff9a12584", 900) },
+  { id: "spring-rolls", name: "Vegetable Spring Rolls", description: "Crispy rolls with glass noodles and sweet chilli sauce.", price: 120, category: "Vegetarian", tags: ["vegetarian"], allergens: ["gluten"], keywords: ["vegan", "veggie", "fried", "crispy", "snack", "starter", "ปอเปี๊ยะ", "มังสวิรัติ", "เจ"], photo: img("1787273670681-b1886c2807a3", 900) },
+  { id: "moo-ping", name: "Grilled Pork Skewers (Moo Ping)", description: "Sweet-savoury marinated pork skewers with spicy jaew dipping sauce.", price: 150, category: "Starters", tags: [], allergens: ["soy"], keywords: ["pork", "moo", "skewer", "grilled", "bbq", "meat", "street food", "หมูปิ้ง", "หมู"], photo: img("1742646803102-49ee2e9a74ec", 900) },
+  // Mains
+  { id: "pork-krapow", name: "Pad Krapow Moo", description: "Minced pork stir-fried with holy basil and chilli, jasmine rice and a crispy fried egg.", price: 170, category: "Mains", tags: ["spicy"], allergens: ["egg", "soy"], keywords: ["pork", "moo", "basil", "rice", "stir fry", "fried egg", "กะเพราหมู", "กะเพรา", "หมู"], photo: img("1707897634981-39bcfe435268", 900) },
+  { id: "pad-thai", name: "Pad Thai with Prawns", description: "Wok-fried rice noodles, tamarind, egg and crushed peanuts.", price: 180, category: "Mains", tags: ["signature"], allergens: ["shellfish", "peanuts", "egg"], keywords: ["noodle", "noodles", "prawn", "shrimp", "stir fry", "ผัดไทย", "กุ้ง", "เส้น"], photo: img("1783196736270-d08d63485303", 900) },
+  { id: "green-curry", name: "Green Curry Chicken", description: "Creamy coconut green curry with Thai basil and aubergine.", price: 190, category: "Mains", tags: ["spicy"], allergens: [], keywords: ["curry", "chicken", "coconut", "rice", "แกงเขียวหวาน", "แกง", "ไก่"], photo: img("1788016487976-83c66e2d602c", 900) },
+  { id: "massaman", name: "Massaman Beef", description: "Slow-cooked beef in a mild, fragrant peanut curry.", price: 240, category: "Mains", tags: [], allergens: ["peanuts"], keywords: ["curry", "beef", "meat", "mild", "not spicy", "มัสมั่น", "แกง", "เนื้อ"], photo: img("1788016487976-26b8b15f0311", 900) },
+  { id: "shrimp-fried-rice", name: "Shrimp Fried Rice", description: "Jasmine rice wok-fried with prawns, egg and spring onion, served with lime.", price: 170, category: "Mains", tags: [], allergens: ["shellfish", "egg"], keywords: ["rice", "prawn", "shrimp", "mild", "kids", "khao pad", "ข้าวผัดกุ้ง", "ข้าวผัด", "กุ้ง"], photo: img("1789615731032-138a45510ce4", 900) },
+  { id: "fish-chips", name: "Fish & Chips", description: "Beer-battered white fish with fries and tartare sauce.", price: 290, category: "Mains", tags: [], allergens: ["fish", "gluten", "egg"], keywords: ["fish", "fried", "fries", "chips", "western", "international", "kids", "mild", "ปลา"], photo: img("1772372043852-4a33ae5c8987", 900) },
+  { id: "tofu-krapow", name: "Tofu Pad Krapow", description: "Holy basil stir-fry with tofu, chilli, jasmine rice and fried egg.", price: 160, category: "Vegetarian", tags: ["vegetarian", "spicy"], allergens: ["soy", "egg"], keywords: ["tofu", "basil", "rice", "veggie", "stir fry", "กะเพรา", "เต้าหู้", "มังสวิรัติ"], photo: img("1627308595186-e6bb36712645", 900) },
+  // Seafood
+  { id: "seabass", name: "Grilled Seabass with Lime", description: "Whole seabass on banana leaf, garlic, chilli and lime dressing.", price: 390, category: "Seafood", tags: ["signature"], allergens: ["fish"], keywords: ["fish", "whole fish", "grilled", "sea bass", "barramundi", "ปลากะพง", "ปลา"], photo: img("1718942899999-b3da4177ee2a", 900) },
+  { id: "salmon", name: "Seared Salmon with Lime", description: "Salmon steak with chilli-garlic lime dressing and jasmine rice.", price: 420, category: "Seafood", tags: [], allergens: ["fish"], keywords: ["fish", "salmon", "grilled", "healthy", "ปลาแซลมอน", "แซลมอน", "ปลา"], photo: img("1788240145923-e99729607216", 900) },
+  { id: "garlic-fish", name: "Crispy Garlic Fish", description: "Fried white fish fillet with golden garlic and black pepper.", price: 280, category: "Seafood", tags: [], allergens: ["fish"], keywords: ["fish", "fried", "crispy", "garlic", "pla tod kratiem", "ปลาทอดกระเทียม", "ปลา"], photo: img("1673436977947-0787164a9abc", 900) },
+  { id: "squid", name: "Grilled Squid", description: "Charcoal-grilled squid with spicy seafood dipping sauce.", price: 260, category: "Seafood", tags: ["spicy"], allergens: ["molluscs"], keywords: ["squid", "calamari", "seafood", "grilled", "bbq", "หมึก"], photo: img("1565878026031-b79b3c9baf01", 900) },
+  // Sides
+  { id: "steamed-rice", name: "Steamed Jasmine Rice", description: "Fluffy Thai hom mali rice, freshly steamed.", price: 40, category: "Sides", tags: ["vegetarian"], allergens: [], keywords: ["rice", "steamed rice", "steam rice", "plain rice", "white rice", "jasmine", "side", "ข้าวสวย", "ข้าว"], photo: img("1536304993881-ff6e9eefa2a6", 900) },
+  { id: "sticky-rice", name: "Sticky Rice", description: "Northeastern-style glutinous rice, steamed in a bamboo basket.", price: 40, category: "Sides", tags: ["vegetarian"], allergens: [], keywords: ["rice", "sticky rice", "glutinous", "khao niao", "isaan", "side", "ข้าวเหนียว", "ข้าว"], photo: img("1686820740687-426a7b9b2043", 900) },
+  // Desserts
+  { id: "mango", name: "Mango Sticky Rice", description: "Sweet coconut sticky rice with ripe Thai mango.", price: 140, category: "Desserts", tags: ["vegetarian", "signature"], allergens: [], keywords: ["dessert", "sweet", "mango", "coconut", "ข้าวเหนียวมะม่วง", "ของหวาน"], photo: img("1705234384751-84081009588e", 900) },
+  { id: "coconut-ice-cream", name: "Coconut Ice Cream", description: "Creamy coconut ice cream served in a young coconut shell.", price: 110, category: "Desserts", tags: ["vegetarian"], allergens: [], keywords: ["dessert", "ice cream", "sweet", "cold", "coconut", "kids", "ไอศกรีมกะทิ", "ไอติม", "ของหวาน"], photo: img("1761315631319-984218582751", 900) },
 ];

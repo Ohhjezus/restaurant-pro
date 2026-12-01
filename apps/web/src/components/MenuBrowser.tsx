@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { dishes, type Dish } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
 
-const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Desserts"] as const;
+const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
 const tagStyle: Record<string, string> = {
   vegetarian: "bg-leaf-100 text-leaf-600",
   spicy: "bg-orange-100 text-sun-600",

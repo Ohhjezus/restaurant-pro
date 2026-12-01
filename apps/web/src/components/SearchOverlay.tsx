@@ -2,12 +2,35 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { dishes } from "@/data/restaurant";
+import { dishes, type Dish } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
+import { searchGrouped } from "@/lib/smartSearch";
+
+type AiResult = { q: string; answer: string; ids: string[] };
+const byId = new Map(dishes.map((d) => [d.id, d]));
+const SUGGESTIONS = ["fish", "seafood", "sticky rice", "not spicy", "vegetarian", "rice, fish, beef, pork"];
+
+function DishRow({ d, onPick, badge }: { d: Dish; onPick: () => void; badge?: string }) {
+  return (
+    <a href={`/menu/?dish=${d.id}`} onClick={onPick} className="flex items-center gap-4 rounded-2xl p-3 hover:bg-sand-50">
+      <img src={d.photo.replace("w=900", "w=200")} alt="" className="h-14 w-14 rounded-xl object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">
+          {d.name}
+          {badge && <span className="ml-2 rounded-full bg-sun-300/40 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-ink-900">{badge}</span>}
+        </p>
+        <p className="line-clamp-1 text-sm text-ink-600">{d.description}</p>
+      </div>
+      <span className="font-semibold text-sun-600">฿{d.price}</span>
+    </a>
+  );
+}
 
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen } = useCart();
   const [q, setQ] = useState("");
+  const [ai, setAi] = useState<AiResult | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -20,38 +43,101 @@ export function SearchOverlay() {
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [searchOpen, setSearchOpen]);
 
-  const results = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return dishes.filter((d) => d.tags.includes("signature"));
-    return dishes.filter((d) => [d.name, d.description, d.category, ...d.tags].join(" ").toLowerCase().includes(t));
+  // Ask the AI after the customer stops typing (understands full sentences in any language).
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 3) { setAi(null); setAiLoading(false); return; }
+    setAiLoading(true);
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        const data = await r.json();
+        setAi({ q: term, answer: data.answer || "", ids: Array.isArray(data.ids) ? data.ids : [] });
+      } catch { /* offline or aborted: keyword results still show */ }
+      finally { if (!ctrl.signal.aborted) setAiLoading(false); }
+    }, 700);
+    return () => { clearTimeout(t); ctrl.abort(); };
   }, [q]);
 
+  const found = useMemo(() => (q.trim() ? searchGrouped(q) : { groups: [], missing: [], flat: dishes.filter((d) => d.tags.includes("signature")) }), [q]);
+  const grouped = found.groups.length + found.missing.length > 1;
+
+  // Single search: AI picks first, then the rest of the instant matches. Lists: one section per food.
+  const aiFresh = ai && ai.q === q.trim() ? ai : null;
+  const aiDishes = grouped ? [] : ((aiFresh?.ids || []).map((id) => byId.get(id)).filter(Boolean) as Dish[]);
+  const rest = found.flat.filter((d) => !aiDishes.some((a) => a.id === d.id));
+  const close = () => setSearchOpen(false);
+
   if (!searchOpen) return null;
+  const term = q.trim();
 
   return (
-    <div className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm" onClick={() => setSearchOpen(false)}>
+    <div className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm" onClick={close}>
       <div className="mx-auto mt-4 w-[min(640px,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-sand-200 px-5 py-4">
-          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-ink-600"><circle cx="9" cy="9" r="6" /><path d="M14 14l4.5 4.5" /></svg>
-          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes — curry, prawn, vegetarian…" className="flex-1 text-lg outline-none" />
-          <button onClick={() => setSearchOpen(false)} className="rounded-full px-3 py-1 text-sm text-ink-600 hover:bg-sand-100">Esc</button>
+          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-ink-600"><circle cx="9" cy="9" r="6" /><path d="M14 14l4.5 4.5" /></svg>
+          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or ask — “fish”, “something not spicy”…" className="min-w-0 flex-1 text-lg outline-none" />
+          {q ? (
+            <button onClick={() => setQ("")} aria-label="Clear" className="rounded-full px-2 py-1 text-ink-600 hover:bg-sand-100">✕</button>
+          ) : (
+            <button onClick={close} className="rounded-full px-3 py-1 text-sm text-ink-600 hover:bg-sand-100">Esc</button>
+          )}
         </div>
-        <div className="max-h-[65dvh] overflow-y-auto p-2">
-          {!q && <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-ink-600">Popular</p>}
-          {results.map((d) => (
-            <a key={d.id} href={`/menu/?dish=${d.id}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-4 rounded-2xl p-3 hover:bg-sand-50">
-              <img src={d.photo.replace("w=900", "w=200")} alt="" className="h-14 w-14 rounded-xl object-cover" />
-              <div className="flex-1">
-                <p className="font-semibold">{d.name}</p>
-                <p className="line-clamp-1 text-sm text-ink-600">{d.description}</p>
+
+        <div className="max-h-[70dvh] overflow-y-auto p-2">
+          {!term && (
+            <>
+              <div className="flex flex-wrap gap-2 px-3 pb-2 pt-3">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} onClick={() => setQ(s)} className="rounded-full border border-sand-200 px-3 py-1.5 text-sm text-ink-900 hover:border-sea-600 hover:text-sea-800">{s}</button>
+                ))}
               </div>
-              <span className="font-semibold text-sun-600">฿{d.price}</span>
-            </a>
-          ))}
-          {results.length === 0 && (
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-ink-600">Popular</p>
+            </>
+          )}
+
+          {term.length >= 3 && (
+            <div data-testid="ai-answer" className="m-2 rounded-2xl bg-sea-100/60 p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-sea-800">✨ AI assistant</p>
+              {aiLoading && !aiFresh ? (
+                <p className="mt-1 animate-pulse text-sm text-ink-600">Thinking about “{term}”…</p>
+              ) : aiFresh?.answer ? (
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-900">{aiFresh.answer}</p>
+              ) : (
+                <p className="mt-1 text-sm text-ink-600">Here’s what matches “{term}”.</p>
+              )}
+              <button data-open-chat={`I searched for "${term}". Can you help me choose?`} onClick={close} className="mt-3 rounded-full bg-sea-900 px-4 py-2 text-sm font-semibold text-white">Continue in chat →</button>
+            </div>
+          )}
+
+          {grouped ? (
+            <>
+              {found.groups.map((g) => (
+                <section key={g.term} data-testid="search-group">
+                  <p className="px-3 pb-1 pt-4 text-sm font-bold text-ink-900">{g.label} <span className="font-normal text-ink-600">· {g.dishes.length}</span></p>
+                  {g.dishes.map((d) => <DishRow key={d.id} d={d} onPick={close} />)}
+                </section>
+              ))}
+              {found.missing.length > 0 && (
+                <p data-testid="search-missing" className="mx-3 mt-3 rounded-2xl border border-dashed border-sand-200 p-3 text-sm text-ink-600">
+                  Not on our menu: <b className="text-ink-900">{found.missing.join(", ")}</b>. Ask the assistant for something similar.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              {aiDishes.map((d) => <DishRow key={d.id} d={d} onPick={close} badge="AI pick" />)}
+              {rest.map((d) => <DishRow key={d.id} d={d} onPick={close} />)}
+            </>
+          )}
+
+          {term && !grouped && aiDishes.length === 0 && rest.length === 0 && !aiLoading && (
             <div className="p-6 text-center text-ink-600">
-              <p>No dishes found for “{q}”.</p>
-              <button data-open-chat={`Do you have something like ${q}?`} onClick={() => setSearchOpen(false)} className="mt-3 rounded-full bg-sea-900 px-5 py-2.5 text-sm font-semibold text-white">✨ Ask the AI assistant</button>
+              <p>No dishes found for “{term}”.</p>
+              {term.length < 3 && (
+                <button data-open-chat={`Do you have something like ${term}?`} onClick={close} className="mt-3 rounded-full bg-sea-900 px-5 py-2.5 text-sm font-semibold text-white">✨ Ask the AI assistant</button>
+              )}
             </div>
           )}
         </div>

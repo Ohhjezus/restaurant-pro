@@ -153,6 +153,44 @@ export async function handleChat(env: Env, body: { messages?: unknown; confirm?:
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
 
+// ───────── AI search (search box) ─────────
+// Returns a one-line answer plus the ids of matching dishes, in the customer's language.
+export async function aiSearch(env: Env, rawQ: string) {
+  const q = rawQ.trim().slice(0, 120);
+  if (q.length < 2) return { answer: "", ids: [] as string[] };
+  const cacheKey = `search:${q.toLowerCase()}`;
+  try { const hit = await env.BOOKINGS.get(cacheKey); if (hit) return JSON.parse(hit); } catch { /* cache miss */ }
+
+  const list = dishes
+    .map((d) => `${d.id} | ${d.name} | ${d.price} THB | ${d.category} | ${d.description} | tags: ${d.tags.join(",") || "-"} | allergens: ${d.allergens.join(",") || "none"} | ${d.keywords.join(", ")}`)
+    .join("\n");
+  const raw = await runAI(env, [
+    {
+      role: "system",
+      content: `You are the menu search for ${R.fullName}. Given a customer's search, pick the dishes that truly match its meaning (e.g. "fish" = any fish dish such as salmon or seabass, but not prawns or squid; "seafood" = fish, prawn and squid dishes; "sticky rice" = sticky rice dishes, not every rice dish; "not spicy" = dishes without the spicy tag; respect allergies).
+If the customer lists several foods (e.g. "rice, fish, beef, pork"), the answer briefly covers each one and says plainly which ones are not on the menu, suggesting the closest alternative.
+Reply with JSON only, no other text: {"answer":"<one short helpful sentence in the customer's language>","ids":["dish-id", ...]} — best matches first, at most 8 ids, only ids from the list. If nothing fits, return an empty ids list and suggest an alternative in the answer.
+MENU (id | name | price | category | description | tags | allergens | keywords):
+${list}`,
+    },
+    { role: "user", content: q },
+  ]);
+  let out = { answer: "", ids: [] as string[] };
+  try {
+    const m = raw.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(m ? m[0] : raw);
+    const valid = new Set(dishes.map((d) => d.id));
+    out = {
+      answer: String(parsed.answer || "").slice(0, 400),
+      ids: (Array.isArray(parsed.ids) ? parsed.ids : []).map(String).filter((id: string) => valid.has(id)).slice(0, 8),
+    };
+  } catch { /* model did not return JSON; the site falls back to local search */ }
+  if (out.answer || out.ids.length) {
+    try { await env.BOOKINGS.put(cacheKey, JSON.stringify(out), { expirationTtl: 60 * 60 * 24 * 7 }); } catch { /* ignore */ }
+  }
+  return out;
+}
+
 // ───────── Orders (cart checkout) ─────────
 const CANCEL_BEFORE_MIN = 30;
 const bookingMs = (date: string, time: string) => Date.parse(`${date}T${time}:00+07:00`);
@@ -228,6 +266,11 @@ export default {
         console.log(e);
         return json({ reply: "Sorry, I am having trouble right now. Please call us or try again in a minute." });
       }
+    }
+
+    if (url.pathname === "/api/search") {
+      try { return json(await aiSearch(env, url.searchParams.get("q") || "")); }
+      catch (e) { console.log(e); return json({ answer: "", ids: [] }); }
     }
 
     if (url.pathname === "/api/order" && req.method === "POST") {
