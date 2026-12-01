@@ -207,8 +207,21 @@ export function MenuBrowser() {
                 {open.tags.map((t) => <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}>{t}</span>)}
               </div>
               <div className="mt-4 rounded-2xl bg-sand-50 p-4 text-sm">
-                <p className="font-semibold">Allergens</p>
-                <p className="mt-1 text-ink-600">{open.allergens.length ? `Contains ${open.allergens.join(", ")}.` : "No common allergens listed."} Our kitchen can confirm on arrival.</p>
+                <p className="font-semibold">Ingredients</p>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {open.line.split(" · ").map((x) => <li key={x} className="rounded-full bg-white px-2.5 py-1 text-ink-900 ring-1 ring-sand-200">{x}</li>)}
+                </ul>
+                <p className="mt-3 font-semibold">Allergens</p>
+                <p className="mt-1 text-ink-600">
+                  {open.allergens.length ? <>Contains <b className="font-semibold text-ink-900">{open.allergens.join(", ")}</b>.</> : "No common allergens listed."}
+                </p>
+                <div className="mt-3 flex gap-2 rounded-xl bg-sun-300/25 p-3 text-ink-900">
+                  <span aria-hidden>💡</span>
+                  <p>
+                    <b className="font-semibold">Tip:</b> allergic to any of these? Tell us when you book — the kitchen can often leave it out or suggest a safe swap.{" "}
+                    <button data-open-chat={`I'm allergic to some ingredients. Can ${open.name} be made without them? Ingredients: ${open.line}`} onClick={() => setOpen(null)} className="font-semibold text-sea-900 underline underline-offset-2">Ask now</button>
+                  </p>
+                </div>
               </div>
 
               <div className="mt-6 flex items-center gap-3">
