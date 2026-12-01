@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
-import { dishes, drinks, type Dish } from "@/data/restaurant";
+import { dishes, drinks, optionsFor, cleanOpts, cartKey, type Dish, type Drink, type Opts } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
 import { Reveal } from "@/components/Reveal";
 
@@ -14,18 +14,47 @@ const tagStyle: Record<string, string> = {
 };
 
 
+const SPICE_ICON: Record<string, string> = { "Not spicy": "🙂", Mild: "🌶️", Medium: "🌶️🌶️", "Thai hot": "🌶️🌶️🌶️" };
+
+/** Spice level / sugar / ice choices as tappable chips. */
+function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: (o: Opts) => void }) {
+  const fields = optionsFor(id);
+  if (!fields.length) return null;
+  return (
+    <div className="mt-5 space-y-4">
+      {fields.map((f) => (
+        <div key={f.key}>
+          <p className="text-sm font-semibold">{f.label}</p>
+          <div role="radiogroup" aria-label={f.label} className="mt-2 flex flex-wrap gap-2">
+            {f.values.map((v) => {
+              const on = opts[f.key] === v;
+              return (
+                <button key={v} role="radio" aria-checked={on} onClick={() => setOpts({ ...opts, [f.key]: v })} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${on ? "bg-sea-900 text-white" : "bg-sand-50 text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>
+                  {f.key === "spice" && <span className="mr-1">{SPICE_ICON[v]}</span>}{v}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function MenuBrowser() {
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
   const [vegOnly, setVegOnly] = useState(false);
   const [noNuts, setNoNuts] = useState(false);
   const [noShellfish, setNoShellfish] = useState(false);
   const [open, setOpen] = useState<Dish | null>(null);
+  const [drinkOpen, setDrinkOpen] = useState<Drink | null>(null);
+  const [opts, setOpts] = useState<Opts>({});
   const [tab, setTab] = useState<"food" | "drinks">("food");
   const [view, setViewState] = useState<"photos" | "list">("list");
   const setView = (v: "photos" | "list") => { setViewState(v); try { localStorage.setItem("sk-menu-view", v); } catch { /* private mode */ } };
   useEffect(() => { try { if (localStorage.getItem("sk-menu-view") === "photos") setViewState("photos"); } catch { /* ignore */ } }, []);
   const [qty, setQty] = useState(1);
-  const { cart, setQty: setCartQty, count, total, openDrawer } = useCart();
+  const { cart, inCart, setQty: setCartQty, count, total, openDrawer } = useCart();
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("dish");
@@ -35,15 +64,16 @@ export function MenuBrowser() {
 
   // Lock page scroll while the pop-up is open; the page stays exactly where it was.
   useEffect(() => {
-    if (!open) return;
-    setQty(cart[open.id] || 1);
+    const item = open || drinkOpen;
+    if (!item) return;
+    setQty(1);
+    setOpts(cleanOpts(item.id, {}));
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(null); setDrinkOpen(null); } };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, drinkOpen]);
 
   const list = useMemo(
     () =>
@@ -57,9 +87,12 @@ export function MenuBrowser() {
   );
 
   function addToCart() {
-    if (!open) return;
-    setCartQty(open.id, qty);
+    const item = open || drinkOpen;
+    if (!item) return;
+    const key = cartKey(item.id, opts);
+    setCartQty(key, (cart[key] || 0) + qty);
     setOpen(null);
+    setDrinkOpen(null);
   }
 
   return (
@@ -81,18 +114,19 @@ export function MenuBrowser() {
               <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{sec}</h3>
               <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
                 {drinks.filter((d) => d.section === sec).map((d) => (
-                  <div key={d.name} className="border-b border-white/15 py-4">
+                  <button key={d.id} onClick={() => setDrinkOpen(d)} className="group block w-full border-b border-white/15 py-4 text-left">
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className="font-semibold lowercase">{d.name}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
+                      <span className="font-semibold lowercase transition group-hover:text-sun-300">{d.name}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
                       <span className="font-semibold tabular-nums">{d.price}</span>
                     </p>
                     <p className="mt-1.5 text-sm lowercase text-white/65">{d.line}</p>
-                  </div>
+                    {inCart(d.id) ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">✓ {inCart(d.id)} in cart</span> : null}
+                  </button>
                 ))}
               </div>
             </section>
           ))}
-          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · drinks are ordered at your table · please drink responsibly</p>
+          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · tap a drink to choose sugar & ice and add it to your pre-order · please drink responsibly</p>
         </div>
       )}
 
@@ -145,7 +179,7 @@ export function MenuBrowser() {
                         <span className="shrink-0 font-semibold tabular-nums">{d.price}</span>
                       </span>
                       <span className="mt-1.5 block text-sm lowercase text-white/65">{d.line}</span>
-                      {cart[d.id] ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">✓ {cart[d.id]} in cart</span> : null}
+                      {inCart(d.id) ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">✓ {inCart(d.id)} in cart</span> : null}
                     </button>
                   ))}
                 </div>
@@ -164,7 +198,7 @@ export function MenuBrowser() {
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
-              {cart[d.id] ? <span className="absolute left-3 top-3 rounded-full bg-leaf-600 px-3 py-1 text-xs font-semibold text-white">✓ {cart[d.id]} in cart</span> : null}
+              {inCart(d.id) ? <span className="absolute left-3 top-3 rounded-full bg-leaf-600 px-3 py-1 text-xs font-semibold text-white">✓ {inCart(d.id)} in cart</span> : null}
             </div>
             <div className="p-5">
               <h3 className="text-lg font-semibold">{d.name}</h3>
@@ -224,6 +258,8 @@ export function MenuBrowser() {
                 </div>
               </div>
 
+              <OptionPicker id={open.id} opts={opts} setOpts={setOpts} />
+
               <div className="mt-6 flex items-center gap-3">
                 <div className="flex items-center rounded-full ring-1 ring-sand-200">
                   <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label="Less">−</button>
@@ -231,12 +267,38 @@ export function MenuBrowser() {
                   <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label="More">+</button>
                 </div>
                 <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">
-                  🛒 {cart[open.id] ? "Update cart" : "Pre-order"} · ฿{open.price * qty}
+                  🛒 Add to pre-order · ฿{open.price * qty}
                 </button>
               </div>
+              {inCart(open.id) > 0 && <p className="mt-2 text-center text-xs text-leaf-600">✓ {inCart(open.id)} already in your cart</p>}
               <button data-open-chat={`Tell me more about ${open.name}`} onClick={() => setOpen(null)} className="mt-3 w-full rounded-full py-3 text-sm font-medium text-sea-900 ring-1 ring-sand-200 hover:bg-sand-50">💬 Ask the assistant about this dish</button>
               <p className="mt-3 text-center text-xs text-ink-600">Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.</p>
             </div>
+          </div>
+        </div>
+      )}
+      {drinkOpen && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setDrinkOpen(null)} role="dialog" aria-modal="true" aria-label={drinkOpen.name}>
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-white p-6 text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-ink-600">{drinkOpen.section}</p>
+                <h2 className="mt-1 text-3xl font-semibold">{drinkOpen.name}</h2>
+              </div>
+              <button onClick={() => setDrinkOpen(null)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-lg" aria-label="Close">✕</button>
+            </div>
+            <p className="mt-3 text-ink-600">{drinkOpen.line}</p>
+            <p className="font-display mt-2 text-2xl font-semibold text-sun-600">฿{drinkOpen.price}</p>
+            <OptionPicker id={drinkOpen.id} opts={opts} setOpts={setOpts} />
+            <div className="mt-6 flex items-center gap-3">
+              <div className="flex items-center rounded-full ring-1 ring-sand-200">
+                <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label="Less">−</button>
+                <span className="w-8 text-center font-semibold">{qty}</span>
+                <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label="More">+</button>
+              </div>
+              <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">🛒 Add to pre-order · ฿{drinkOpen.price * qty}</button>
+            </div>
+            {drinkOpen.section !== "No alcohol" && <p className="mt-3 text-center text-xs text-ink-600">Alcohol is served to guests aged 20 and over.</p>}
           </div>
         </div>
       )}

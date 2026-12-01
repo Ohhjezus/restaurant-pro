@@ -85,17 +85,60 @@ export const dishes: Dish[] = [
 ];
 
 // Drinks — list only (ordered at the table). Demo menu.
-export type Drink = { name: string; line: string; price: number; section: "Signature cocktails" | "No alcohol" | "Beer & wine"; tags?: ("signature" | "alcohol-free")[] };
+export type Drink = { id: string; name: string; line: string; price: number; section: "Signature cocktails" | "No alcohol" | "Beer & wine"; tags?: ("signature" | "alcohol-free")[] };
 export const drinks: Drink[] = [
-  { name: "Jomtien Sunset", line: "white rum · passion fruit · lime · chilli salt rim", price: 260, section: "Signature cocktails", tags: ["signature"] },
-  { name: "Lemongrass Mojito", line: "rum · lemongrass · mint · lime · soda", price: 240, section: "Signature cocktails" },
-  { name: "Thai Basil Smash", line: "gin · thai basil · lemon · palm sugar", price: 250, section: "Signature cocktails" },
-  { name: "Mango Tango Margarita", line: "tequila · ripe mango · lime · triple sec", price: 260, section: "Signature cocktails" },
-  { name: "Thai Iced Tea", line: "cha thai · condensed milk · crushed ice", price: 90, section: "No alcohol", tags: ["alcohol-free"] },
-  { name: "Young Coconut", line: "served chilled in the shell", price: 100, section: "No alcohol", tags: ["alcohol-free"] },
-  { name: "Mango Smoothie", line: "nam dok mai mango · yoghurt · honey", price: 120, section: "No alcohol", tags: ["alcohol-free"] },
-  { name: "Butterfly Pea Lemonade", line: "anchan flower · lime · soda — turns purple", price: 110, section: "No alcohol", tags: ["alcohol-free", "signature"] },
-  { name: "Singha / Chang", line: "thai lager · bottle 620 ml", price: 130, section: "Beer & wine" },
-  { name: "House White", line: "sauvignon blanc · glass", price: 220, section: "Beer & wine" },
-  { name: "House Red", line: "shiraz · glass", price: 220, section: "Beer & wine" },
+  { id: "jomtien-sunset", name: "Jomtien Sunset", line: "white rum · passion fruit · lime · chilli salt rim", price: 260, section: "Signature cocktails", tags: ["signature"] },
+  { id: "lemongrass-mojito", name: "Lemongrass Mojito", line: "rum · lemongrass · mint · lime · soda", price: 240, section: "Signature cocktails" },
+  { id: "thai-basil-smash", name: "Thai Basil Smash", line: "gin · thai basil · lemon · palm sugar", price: 250, section: "Signature cocktails" },
+  { id: "mango-tango-margarita", name: "Mango Tango Margarita", line: "tequila · ripe mango · lime · triple sec", price: 260, section: "Signature cocktails" },
+  { id: "thai-iced-tea", name: "Thai Iced Tea", line: "cha thai · condensed milk · crushed ice", price: 90, section: "No alcohol", tags: ["alcohol-free"] },
+  { id: "young-coconut", name: "Young Coconut", line: "served chilled in the shell", price: 100, section: "No alcohol", tags: ["alcohol-free"] },
+  { id: "mango-smoothie", name: "Mango Smoothie", line: "nam dok mai mango · yoghurt · honey", price: 120, section: "No alcohol", tags: ["alcohol-free"] },
+  { id: "butterfly-pea-lemonade", name: "Butterfly Pea Lemonade", line: "anchan flower · lime · soda — turns purple", price: 110, section: "No alcohol", tags: ["alcohol-free", "signature"] },
+  { id: "singha-chang", name: "Singha / Chang", line: "thai lager · bottle 620 ml", price: 130, section: "Beer & wine" },
+  { id: "house-white", name: "House White", line: "sauvignon blanc · glass", price: 220, section: "Beer & wine" },
+  { id: "house-red", name: "House Red", line: "shiraz · glass", price: 220, section: "Beer & wine" },
 ];
+
+// ───────── Order options (spice / sugar / ice) ─────────
+export const SPICE_LEVELS = ["Not spicy", "Mild", "Medium", "Thai hot"] as const;
+export const SUGAR_LEVELS = ["0%", "25%", "50%", "100%"] as const;
+export const ICE_LEVELS = ["Normal ice", "Less ice", "No ice"] as const;
+export type Opts = Record<string, string>;
+export type OrderItem = { id: string; name: string; price: number; photo?: string; kind: "dish" | "drink"; spicy?: boolean };
+
+export function findItem(id: string): OrderItem | undefined {
+  const d = dishes.find((x) => x.id === id);
+  if (d) return { id: d.id, name: d.name, price: d.price, photo: d.photo, kind: "dish", spicy: d.tags.includes("spicy") };
+  const k = drinks.find((x) => x.id === id);
+  if (k) return { id: k.id, name: k.name, price: k.price, kind: "drink" };
+  return undefined;
+}
+
+/** Which choices an item offers. Savoury dishes: spice level. Soft drinks: sugar + ice. */
+export function optionsFor(id: string): { key: string; label: string; values: readonly string[]; def: string }[] {
+  const d = dishes.find((x) => x.id === id);
+  if (d) return d.category === "Desserts" || d.category === "Sides" ? [] : [{ key: "spice", label: "Spice level", values: SPICE_LEVELS, def: d.tags.includes("spicy") ? "Medium" : "Not spicy" }];
+  const k = drinks.find((x) => x.id === id);
+  if (k?.section === "No alcohol" && k.id !== "young-coconut") return [
+    { key: "sugar", label: "Sugar level", values: SUGAR_LEVELS, def: "50%" },
+    { key: "ice", label: "Ice", values: ICE_LEVELS, def: "Normal ice" },
+  ];
+  return [];
+}
+
+/** Keeps only valid choices for this item (used by the browser and re-checked on the server). */
+export function cleanOpts(id: string, opts: unknown): Opts {
+  const out: Opts = {};
+  const o = (opts && typeof opts === "object" ? opts : {}) as Record<string, unknown>;
+  for (const f of optionsFor(id)) out[f.key] = typeof o[f.key] === "string" && f.values.includes(o[f.key] as string) ? (o[f.key] as string) : f.def;
+  return out;
+}
+export const optsText = (opts: Opts) => Object.entries(opts).map(([k, v]) => (k === "sugar" ? `${v} sugar` : v)).join(" · ");
+export const cartKey = (id: string, opts: Opts) => (Object.keys(opts).length ? `${id}|${Object.entries(opts).map(([k, v]) => `${k}=${v}`).join("&")}` : id);
+export function parseKey(key: string): { id: string; opts: Opts } {
+  const [id, rest] = key.split("|");
+  const opts: Opts = {};
+  if (rest) for (const pair of rest.split("&")) { const [k, v] = pair.split("="); if (k && v) opts[k] = v; }
+  return { id, opts: cleanOpts(id, opts) };
+}

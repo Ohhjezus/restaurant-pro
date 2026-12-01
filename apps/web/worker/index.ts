@@ -1,7 +1,7 @@
 // AI booking assistant API, served by the same Cloudflare Worker as the static site.
 // Routes: POST /api/chat · GET /api/info · GET /api/health — everything else is the Next.js export.
 
-import { dishes, restaurant as R } from "../src/data/restaurant";
+import { dishes, drinks, findItem, cleanOpts, optsText, restaurant as R } from "../src/data/restaurant";
 
 interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> };
@@ -40,8 +40,9 @@ function hoursText() {
 function systemPrompt() {
   const now = bkkNow();
   const menu = dishes
-    .map((m) => `- ${m.name}: ${m.price} THB — ${m.description}${m.tags.length ? ` [${m.tags.join(", ")}]` : ""}${m.allergens.length ? ` (allergens: ${m.allergens.join(", ")})` : ""}`)
+    .map((m) => `- ${m.name}: ${m.price} THB — ${m.description} Ingredients: ${m.line}.${m.tags.length ? ` [${m.tags.join(", ")}]` : ""}${m.allergens.length ? ` (allergens: ${m.allergens.join(", ")})` : ""}`)
     .join("\n");
+  const drinkList = drinks.map((d) => `- ${d.name}: ${d.price} THB — ${d.line} (${d.section})`).join("\n");
   return `You are the friendly booking assistant for ${R.fullName}, ${R.tagline}.
 Today is ${DAYS[now.dow]} ${now.date}, time now ${now.time} (Pattaya, Thailand).
 
@@ -54,6 +55,9 @@ Last booking: ${R.lastBookingBeforeCloseMin} minutes before closing.
 Online bookings up to ${R.maxOnlineGuests} guests; larger groups must call.
 Menu:
 ${menu}
+Drinks:
+${drinkList}
+Choices: savoury dishes can be made Not spicy, Mild, Medium or Thai hot. Soft drinks: sugar 0%, 25%, 50% or 100%, and normal, less or no ice. Ask about spice level or sugar when it matters and include the choice in pre-order notes (e.g. "1x Green Curry Chicken (Mild)").
 Other: ${R.extras.join(" ")}
 
 RULES:
@@ -195,11 +199,12 @@ ${list}`,
 const CANCEL_BEFORE_MIN = 30;
 const bookingMs = (date: string, time: string) => Date.parse(`${date}T${time}:00+07:00`);
 
-type OrderInput = Partial<Booking> & { items?: { id: string; qty: number }[]; payment?: string };
+type OrderInput = Partial<Booking> & { items?: { id: string; qty: number; options?: Record<string, string> }[]; payment?: string };
 
 export async function createOrder(env: Env, body: OrderInput) {
   const items = (Array.isArray(body.items) ? body.items : [])
-    .map((x) => ({ dish: dishes.find((d) => d.id === x?.id), qty: Math.floor(Number(x?.qty)) }))
+    .slice(0, 40)
+    .map((x) => ({ dish: findItem(String(x?.id)), qty: Math.floor(Number(x?.qty)), opts: cleanOpts(String(x?.id), x?.options) }))
     .filter((x) => x.dish && x.qty >= 1 && x.qty <= 20);
   if (!items.length) return { status: 400, data: { error: "Your cart is empty." } };
   const problem = validateBooking(body);
@@ -217,7 +222,7 @@ export async function createOrder(env: Env, body: OrderInput) {
     phone: String(body.phone).slice(0, 30),
     notes: cleanNotes(body.notes),
     payment: body.payment === "promptpay" ? "promptpay" : "restaurant",
-    items: items.map((x) => ({ id: x.dish!.id, name: x.dish!.name, qty: x.qty, price: x.dish!.price })),
+    items: items.map((x) => ({ id: x.dish!.id, name: x.dish!.name + (Object.keys(x.opts).length ? ` (${optsText(x.opts)})` : ""), options: x.opts, qty: x.qty, price: x.dish!.price })),
     total,
     status: "confirmed" as "confirmed" | "cancelled",
     cancelUntil: new Date(bookingMs(body.date!, body.time!) - CANCEL_BEFORE_MIN * 60000).toISOString(),

@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
-import { restaurant } from "@/data/restaurant";
+import { optsText, restaurant } from "@/data/restaurant";
 import { useCart, type SavedOrder } from "@/components/CartProvider";
 
 type Step = "cart" | "details" | "payment" | "done";
@@ -61,7 +61,7 @@ export function CartDrawer() {
       const r = await fetch("/api/order", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, payment, items: items.map((x) => ({ id: x.dish.id, qty: x.qty })) }),
+        body: JSON.stringify({ ...form, payment, items: items.map((x) => ({ id: x.item.id, qty: x.qty, options: x.opts })) }),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Could not place the order");
@@ -150,17 +150,18 @@ export function CartDrawer() {
             </div>
           ) : step === "cart" ? (
             <div className="space-y-3">
-              {items.map(({ dish, qty }) => (
-                <div key={dish.id} className="flex items-center gap-3 rounded-2xl p-2 ring-1 ring-sand-200">
-                  <img src={dish.photo.replace("w=900", "w=200")} alt="" className="h-16 w-16 rounded-xl object-cover" />
+              {items.map(({ key, item: dish, opts, qty }) => (
+                <div key={key} className="flex items-center gap-3 rounded-2xl p-2 ring-1 ring-sand-200">
+                  {dish.photo ? <img src={dish.photo.replace("w=900", "w=200")} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-sea-100 text-2xl">🥤</span>}
                   <div className="flex-1">
                     <p className="font-semibold leading-tight">{dish.name}</p>
+                    {Object.keys(opts).length > 0 && <p className="text-xs text-ink-600">{optsText(opts)}</p>}
                     <p className="text-sm text-sun-600">฿{dish.price * qty}</p>
                   </div>
                   <div className="flex items-center rounded-full ring-1 ring-sand-200">
-                    <button onClick={() => setQty(dish.id, qty - 1)} className="h-9 w-9" aria-label="Less">−</button>
+                    <button onClick={() => setQty(key, qty - 1)} className="h-9 w-9" aria-label="Less">−</button>
                     <span className="w-6 text-center text-sm font-semibold">{qty}</span>
-                    <button onClick={() => setQty(dish.id, qty + 1)} className="h-9 w-9" aria-label="More">+</button>
+                    <button onClick={() => setQty(key, qty + 1)} className="h-9 w-9" aria-label="More">+</button>
                   </div>
                 </div>
               ))}
@@ -221,7 +222,7 @@ export function CartDrawer() {
               )}
               <div className="rounded-2xl bg-sand-50 p-4 text-sm">
                 <p><b>{fmtDate(form.date)} · {form.time}</b> · {form.guests} guests · {form.name}</p>
-                <p className="mt-1 text-ink-600">{items.map((x) => `${x.qty}× ${x.dish.name}`).join(", ")}</p>
+                <p className="mt-1 text-ink-600">{items.map((x) => `${x.qty}× ${x.item.name}${Object.keys(x.opts).length ? ` (${optsText(x.opts)})` : ""}`).join(", ")}</p>
                 <p className="mt-2 text-xs text-ink-600">Free cancellation until 30 minutes before {form.time}.</p>
               </div>
               {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
