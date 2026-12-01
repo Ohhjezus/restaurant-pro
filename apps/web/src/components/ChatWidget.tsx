@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { tasteForChat } from "@/lib/taste";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Pending = Record<string, unknown> | null;
@@ -26,7 +27,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
 
   async function call(body: unknown): Promise<{ reply: string; pending?: Pending }> {
     try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), taste: tasteForChat() }) });
       return await r.json();
     } catch {
       return { reply: "Connection problem — please try again." };

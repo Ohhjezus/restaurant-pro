@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { dishes, drinks, optionsFor, cleanOpts, cartKey, type Dish, type Drink, type Opts } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
+import { ForYou } from "@/components/ForYou";
+import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 import { Reveal } from "@/components/Reveal";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
@@ -67,7 +69,9 @@ export function MenuBrowser() {
     const item = open || drinkOpen;
     if (!item) return;
     setQty(1);
-    setOpts(cleanOpts(item.id, {}));
+    // Pre-select the spice level / sugar this guest usually picks.
+    setOpts(cleanOpts(item.id, { spice: usualSpice(), sugar: usualSugar() }));
+    recordView(item.id);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(null); setDrinkOpen(null); } };
@@ -91,6 +95,7 @@ export function MenuBrowser() {
     if (!item) return;
     const key = cartKey(item.id, opts);
     setCartQty(key, (cart[key] || 0) + qty);
+    recordAdd(item.id, qty, opts);
     setOpen(null);
     setDrinkOpen(null);
   }
@@ -131,6 +136,7 @@ export function MenuBrowser() {
       )}
 
       <div className={tab === "drinks" ? "hidden" : ""}>
+      <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />
       {/* Filters — one swipeable line */}
       <div className="sticky top-[60px] z-20 -mx-5 mt-8 border-y border-white/10 bg-sea-950/90 px-5 py-3 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto py-1 text-sm [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">

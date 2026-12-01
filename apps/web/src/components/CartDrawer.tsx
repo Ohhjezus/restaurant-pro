@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { optsText, restaurant } from "@/data/restaurant";
 import { useCart, type SavedOrder } from "@/components/CartProvider";
+import { recordOrder } from "@/lib/taste";
 
 type Step = "cart" | "details" | "payment" | "done";
 
@@ -66,6 +67,7 @@ export function CartDrawer() {
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Could not place the order");
       const o: SavedOrder = { ...data.order, token: data.token };
+      recordOrder(items.map((x) => ({ id: x.item.id, qty: x.qty })));
       saveOrder(o); setPlaced(o); clear(); setStep("done");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");

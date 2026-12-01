@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { dishes, type Dish } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
 import { searchGrouped } from "@/lib/smartSearch";
+import { tasteSummary, type TasteSummary } from "@/lib/taste";
 
 type AiResult = { q: string; answer: string; ids: string[] };
 const byId = new Map(dishes.map((d) => [d.id, d]));
@@ -32,6 +33,8 @@ export function SearchOverlay() {
   const [ai, setAi] = useState<AiResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [taste, setTaste] = useState<TasteSummary | null>(null);
+  useEffect(() => { if (searchOpen) setTaste(tasteSummary()); }, [searchOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -93,6 +96,14 @@ export function SearchOverlay() {
                   <button key={s} onClick={() => setQ(s)} className="rounded-full border border-sand-200 px-3 py-1.5 text-sm text-ink-900 hover:border-sea-600 hover:text-sea-800">{s}</button>
                 ))}
               </div>
+              {taste?.hasHistory && (taste.orderAgain.length > 0 || taste.picks.length > 0) && (
+                <div data-testid="search-for-you">
+                  {taste.orderAgain.length > 0 && <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-sun-600">↻ Order again</p>}
+                  {taste.orderAgain.slice(0, 2).map((d) => <DishRow key={`a-${d.id}`} d={d} onPick={close} />)}
+                  {taste.picks.length > 0 && <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-widest text-sun-600">Picked for you</p>}
+                  {taste.picks.slice(0, 3).map(({ dish, reason }) => <DishRow key={`p-${dish.id}`} d={dish} onPick={close} badge={reason.replace("Because you like ", "♥ ")} />)}
+                </div>
+              )}
               <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-ink-600">Popular</p>
             </>
           )}
