@@ -18,7 +18,7 @@ export default function MenuPage() {
         <img src={photos.sunset} alt="Sunset over the beach" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-sea-950/60 via-sea-950/30 to-sea-950" />
         <div className="absolute inset-x-0 bottom-0 px-5 pb-10 text-center">
-          <h1 className="font-display text-6xl font-semibold md:text-8xl">Menu</h1>
+          <h1 data-bar-title="Menu" className="font-display text-6xl font-semibold md:text-8xl">Menu</h1>
           <p className="mx-auto mt-3 max-w-md text-white/75">Tap any dish for photos, details and allergens — and pre-order it with your table.</p>
         </div>
       </section>

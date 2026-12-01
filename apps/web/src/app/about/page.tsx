@@ -21,7 +21,7 @@ export default function AboutPage() {
       <PhotoWindow src={photos.beachDining} alt="Guests dining by the ocean" className="h-[70vh] min-h-96" shade={0.45}>
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300">About</p>
-          <h1 className="font-display mt-3 text-6xl font-semibold md:text-8xl">Our story</h1>
+          <h1 data-bar-title="Our story" className="font-display mt-3 text-6xl font-semibold md:text-8xl">Our story</h1>
         </div>
       </PhotoWindow>
 

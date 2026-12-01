@@ -14,7 +14,7 @@ export default function ContactPage() {
         <img src={photos.oceanTable} alt="Table by the sea" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-sea-950/60 via-sea-950/30 to-sea-950" />
         <div className="absolute inset-x-0 bottom-0 px-5 pb-6 text-center">
-          <h1 className="font-display text-6xl font-semibold md:text-8xl">Contact</h1>
+          <h1 data-bar-title="Contact" className="font-display text-6xl font-semibold md:text-8xl">Contact</h1>
         </div>
       </section>
 

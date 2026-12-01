@@ -31,6 +31,20 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Page title (e.g. "Menu") slides into the bar once the big heading scrolls under it.
+  const [barTitle, setBarTitle] = useState("");
+  const [showTitle, setShowTitle] = useState(false);
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>("[data-bar-title]");
+    if (!el) return;
+    setBarTitle(el.dataset.barTitle || el.textContent || "");
+    const io = new IntersectionObserver(
+      ([e]) => setShowTitle(!e.isIntersecting && e.boundingClientRect.top < 80),
+      { rootMargin: "-64px 0px 0px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const { count, openDrawer, setSearchOpen, orders } = useCart();
 
   useEffect(() => {
@@ -58,8 +72,20 @@ export function SiteHeader() {
         scrolled || open ? "border-white/10 bg-sea-950/75 shadow-lg shadow-black/10" : "border-white/0 bg-sea-950/25"
       }`}
     >
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between px-4 text-white transition-all duration-300 ${scrolled ? "py-2" : "py-4"}`}>
-        <Link href="/" className="font-display text-xl font-semibold">
+      <nav className={`relative mx-auto flex max-w-6xl items-center justify-between px-4 text-white transition-all duration-300 ${scrolled ? "py-2" : "py-4"}`}>
+        {barTitle && (
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-hidden={!showTitle}
+            tabIndex={showTitle ? 0 : -1}
+            className={`font-display absolute left-4 top-1/2 text-xl font-semibold transition-all duration-300 md:left-1/2 md:-translate-x-1/2 ${
+              showTitle && !open ? "-translate-y-1/2 opacity-100" : "pointer-events-none -translate-y-[10%] opacity-0"
+            }`}
+          >
+            {barTitle}
+          </button>
+        )}
+        <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""}`}>
           Sunset <span className="text-sun-300">Kitchen</span>
         </Link>
         <div className="flex items-center gap-1">

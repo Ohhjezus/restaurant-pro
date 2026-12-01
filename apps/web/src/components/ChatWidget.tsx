@@ -74,14 +74,31 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-sun-500 px-5 py-3.5 font-semibold text-white shadow-xl shadow-sun-600/30 transition hover:bg-sun-600"
+        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-300 ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
+        aria-label={open ? "Close chat" : "Open chat"}
       >
-        {open ? "✕ Close" : "💬 Chat & book"}
+        {/* Icon morphs: chat bubble ↔ ✕ (like the burger) */}
+        <span aria-hidden className="relative block h-5 w-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`absolute inset-0 transition-all duration-300 ${open ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+          <span className={`absolute left-0 top-1/2 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? "rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
+          <span className={`absolute left-0 top-1/2 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? "-rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
+        </span>
+        <span className="grid">
+          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>Chat &amp; book</span>
+          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>Close</span>
+        </span>
       </button>
 
-      {open && (
-        <div className="fixed bottom-24 right-3 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 sm:right-5">
+      {/* Always rendered so it can animate: grows out of the button like the burger menu */}
+      {(
+        <div
+          aria-hidden={!open}
+          inert={!open}
+          className={`fixed bottom-24 right-3 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
+            open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
+          }`}
+        >
           <div className="flex items-center gap-3 bg-sea-900 px-5 py-4 text-white">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">🌅</div>
             <div>
