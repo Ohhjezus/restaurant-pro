@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { PhotoWindow } from "@/components/PhotoWindow";
+import { VisitBlock } from "@/components/VisitBlock";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DishCard } from "@/components/DishCard";
 import { dishes, photos, restaurant } from "@/data/restaurant";
@@ -122,31 +123,8 @@ export default function Home() {
         </div>
       </PhotoWindow>
 
-      {/* Visit */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <div className="grid gap-10 md:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600">Visit us</p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-5xl">Come watch the sunset with us.</h2>
-            <p className="mt-4 text-ink-600">📍 {restaurant.address}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-7 py-4 font-semibold text-white transition hover:bg-sun-600">Book a table</a>
-              <a href={restaurant.phoneHref} className="rounded-full px-7 py-4 font-semibold text-sea-900 ring-1 ring-sea-900 transition hover:bg-sea-900 hover:text-white">📞 {restaurant.phone}</a>
-            </div>
-          </div>
-          <ul className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-sand-200">
-            {[1, 2, 3, 4, 5, 6, 0].map((d) => {
-              const h = restaurant.hours.find((x) => x.dow === d)!;
-              return (
-                <li key={d} className="flex justify-between border-b border-sand-100 py-3 last:border-0">
-                  <span className="text-ink-600">{h.day}</span>
-                  <span className={h.open ? "font-medium" : "font-medium text-sun-600"}>{h.open ? `${h.open} – ${h.close}` : "Closed"}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
+      {/* Visit — address · hours · contact */}
+      <VisitBlock />
     </>
   );
 }

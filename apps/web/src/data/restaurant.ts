@@ -34,6 +34,9 @@ export const restaurant = {
   address: "Jomtien Beach Road, Pattaya (demo address)",
   phone: "+66 00 000 0000",
   phoneHref: "tel:+66000000000",
+  email: "hello@sunsetkitchen.example", // demo address (example domain)
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jomtien+Beach+Road+Pattaya",
+  mapsEmbed: "https://www.google.com/maps?q=Jomtien+Beach+Road,+Pattaya&z=15&output=embed",
   // 0 = Sunday ... 6 = Saturday, in Bangkok time
   hours: [
     { day: "Sunday", dow: 0, open: "11:00", close: "23:00" },
