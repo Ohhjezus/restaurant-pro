@@ -95,7 +95,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
         <div
           aria-hidden={!open}
           inert={!open}
-          className={`fixed bottom-24 right-3 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
+          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
             open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
           }`}
         >
