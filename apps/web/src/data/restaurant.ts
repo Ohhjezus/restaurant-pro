@@ -80,3 +80,19 @@ export const dishes: Dish[] = [
   { id: "mango", name: "Mango Sticky Rice", description: "Sweet coconut sticky rice with ripe Thai mango.", price: 140, category: "Desserts", tags: ["vegetarian", "signature"], allergens: [], line: "nam dok mai mango · coconut sticky rice · mung beans", keywords: ["dessert", "sweet", "mango", "coconut", "ข้าวเหนียวมะม่วง", "ของหวาน"], photo: img("1705234384751-84081009588e", 900) },
   { id: "coconut-ice-cream", name: "Coconut Ice Cream", description: "Creamy coconut ice cream served in a young coconut shell.", price: 110, category: "Desserts", tags: ["vegetarian"], allergens: [], line: "coconut ice cream · young coconut · toasted coconut flakes", keywords: ["dessert", "ice cream", "sweet", "cold", "coconut", "kids", "ไอศกรีมกะทิ", "ไอติม", "ของหวาน"], photo: img("1761315631319-984218582751", 900) },
 ];
+
+// Drinks — list only (ordered at the table). Demo menu.
+export type Drink = { name: string; line: string; price: number; section: "Signature cocktails" | "No alcohol" | "Beer & wine"; tags?: ("signature" | "alcohol-free")[] };
+export const drinks: Drink[] = [
+  { name: "Jomtien Sunset", line: "white rum · passion fruit · lime · chilli salt rim", price: 260, section: "Signature cocktails", tags: ["signature"] },
+  { name: "Lemongrass Mojito", line: "rum · lemongrass · mint · lime · soda", price: 240, section: "Signature cocktails" },
+  { name: "Thai Basil Smash", line: "gin · thai basil · lemon · palm sugar", price: 250, section: "Signature cocktails" },
+  { name: "Mango Tango Margarita", line: "tequila · ripe mango · lime · triple sec", price: 260, section: "Signature cocktails" },
+  { name: "Thai Iced Tea", line: "cha thai · condensed milk · crushed ice", price: 90, section: "No alcohol", tags: ["alcohol-free"] },
+  { name: "Young Coconut", line: "served chilled in the shell", price: 100, section: "No alcohol", tags: ["alcohol-free"] },
+  { name: "Mango Smoothie", line: "nam dok mai mango · yoghurt · honey", price: 120, section: "No alcohol", tags: ["alcohol-free"] },
+  { name: "Butterfly Pea Lemonade", line: "anchan flower · lime · soda — turns purple", price: 110, section: "No alcohol", tags: ["alcohol-free", "signature"] },
+  { name: "Singha / Chang", line: "thai lager · bottle 620 ml", price: 130, section: "Beer & wine" },
+  { name: "House White", line: "sauvignon blanc · glass", price: 220, section: "Beer & wine" },
+  { name: "House Red", line: "shiraz · glass", price: 220, section: "Beer & wine" },
+];

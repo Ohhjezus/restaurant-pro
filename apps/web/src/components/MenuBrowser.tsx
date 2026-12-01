@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
-import { dishes, type Dish } from "@/data/restaurant";
+import { dishes, drinks, type Dish } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
 import { Reveal } from "@/components/Reveal";
 
@@ -20,9 +20,10 @@ export function MenuBrowser() {
   const [noNuts, setNoNuts] = useState(false);
   const [noShellfish, setNoShellfish] = useState(false);
   const [open, setOpen] = useState<Dish | null>(null);
-  const [view, setViewState] = useState<"photos" | "list">("photos");
+  const [tab, setTab] = useState<"food" | "drinks">("food");
+  const [view, setViewState] = useState<"photos" | "list">("list");
   const setView = (v: "photos" | "list") => { setViewState(v); try { localStorage.setItem("sk-menu-view", v); } catch { /* private mode */ } };
-  useEffect(() => { try { if (localStorage.getItem("sk-menu-view") === "list") setViewState("list"); } catch { /* ignore */ } }, []);
+  useEffect(() => { try { if (localStorage.getItem("sk-menu-view") === "photos") setViewState("photos"); } catch { /* ignore */ } }, []);
   const [qty, setQty] = useState(1);
   const { cart, setQty: setCartQty, count, total, openDrawer } = useCart();
 
@@ -63,26 +64,59 @@ export function MenuBrowser() {
 
   return (
     <>
+      {/* Explore: Food / Drinks */}
+      <div className="pt-10 text-center">
+        <h2 className="font-display text-3xl font-semibold md:text-4xl">Explore our menu</h2>
+        <div className="mt-6 flex justify-center gap-3">
+          {(["food", "drinks"] as const).map((t) => (
+            <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`min-w-32 rounded-2xl px-8 py-3.5 text-lg font-semibold capitalize transition ${tab === t ? "bg-sun-500 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{t}</button>
+          ))}
+        </div>
+      </div>
+
+      {tab === "drinks" && (
+        <div data-testid="drinks-list" className="mx-auto max-w-4xl pb-24 pt-4">
+          {(["Signature cocktails", "No alcohol", "Beer & wine"] as const).map((sec) => (
+            <section key={sec} className="mt-12">
+              <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{sec}</h3>
+              <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
+                {drinks.filter((d) => d.section === sec).map((d) => (
+                  <div key={d.name} className="border-b border-white/15 py-4">
+                    <p className="flex items-baseline justify-between gap-4">
+                      <span className="font-semibold lowercase">{d.name}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
+                      <span className="font-semibold tabular-nums">{d.price}</span>
+                    </p>
+                    <p className="mt-1.5 text-sm lowercase text-white/65">{d.line}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · drinks are ordered at your table · please drink responsibly</p>
+        </div>
+      )}
+
+      <div className={tab === "drinks" ? "hidden" : ""}>
       {/* Filters — one swipeable line */}
-      <div className="sticky top-[60px] z-20 -mx-5 border-b border-sand-200 bg-sand-50/95 px-5 py-3 backdrop-blur">
+      <div className="sticky top-[60px] z-20 -mx-5 mt-8 border-y border-white/10 bg-sea-950/90 px-5 py-3 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto py-1 text-sm [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={`rounded-full px-4 py-2 font-medium transition ${cat === c ? "bg-sea-900 text-white" : "bg-white text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{c}</button>
+            <button key={c} onClick={() => setCat(c)} className={`rounded-full px-4 py-2 font-medium transition ${cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{c}</button>
           ))}
-          <span className="mx-1 w-px self-stretch bg-sand-200" />
+          <span className="mx-1 w-px self-stretch bg-white/15" />
           {([["🌿 Veg only", vegOnly, setVegOnly], ["🥜 No peanuts", noNuts, setNoNuts], ["🦐 No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set]) => (
-            <button key={label} onClick={() => set(!on)} className={`rounded-full px-4 py-2 transition ${on ? "bg-sun-500 text-white" : "bg-white text-ink-600 ring-1 ring-sand-200"}`}>{label}</button>
+            <button key={label} onClick={() => set(!on)} className={`rounded-full px-4 py-2 transition ${on ? "bg-sun-500 text-white" : "bg-white/10 text-white/80"}`}>{label}</button>
           ))}
-          <button data-open-chat="Can you recommend some dishes for me?" className="rounded-full bg-white px-4 py-2 font-medium text-sea-900 ring-1 ring-sea-900/30 hover:bg-sea-100">✨ Ask AI</button>
+          <button data-open-chat="Can you recommend some dishes for me?" className="rounded-full bg-white/10 px-4 py-2 font-medium text-sun-300 ring-1 ring-sun-300/40 hover:bg-white/20">✨ Ask AI</button>
         </div>
       </div>
 
       {/* View switch: photo cards or a classic printed-style list */}
       <div className="mt-6 flex items-center justify-between">
-        <p className="text-sm text-ink-600">{list.length} dishes</p>
-        <div role="tablist" aria-label="Menu view" className="flex rounded-full bg-white p-1 text-sm ring-1 ring-sand-200">
+        <p className="text-sm text-white/60">{list.length} dishes</p>
+        <div role="tablist" aria-label="Menu view" className="flex rounded-full bg-white/10 p-1 text-sm">
           {(["photos", "list"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 py-1.5 font-medium transition ${view === v ? "bg-sea-900 text-white" : "text-ink-600 hover:text-ink-900"}`}>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 py-1.5 font-medium transition ${view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
               {v === "photos" ? "▦ Photos" : "☰ List"}
             </button>
           ))}
@@ -90,7 +124,7 @@ export function MenuBrowser() {
       </div>
 
       {view === "list" && (
-        <div data-testid="menu-list" className="mt-6 mb-32 rounded-[2rem] bg-sea-950 px-5 py-10 text-white sm:px-10 md:px-14">
+        <div data-testid="menu-list" className="mx-auto mt-4 max-w-4xl pb-24 text-white">
           <p className="text-center text-xs uppercase tracking-[0.3em] text-white/50">Made to share · family style</p>
           {CATEGORIES.filter((c) => c !== "All").map((c) => {
             const rows = list.filter((d) => d.category === c);
@@ -123,10 +157,10 @@ export function MenuBrowser() {
       )}
 
       {/* Grid */}
-      <div className={`mt-6 grid gap-6 pb-32 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
+      <div className={`mt-6 grid gap-6 pb-24 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
         {list.map((d, idx) => (
           <Reveal key={d.id} delay={(idx % 3) * 80} className="h-full">
-          <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+          <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
@@ -144,6 +178,7 @@ export function MenuBrowser() {
         ))}
         {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">No dishes match these filters.</p>}
       </div>
+      </div>
 
       {/* Cart bar */}
       {count > 0 && (
@@ -156,7 +191,7 @@ export function MenuBrowser() {
       {/* Dish pop-up — tap outside or ✕ to return to the same place in the menu */}
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={open.name}>
-          <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-white sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-white text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
               <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className="aspect-[4/3] w-full object-cover" />
               <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label="Close">✕</button>
