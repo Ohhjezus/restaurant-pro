@@ -1,0 +1,180 @@
+// AI booking assistant API, served by the same Cloudflare Worker as the static site.
+// Routes: POST /api/chat · GET /api/info · GET /api/health — everything else is the Next.js export.
+
+import { dishes, restaurant as R } from "../src/data/restaurant";
+
+interface Env {
+  ASSETS: { fetch(req: Request): Promise<Response> };
+  AI: { run(model: string, input: unknown): Promise<unknown> };
+  BOOKINGS: {
+    put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
+    get(key: string): Promise<string | null>;
+  };
+  BOT_TOKEN?: string;
+  OWNER_CHAT_ID?: string;
+}
+
+type Booking = { name: string; date: string; time: string; guests: number; phone: string; notes?: string };
+
+const OFFSET = 7 * 60 * 60 * 1000; // Asia/Bangkok
+const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const toMins = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fromMins = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+function bkkNow(ms = Date.now()) {
+  const d = new Date(ms + OFFSET);
+  return { date: d.toISOString().slice(0, 10), time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`, dow: d.getUTCDay() };
+}
+
+const hoursFor = (dow: number) => R.hours.find((h) => h.dow === dow)!;
+
+function hoursText() {
+  return [1, 2, 3, 4, 5, 6, 0]
+    .map((d) => { const h = hoursFor(d); return `${h.day}: ${h.open ? `${h.open}–${h.close}` : "closed"}`; })
+    .join("\n");
+}
+
+function systemPrompt() {
+  const now = bkkNow();
+  const menu = dishes
+    .map((m) => `- ${m.name}: ${m.price} THB — ${m.description}${m.tags.length ? ` [${m.tags.join(", ")}]` : ""}${m.allergens.length ? ` (allergens: ${m.allergens.join(", ")})` : ""}`)
+    .join("\n");
+  return `You are the friendly booking assistant for ${R.fullName}, ${R.tagline}.
+Today is ${DAYS[now.dow]} ${now.date}, time now ${now.time} (Pattaya, Thailand).
+
+FACTS (only use these; if unsure, offer to have staff call back):
+Address: ${R.address}
+Phone: ${R.phone}
+Opening hours:
+${hoursText()}
+Last booking: ${R.lastBookingBeforeCloseMin} minutes before closing.
+Online bookings up to ${R.maxOnlineGuests} guests; larger groups must call.
+Menu:
+${menu}
+Other: ${R.extras.join(" ")}
+
+RULES:
+- Reply in the same language the customer writes in. Keep replies short (1–3 sentences) and warm.
+- Never invent dishes, prices, discounts or availability.
+- For allergies, state the allergens listed above and add that the kitchen can confirm on arrival.
+- To make a booking you need: name, date, time, number of guests, phone number. Ask for missing items one or two at a time.
+- Convert relative dates like "tomorrow" or "Friday" to YYYY-MM-DD using today's date.
+- As soon as you have ALL five items, briefly repeat the details and end your reply with exactly one line:
+<booking>{"name":"...","date":"YYYY-MM-DD","time":"HH:MM","guests":2,"phone":"...","notes":"..."}</booking>
+- The website then shows a Confirm button. Do not say the table is booked yourself.
+- If the customer wants to change something, ask what to change and output a new booking line with the corrected details.`;
+}
+
+const cleanNotes = (n: unknown) => {
+  const t = String(n ?? "").trim();
+  if (!/[A-Za-z฀-๿က-႟一-鿿Ѐ-ӿ]{2,}/.test(t)) return "";
+  return /^(none|no|n\/a|nothing|null)$/i.test(t) ? "" : t.slice(0, 200);
+};
+
+export function validateBooking(b: Partial<Booking> | null): string | null {
+  if (!b || typeof b !== "object") return "missing details";
+  for (const k of ["name", "date", "time", "phone"] as const) if (!b[k] || String(b[k]).trim() === "") return `missing ${k}`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) return "date format";
+  if (!/^\d{2}:\d{2}$/.test(String(b.time))) return "time format";
+  const guests = Number(b.guests);
+  if (!Number.isInteger(guests) || guests < 1) return "number of guests";
+  if (guests > R.maxOnlineGuests) return `online bookings are for up to ${R.maxOnlineGuests} guests — please call us for larger groups`;
+  const now = bkkNow();
+  if (b.date! < now.date || (b.date === now.date && b.time! <= now.time)) return "that time has already passed";
+  const dow = new Date(`${b.date}T00:00:00Z`).getUTCDay();
+  const h = hoursFor(dow);
+  if (!h.open || !h.close) return `we are closed on ${DAYS[dow]}`;
+  const t = toMins(b.time!);
+  const last = toMins(h.close) - R.lastBookingBeforeCloseMin;
+  if (t < toMins(h.open) || t > last) return `bookings on ${DAYS[dow]} are between ${h.open} and ${fromMins(last)}`;
+  return null;
+}
+
+async function runAI(env: Env, messages: { role: string; content: string }[]) {
+  let lastErr: unknown;
+  for (const model of MODELS) {
+    try {
+      const out = (await env.AI.run(model, { messages, max_tokens: 400, temperature: 0.3 })) as string | { response?: string };
+      const text = typeof out === "string" ? out : out.response;
+      if (text) return text;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr ?? new Error("no AI response");
+}
+
+async function notifyOwner(env: Env, id: string, b: Booking) {
+  if (!env.BOT_TOKEN || !env.OWNER_CHAT_ID) return;
+  const text = `🍽 New booking ${id}\n👤 ${b.name}\n📅 ${b.date} ${b.time}\n👥 ${b.guests} guests\n📞 ${b.phone}${b.notes ? `\n📝 ${b.notes}` : ""}`;
+  await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: env.OWNER_CHAT_ID, text }),
+  });
+}
+
+async function saveBooking(env: Env, raw: Partial<Booking>) {
+  const problem = validateBooking(raw);
+  if (problem) return { reply: `⚠️ I couldn't save that booking: ${problem}. Could you check the details?` };
+  const b: Booking = { name: String(raw.name), date: raw.date!, time: raw.time!, guests: Number(raw.guests), phone: String(raw.phone), notes: cleanNotes(raw.notes) };
+  const id = `SK-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  await env.BOOKINGS.put(`booking:${b.date}:${id}`, JSON.stringify({ id, ...b, createdAt: new Date().toISOString() }));
+  try { await notifyOwner(env, id, b); } catch (e) { console.log("notify failed", e); }
+  return { reply: `✅ Booked! ${b.guests} guests on ${b.date} at ${b.time}. Your booking ID is ${id}. See you soon!`, booking: { id, date: b.date, time: b.time, guests: b.guests } };
+}
+
+export async function handleChat(env: Env, body: { messages?: unknown; confirm?: boolean; pending?: Partial<Booking> }) {
+  if (body.confirm && body.pending) return saveBooking(env, body.pending);
+
+  const history = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
+  const clean = history
+    .filter((m): m is { role: "user" | "assistant"; content: string } => !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
+  if (!clean.length || clean[clean.length - 1].role !== "user") return { reply: "Hi! How can I help you today?" };
+
+  const raw = await runAI(env, [{ role: "system", content: systemPrompt() }, ...clean]);
+  const match = raw.match(/<booking>([\s\S]*?)<\/booking>/);
+  const reply = raw.replace(/<booking>[\s\S]*?<\/booking>/g, "").trim();
+  if (!match) return { reply };
+
+  let b: Partial<Booking> | null = null;
+  try { b = JSON.parse(match[1]); } catch { b = null; }
+  if (b) b.notes = cleanNotes(b.notes);
+  const problem = validateBooking(b);
+  if (problem) return { reply: `${reply ? reply + "\n\n" : ""}⚠️ Sorry, ${problem}. Could you choose another option?` };
+
+  const summary = `📋 ${b!.name} · ${b!.date} ${b!.time} · ${Number(b!.guests)} guests · ${b!.phone}${b!.notes ? ` · ${b!.notes}` : ""}`;
+  return { reply: `${reply ? reply + "\n\n" : ""}${summary}`, pending: b };
+}
+
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+
+    if (url.pathname === "/api/chat" && req.method === "POST") {
+      try {
+        return json(await handleChat(env, await req.json()));
+      } catch (e) {
+        console.log(e);
+        return json({ reply: "Sorry, I am having trouble right now. Please call us or try again in a minute." });
+      }
+    }
+
+    if (url.pathname === "/api/info") {
+      return json({ name: R.fullName, hours: hoursText(), dishes: dishes.length });
+    }
+
+    if (url.pathname === "/api/health") {
+      const out: Record<string, string> = {};
+      try { out.ai = (await runAI(env, [{ role: "user", content: "Reply with the single word OK" }])).slice(0, 20); } catch (e) { out.ai = `error: ${String(e).slice(0, 120)}`; }
+      try { await env.BOOKINGS.put("health", new Date().toISOString(), { expirationTtl: 3600 }); out.kv = "ok"; } catch (e) { out.kv = `error: ${String(e).slice(0, 120)}`; }
+      return json(out);
+    }
+
+    return env.ASSETS.fetch(req);
+  },
+};

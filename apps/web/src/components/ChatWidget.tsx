@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Msg = { role: "user" | "assistant"; content: string };
+type Pending = Record<string, unknown> | null;
+
+const STARTERS = ["Book a table", "Opening hours?", "Vegetarian dishes?", "มีเมนูอะไรแนะนำบ้าง"];
+
+// Any element with data-open-chat="message" opens the chat (and sends the message if given).
+export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { role: "assistant", content: "Hi! 👋 I can answer questions about our menu and book a table for you — in any language. How can I help?" },
+  ]);
+  const [pending, setPending] = useState<Pending>(null);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+  const msgsRef = useRef(msgs);
+  msgsRef.current = msgs;
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, busy, pending]);
+
+  async function call(body: unknown): Promise<{ reply: string; pending?: Pending }> {
+    try {
+      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return await r.json();
+    } catch {
+      return { reply: "Connection problem — please try again." };
+    }
+  }
+
+  async function send(raw: string) {
+    const t = raw.trim();
+    if (!t || busy) return;
+    setPending(null);
+    const next: Msg[] = [...msgsRef.current, { role: "user", content: t }];
+    setMsgs(next);
+    setBusy(true);
+    const data = await call({ messages: next.slice(1) });
+    setMsgs((m) => [...m, { role: "assistant", content: data.reply }]);
+    if (data.pending) setPending(data.pending);
+    setBusy(false);
+  }
+
+  async function confirm() {
+    if (!pending || busy) return;
+    const p = pending;
+    setPending(null);
+    setBusy(true);
+    const data = await call({ confirm: true, pending: p });
+    setMsgs((m) => [...m, { role: "assistant", content: data.reply }]);
+    setBusy(false);
+  }
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-open-chat]");
+      if (!el) return;
+      e.preventDefault();
+      setOpen(true);
+      const m = el.dataset.openChat;
+      if (m) setTimeout(() => send(m), 50);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(!open)}
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-sun-500 px-5 py-3.5 font-semibold text-white shadow-xl shadow-sun-600/30 transition hover:bg-sun-600"
+        aria-expanded={open}
+      >
+        {open ? "✕ Close" : "💬 Chat & book"}
+      </button>
+
+      {open && (
+        <div className="fixed bottom-24 right-3 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 sm:right-5">
+          <div className="flex items-center gap-3 bg-sea-900 px-5 py-4 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">🌅</div>
+            <div>
+              <p className="font-display text-lg leading-tight">Sunset Kitchen</p>
+              <p className="text-xs text-emerald-300">● Online · replies instantly · any language</p>
+            </div>
+          </div>
+
+          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-sand-50 p-4">
+            {msgs.map((m, i) => (
+              <p
+                key={i}
+                className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-snug ${
+                  m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-white" : "rounded-bl-sm bg-white text-ink-900 ring-1 ring-sand-200"
+                }`}
+              >
+                {m.content}
+              </p>
+            ))}
+            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">typing…</p>}
+            {pending && !busy && (
+              <div className="flex flex-wrap gap-2">
+                <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">✅ Confirm booking</button>
+                <button onClick={() => send("I want to change something")} className="rounded-full bg-white px-4 py-2.5 text-sm ring-1 ring-sand-200">✏️ Change</button>
+              </div>
+            )}
+            {msgs.length === 1 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {STARTERS.map((s) => (
+                  <button key={s} onClick={() => send(s)} className="rounded-full bg-white px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{s}</button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <form
+            className="flex gap-2 border-t border-sand-200 p-3"
+            onSubmit={(e) => { e.preventDefault(); const t = text; setText(""); send(t); }}
+          >
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={500}
+              placeholder="Type a message…"
+              className="flex-1 rounded-full bg-sand-50 px-4 py-3 text-[15px] outline-none ring-1 ring-sand-200 focus:ring-sun-500"
+            />
+            <button className="rounded-full bg-sun-500 px-4 text-white hover:bg-sun-600" aria-label="Send">➤</button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

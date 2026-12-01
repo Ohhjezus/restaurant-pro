@@ -26,7 +26,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-5 text-xs opacity-60">
           <span>Sunset Kitchen is a fictional restaurant used as a product demo.</span>
-          <span>Website &amp; AI assistant by Burma Digital</span>
+          <span>Photos: Unsplash · Website &amp; AI assistant by Burma Digital</span>
         </div>
       </div>
     </footer>

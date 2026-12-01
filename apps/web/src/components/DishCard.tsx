@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Dish } from "@/data/restaurant";
 
 const tagStyle: Record<string, string> = {
@@ -8,20 +9,21 @@ const tagStyle: Record<string, string> = {
 
 export function DishCard({ dish }: { dish: Dish }) {
   return (
-    <article className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-lg">
-      <div
-        className="dish-art flex h-44 items-center justify-center text-6xl transition group-hover:scale-[1.02]"
-        style={{ "--from": dish.art[0], "--to": dish.art[1] } as React.CSSProperties}
-        aria-hidden
-      >
-        {dish.emoji}
+    <article className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
+        <img
+          src={dish.photo}
+          alt={dish.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">
+          ฿{dish.price}
+        </span>
       </div>
       <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold leading-snug">{dish.name}</h3>
-          <span className="whitespace-nowrap font-semibold text-sun-600">฿{dish.price}</span>
-        </div>
-        <p className="mt-2 text-sm text-ink-600">{dish.description}</p>
+        <h3 className="text-lg font-semibold leading-snug">{dish.name}</h3>
+        <p className="mt-1.5 text-sm text-ink-600">{dish.description}</p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {dish.tags.map((t) => (
             <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}>{t}</span>

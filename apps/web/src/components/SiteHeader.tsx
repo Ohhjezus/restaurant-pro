@@ -25,7 +25,7 @@ export function SiteHeader() {
             <Link key={l.href} href={l.href} className="opacity-85 transition hover:opacity-100">{l.label}</Link>
           ))}
           <span className="rounded-full border border-white/25 px-2.5 py-1 text-xs opacity-80" title="Thai, Chinese and Russian coming soon">EN</span>
-          <Link href="/book/" className="rounded-full bg-sun-500 px-5 py-2.5 font-semibold transition hover:bg-sun-600">Book a table</Link>
+          <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-5 py-2.5 font-semibold transition hover:bg-sun-600">Book a table</a>
         </div>
         <button className="rounded-lg p-2 md:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
@@ -38,7 +38,7 @@ export function SiteHeader() {
           ))}
           <div className="mt-2 grid grid-cols-2 gap-2">
             <a href={restaurant.phoneHref} className="rounded-full border border-sea-900 px-4 py-3 text-center font-semibold text-sea-900">📞 Call</a>
-            <Link href="/book/" className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white">Book</Link>
+            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white">Book</a>
           </div>
         </div>
       )}
