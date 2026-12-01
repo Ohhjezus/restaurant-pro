@@ -63,28 +63,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Story */}
-      <section className="bg-sand-100">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 md:grid-cols-2">
-          <div className="relative">
-            <img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="aspect-[4/5] w-full rounded-[2rem] object-cover shadow-xl" />
-            <img src={photos.spread} alt="A spread of Thai dishes" loading="lazy" className="absolute -bottom-8 -right-4 hidden w-1/2 rounded-3xl border-8 border-sand-100 object-cover shadow-xl md:block" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600">Our story</p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-5xl">Family recipes, cooked by the sea.</h2>
-            <p className="mt-5 text-lg text-ink-600">
+      {/* Story — full-bleed photo background */}
+      <section className="relative overflow-hidden text-white">
+        <img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-sea-950/90 via-sea-950/65 to-sea-950/20" />
+        <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
+          <div className="max-w-xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300">Our story</p>
+            <h2 className="mt-2 text-4xl font-semibold md:text-6xl">Family recipes, cooked by the sea.</h2>
+            <p className="mt-5 text-lg text-white/85">
               Every morning we buy prawns and seabass at the market, pound our own curry pastes and pick herbs from the garden. In the evening, the sun drops into the sea right in front of your table.
             </p>
-            <div className="mt-8 grid grid-cols-3 gap-4">
+            <div className="mt-8 grid grid-cols-3 gap-3">
               {[["2015", "since"], ["60", "tables"], ["4.8★", "sample rating"]].map(([n, l]) => (
-                <div key={l} className="rounded-2xl bg-white p-4 text-center ring-1 ring-sand-200">
-                  <p className="font-display text-3xl font-semibold text-sea-900">{n}</p>
-                  <p className="text-xs uppercase tracking-wide text-ink-600">{l}</p>
+                <div key={l} className="rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/20 backdrop-blur-md">
+                  <p className="font-display text-3xl font-semibold">{n}</p>
+                  <p className="text-xs uppercase tracking-wide text-white/70">{l}</p>
                 </div>
               ))}
             </div>
-            <Link href="/about/" className="mt-8 inline-block font-semibold text-sea-900 underline-offset-4 hover:underline">Read our story →</Link>
+            <Link href="/about/" className="mt-8 inline-block rounded-full bg-white/15 px-6 py-3 font-semibold backdrop-blur-md transition hover:bg-white/25">Read our story →</Link>
           </div>
         </div>
       </section>
