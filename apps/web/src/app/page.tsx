@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
+import { PhotoWindow } from "@/components/PhotoWindow";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DishCard } from "@/components/DishCard";
 import { dishes, photos, restaurant } from "@/data/restaurant";
@@ -10,11 +11,11 @@ const signature = dishes.filter((d) => d.tags.includes("signature")).slice(0, 4)
 export default function Home() {
   return (
     <>
-      {/* Hero — full-bleed photo */}
-      <section className="relative min-h-[92vh] overflow-hidden text-white">
-        <img src={photos.hero} alt="Tables on a wooden deck overlooking the sea" className="absolute inset-0 h-full w-full object-cover" />
+      <SiteHeader />
+      {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
+      <section className="relative min-h-[92vh] overflow-hidden text-white [clip-path:inset(0)]">
+        <img src={photos.hero} alt="Tables on a wooden deck overlooking the sea" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-sea-950/70 via-sea-950/40 to-sea-950/85" />
-        <SiteHeader />
         <div className="relative mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-end px-5 pb-16 pt-32 md:pb-24">
           <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm backdrop-blur-md">
             <span className="h-2 w-2 rounded-full bg-emerald-400" /> Open today 11:00 – 23:00 · Jomtien Beach
@@ -64,9 +65,12 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Photo window — page scrolls over a still photo */}
+      <PhotoWindow src={photos.spread} alt="Thai dishes on the table" shade={0.1} />
+
       {/* Story — full-bleed photo background */}
-      <section className="relative overflow-hidden text-white">
-        <img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
+        <img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-sea-950/90 via-sea-950/65 to-sea-950/20" />
         <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
           <div className="max-w-xl">
@@ -109,14 +113,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Gallery strip */}
-      <section className="grid grid-cols-2 md:grid-cols-4">
-        {[photos.sunset, photos.oceanTable, photos.spread, photos.beachDining].map((src, i) => (
-          <Reveal key={src} delay={i * 90} className="overflow-hidden">
-            <img src={src} alt={["Palm trees at sunset", "Table by the sea", "Thai dishes", "Dining by the ocean"][i]} loading="lazy" className="aspect-square w-full object-cover" />
-          </Reveal>
-        ))}
-      </section>
+      {/* Reservation window — still photo, page scrolls over it */}
+      <PhotoWindow src={photos.oceanTable} alt="Table by the sea" className="h-[60vh] md:h-[75vh]" shade={0.35}>
+        <div>
+          <h2 className="font-display text-4xl font-semibold md:text-6xl">Your table by the sea</h2>
+          <p className="mx-auto mt-3 max-w-md text-white/85">Book in seconds with our AI assistant, any time of day.</p>
+          <a href="/book/" data-open-chat="I would like to book a table" className="mt-7 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600">Find a table</a>
+        </div>
+      </PhotoWindow>
 
       {/* Visit */}
       <section className="mx-auto max-w-6xl px-5 py-24">
