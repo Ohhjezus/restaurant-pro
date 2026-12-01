@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { Reveal } from "@/components/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DishCard } from "@/components/DishCard";
 import { dishes, photos, restaurant } from "@/data/restaurant";
@@ -59,7 +60,7 @@ export default function Home() {
           <Link href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800">Full menu →</Link>
         </div>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {signature.map((d) => <DishCard key={d.id} dish={d} />)}
+          {signature.map((d, i) => <Reveal key={d.id} delay={i * 90} className="h-full"><DishCard dish={d} /></Reveal>)}
         </div>
       </section>
 
@@ -111,7 +112,9 @@ export default function Home() {
       {/* Gallery strip */}
       <section className="grid grid-cols-2 md:grid-cols-4">
         {[photos.sunset, photos.oceanTable, photos.spread, photos.beachDining].map((src, i) => (
-          <img key={src} src={src} alt={["Palm trees at sunset", "Table by the sea", "Thai dishes", "Dining by the ocean"][i]} loading="lazy" className="aspect-square w-full object-cover" />
+          <Reveal key={src} delay={i * 90} className="overflow-hidden">
+            <img src={src} alt={["Palm trees at sunset", "Table by the sea", "Thai dishes", "Dining by the ocean"][i]} loading="lazy" className="aspect-square w-full object-cover" />
+          </Reveal>
         ))}
       </section>
 

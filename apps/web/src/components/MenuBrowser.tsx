@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { dishes, type Dish } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
+import { Reveal } from "@/components/Reveal";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
 const tagStyle: Record<string, string> = {
@@ -75,8 +76,9 @@ export function MenuBrowser() {
 
       {/* Grid */}
       <div className="mt-8 grid gap-6 pb-32 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((d) => (
-          <button key={d.id} onClick={() => setOpen(d)} className="group overflow-hidden rounded-3xl bg-white text-left shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+        {list.map((d, idx) => (
+          <Reveal key={d.id} delay={(idx % 3) * 80} className="h-full">
+          <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
@@ -90,6 +92,7 @@ export function MenuBrowser() {
               </div>
             </div>
           </button>
+          </Reveal>
         ))}
         {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">No dishes match these filters.</p>}
       </div>

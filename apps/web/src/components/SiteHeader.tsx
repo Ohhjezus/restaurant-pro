@@ -42,15 +42,19 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const restore = () => { document.body.style.overflow = prev; };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { restore(); window.removeEventListener("keydown", onKey); };
   }, [open]);
 
   // Always visible, see-through "glass" bar; a little darker once the page scrolls.
   return (
+    <>
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[56] border-b backdrop-blur-xl transition-colors duration-300 ${
         scrolled || open ? "border-white/10 bg-sea-950/75 shadow-lg shadow-black/10" : "border-white/0 bg-sea-950/25"
       }`}
     >
@@ -63,7 +67,11 @@ export function SiteHeader() {
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
           </IconBtn>
           <IconBtn label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
-            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={open ? "M5 5l12 12M17 5L5 17" : "M3 6h16M3 11h16M3 16h16"} /></svg>
+            <span aria-hidden className="relative block h-4 w-[22px]">
+              <span className={`absolute left-0 h-0.5 w-full rounded bg-current transition-all duration-300 ${open ? "top-[7px] rotate-45" : "top-0"}`} />
+              <span className={`absolute left-0 top-[7px] h-0.5 w-full rounded bg-current transition-all duration-200 ${open ? "scale-x-0 opacity-0" : ""}`} />
+              <span className={`absolute left-0 h-0.5 w-full rounded bg-current transition-all duration-300 ${open ? "top-[7px] -rotate-45" : "top-[14px]"}`} />
+            </span>
           </IconBtn>
           <IconBtn label="Open cart" onClick={() => openDrawer("cart")} badge={count}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L19.5 8H6" /><circle cx="9" cy="19.5" r="1.2" /><circle cx="16" cy="19.5" r="1.2" /></svg>
@@ -71,39 +79,48 @@ export function SiteHeader() {
         </div>
       </nav>
 
-      {open && (
-        <>
-          <div className="fixed inset-0 top-[60px] -z-10 bg-black/30" onClick={() => setOpen(false)} />
-          <div className="mx-auto max-w-6xl px-4 pb-5">
-            <div className="ml-auto max-w-sm rounded-3xl bg-white p-3 text-ink-900 shadow-2xl">
-              {links.map((l) => (
-                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-sand-100">
+    </header>
+      {/* Full-screen menu — always rendered so it can animate in and out */}
+      <div
+        aria-hidden={!open}
+        className={`fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-sea-950/95 text-white backdrop-blur-2xl transition-[opacity,clip-path] duration-500 ease-out ${
+          open ? "pointer-events-auto opacity-100 [clip-path:circle(150%_at_100%_0)]" : "pointer-events-none opacity-0 [clip-path:circle(0%_at_100%_0)]"
+        }`}
+      >
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-6 pb-10 pt-24">
+          <ul className="space-y-1 text-center">
+            {links.map((l, i) => (
+              <li key={l.href} style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+                <Link href={l.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="font-display inline-block px-4 py-1.5 text-4xl font-semibold transition hover:text-sun-300 md:text-5xl">
                   {l.label}
                 </Link>
-              ))}
-              {orders.length > 0 && (
-                <button onClick={() => { setOpen(false); openDrawer("orders"); }} className="block w-full rounded-2xl px-4 py-3 text-left text-lg font-medium hover:bg-sand-100">
-                  My orders <span className="ml-1 rounded-full bg-sand-200 px-2 text-sm">{orders.length}</span>
+              </li>
+            ))}
+            {orders.length > 0 && (
+              <li style={{ transitionDelay: open ? `${120 + links.length * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+                <button onClick={() => { setOpen(false); openDrawer("orders"); }} tabIndex={open ? 0 : -1} className="font-display px-4 py-1.5 text-4xl font-semibold transition hover:text-sun-300 md:text-5xl">
+                  My orders <span className="align-middle text-base font-sans font-bold text-sun-300">{orders.length}</span>
                 </button>
-              )}
-              <div className="mt-2 border-t border-sand-200 px-4 pb-1 pt-3">
-                <p className="text-xs font-semibold uppercase tracking-widest text-ink-600">Language</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {languages.map((l) => (
-                    <span key={l.code} title={l.ready ? undefined : "Coming soon"} className={`rounded-full px-3 py-1.5 text-sm ${l.ready ? "bg-sea-900 text-white" : "bg-sand-100 text-ink-600"}`}>
-                      {l.label}{l.ready ? "" : " · soon"}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 px-1">
-                <a href={restaurant.phoneHref} className="rounded-full px-4 py-3 text-center font-semibold text-sea-900 ring-1 ring-sea-900">📞 Call</a>
-                <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white">Book a table</a>
-              </div>
+              </li>
+            )}
+          </ul>
+
+          <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+            <div className="grid grid-cols-2 gap-3">
+              <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">📞 Call</a>
+              <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">Book a table</a>
             </div>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {languages.map((l) => (
+                <span key={l.code} title={l.ready ? undefined : "Coming soon"} className={`rounded-full px-3 py-1.5 text-sm ${l.ready ? "bg-white text-sea-950" : "bg-white/10 text-white/60"}`}>
+                  {l.label}{l.ready ? "" : " · soon"}
+                </span>
+              ))}
+            </div>
+            <p className="mt-6 text-center text-sm text-white/60">{restaurant.address}</p>
           </div>
-        </>
-      )}
-    </header>
+        </div>
+      </div>
+    </>
   );
 }
