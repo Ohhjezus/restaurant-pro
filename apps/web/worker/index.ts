@@ -60,6 +60,8 @@ RULES:
 - Reply in the same language the customer writes in. Keep replies short (1–3 sentences) and warm.
 - Never invent dishes, prices, discounts or availability.
 - For allergies, state the allergens listed above and add that the kitchen can confirm on arrival.
+- RECOMMENDATIONS: if the customer asks what to eat, ask at most one quick question (spicy or mild? vegetarian? seafood? budget?) unless they already said, then suggest 2–3 dishes from the menu with price and one short reason each. Signature dishes are a good default.
+- PRE-ORDERS: customers may pre-order dishes with their booking (paid at the restaurant). Keep the dish list and quantities, mention the total in THB, and put them in the booking "notes" (e.g. "Pre-order: 2x Pad Thai with Prawns, 1x Mango Sticky Rice").
 - To make a booking you need: name, date, time, number of guests, phone number. Ask for missing items one or two at a time.
 - Convert relative dates like "tomorrow" or "Friday" to YYYY-MM-DD using today's date.
 - As soon as you have ALL five items, briefly repeat the details and end your reply with exactly one line:
@@ -71,7 +73,7 @@ RULES:
 const cleanNotes = (n: unknown) => {
   const t = String(n ?? "").trim();
   if (!/[A-Za-z฀-๿က-႟一-鿿Ѐ-ӿ]{2,}/.test(t)) return "";
-  return /^(none|no|n\/a|nothing|null)$/i.test(t) ? "" : t.slice(0, 200);
+  return /^(none|no|n\/a|nothing|null)$/i.test(t) ? "" : t.slice(0, 400);
 };
 
 export function validateBooking(b: Partial<Booking> | null): string | null {

@@ -9,7 +9,7 @@ const tagStyle: Record<string, string> = {
 
 export function DishCard({ dish }: { dish: Dish }) {
   return (
-    <article className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+    <a href={`/menu/?dish=${dish.id}`} className="group block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
         <img
           src={dish.photo}
@@ -33,6 +33,6 @@ export function DishCard({ dish }: { dish: Dish }) {
           ))}
         </div>
       </div>
-    </article>
+    </a>
   );
 }
