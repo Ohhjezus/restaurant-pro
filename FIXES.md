@@ -5,7 +5,9 @@ Add each reported problem here. When about 10 are listed, ask Si Thu whether to 
 _Batch 2 fixed 2 Dec 2026: chat button appears on scroll, photo-card price top-left, All chip no longer squashed, dish scroll animation removed, new wok-fire story photo (home + About), Photos/List icons removed. Also: real Gallery and FAQ pages, "soon" labels removed._
 
 ## Fix list (batch 4)
-_(empty — batch 3 done 2 Dec 2026: full-screen hero photo + design clean-up)_
+_Batch 3 done 2 Dec 2026: full-screen hero photo + design clean-up._
+
+1. **Floating chat button: icon only (2 Dec 2026):** make the "Chat & book" button smaller and round, hide the text and keep only the message icon (the icon still turns into ✕ when open). Keep an accessible label for screen readers.
 
 ## Next features
 - ✅ Dark / light mode (2 Dec 2026)
