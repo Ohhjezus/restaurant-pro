@@ -71,7 +71,9 @@ export function tasteSummary(t = readTaste()): TasteSummary {
   const w: Record<string, number> = {};
   for (const d of dishes) w[d.id] = (t.orders[d.id] || 0) * 5 + (t.adds[d.id] || 0) * 2 + Math.min(t.views[d.id] || 0, 3);
   const engaged = dishes.filter((d) => w[d.id] > 0);
-  if (!engaged.length) return { hasHistory: false, orderAgain: [], picks: [], likes: [] };
+  // Only greet as a returning guest once they've added or ordered something (just looking isn't enough).
+  const committed = Object.keys(t.adds).length + Object.keys(t.orders).length > 0;
+  if (!engaged.length || !committed) return { hasHistory: false, orderAgain: [], picks: [], likes: [] };
 
   const traitW: Record<string, number> = {};
   for (const d of engaged) for (const tr of traits(d)) bump(traitW, tr, w[d.id]);

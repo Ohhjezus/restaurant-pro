@@ -2,6 +2,7 @@
 type Dict = Record<string, string>;
 
 const th: Dict = {
+  "Try it now": "ลองเลย", "Also on": "หรือที่", "Questions about this dish? Ask our assistant": "มีคำถามเกี่ยวกับเมนูนี้? ถามผู้ช่วยของเรา", "Veg only": "มังสวิรัติเท่านั้น", "No peanuts": "ไม่มีถั่วลิสง", "No shellfish": "ไม่มีกุ้งปู", "Language": "ภาษา",
   "{n} guests": "{n} ท่าน", "Cancel order · free until {time}": "ยกเลิกออเดอร์ · ฟรีถึง {time}", "Order {id}": "ออเดอร์ {id}", "{date} at {time}": "{date} เวลา {time}", "Sample QR · ฿{t}": "QR ตัวอย่าง · ฿{t}", "♥ {x}": "♥ {x}",
   // Navigation & header
   "Home": "หน้าแรก", "Menu": "เมนู", "About": "เกี่ยวกับเรา", "Gallery": "แกลเลอรี", "FAQ": "คำถามที่พบบ่อย", "Contact": "ติดต่อ",
@@ -139,6 +140,7 @@ const th: Dict = {
 };
 
 const zh: Dict = {
+  "Try it now": "立即试用", "Also on": "也可通过", "Questions about this dish? Ask our assistant": "对这道菜有疑问？问问我们的助手", "Veg only": "仅素食", "No peanuts": "无花生", "No shellfish": "无甲壳类", "Language": "语言",
   "{n} guests": "{n} 位", "Cancel order · free until {time}": "取消订单 · {time} 前免费", "Order {id}": "订单 {id}", "{date} at {time}": "{date} {time}", "Sample QR · ฿{t}": "示例二维码 · ฿{t}", "♥ {x}": "♥ {x}",
   "Home": "首页", "Menu": "菜单", "About": "关于我们", "Gallery": "相册", "FAQ": "常见问题", "Contact": "联系我们",
   "My orders": "我的订单", "Book a table": "预订餐位", "📞 Call": "📞 致电", "Call": "致电",
@@ -257,6 +259,7 @@ const zh: Dict = {
 };
 
 const ru: Dict = {
+  "Try it now": "Попробовать", "Also on": "Также в", "Questions about this dish? Ask our assistant": "Вопросы об этом блюде? Спросите ассистента", "Veg only": "Только вегетарианское", "No peanuts": "Без арахиса", "No shellfish": "Без ракообразных", "Language": "Язык",
   "{n} guests": "гостей: {n}", "Cancel order · free until {time}": "Отменить · бесплатно до {time}", "Order {id}": "Заказ {id}", "{date} at {time}": "{date} в {time}", "Sample QR · ฿{t}": "Пример QR · ฿{t}", "♥ {x}": "♥ {x}",
   "Home": "Главная", "Menu": "Меню", "About": "О нас", "Gallery": "Галерея", "FAQ": "Вопросы", "Contact": "Контакты",
   "My orders": "Мои заказы", "Book a table": "Забронировать", "📞 Call": "📞 Позвонить", "Call": "Позвонить",
@@ -374,4 +377,12 @@ const ru: Dict = {
   "Still have a question?": "Остались вопросы?", "Our assistant replies instantly, any time, in your language.": "Ассистент отвечает мгновенно, в любое время, на вашем языке.", "💬 Ask us": "💬 Спросить",
 };
 
-export const ui: Record<string, Dict> = { th, zh, ru };
+// Same phrases without a leading emoji ("💬 Chat with us" → "Chat with us"), so buttons can stay clean.
+const EMOJI = /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u;
+function withPlainAliases(d: Dict): Dict {
+  const out: Dict = { ...d };
+  for (const [k, v] of Object.entries(d)) if (EMOJI.test(k)) { const pk = k.replace(EMOJI, ""); if (!(pk in out)) out[pk] = v.replace(EMOJI, ""); }
+  return out;
+}
+
+export const ui: Record<string, Dict> = { th: withPlainAliases(th), zh: withPlainAliases(zh), ru: withPlainAliases(ru) };

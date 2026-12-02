@@ -11,12 +11,23 @@ const MessengerIcon = () => (
  * "Chat on LINE / Messenger" buttons. Until the restaurant's accounts are linked
  * (restaurant.lineUrl / messengerUrl empty), they open the website chat instead.
  */
-export function ChannelButtons({ className = "", size = "md" }: { className?: string; size?: "sm" | "md" }) {
+export function ChannelButtons({ className = "", size = "md", variant = "solid" }: { className?: string; size?: "sm" | "md"; variant?: "solid" | "text" }) {
   const pad = size === "sm" ? "px-3.5 py-2 text-sm" : "px-5 py-3 text-[15px]";
   const items = [
     { label: "LINE", href: restaurant.lineUrl, msg: "Hi! (from the LINE button) I'd like to chat.", cls: "bg-[#06C755] hover:bg-[#05b34c]", Icon: LineIcon },
     { label: "Messenger", href: restaurant.messengerUrl, msg: "Hi! (from the Messenger button) I'd like to chat.", cls: "bg-[#0866FF] hover:bg-[#0757d9]", Icon: MessengerIcon },
   ];
+  if (variant === "text")
+    return (
+      <span className={`inline-flex flex-wrap items-center gap-x-4 gap-y-1 ${className}`}>
+        {items.map(({ label, href, msg, Icon }) => {
+          const cls = "inline-flex items-center gap-1.5 font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline";
+          return href
+            ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={cls}><Icon />{label}</a>
+            : <button key={label} type="button" data-open-chat={msg} className={cls}><Icon />{label}</button>;
+        })}
+      </span>
+    );
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
       {items.map(({ label, href, msg, cls, Icon }) =>

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { restaurant } from "@/data/restaurant";
-import { ChannelButtons } from "@/components/ChannelButtons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangSwitch, useT } from "@/i18n";
 import { useCart } from "@/components/CartProvider";
@@ -132,15 +131,12 @@ export function SiteHeader() {
           </ul>
 
           <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
-            <div className="grid grid-cols-2 gap-3">
-              <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">{t("📞 Call")}</a>
-              <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
+            <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
+            <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="mt-3 block text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {restaurant.phone}</a>
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <LangSwitch />
+              <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>
             </div>
-            <ChannelButtons size="sm" className="mt-5 justify-center" />
-            <LangSwitch className="mt-5" />
-            <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>
-            <p className="mt-6 text-center text-sm text-white/70">{t("🌐 Our assistant answers in your language, 24/7")}</p>
-            <p className="mt-6 text-center text-sm text-white/60">{restaurant.address}</p>
           </div>
         </div>
       </div>

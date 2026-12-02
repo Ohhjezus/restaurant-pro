@@ -5,7 +5,7 @@ import { VisitBlock } from "@/components/VisitBlock";
 import { ChannelButtons } from "@/components/ChannelButtons";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DishCard } from "@/components/DishCard";
-import { dishes, photos, restaurant } from "@/data/restaurant";
+import { dishes, photos } from "@/data/restaurant";
 import { T } from "@/i18n";
 import { OpenToday } from "@/components/OpenToday";
 
@@ -16,10 +16,10 @@ export default function Home() {
     <>
       <SiteHeader />
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
-      <section className="relative min-h-[92vh] overflow-hidden text-white [clip-path:inset(0)]">
+      <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
         <img src={photos.hero} alt="Tables on a wooden deck overlooking the sea" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-sea-950/70 via-sea-950/40 to-sea-950/85" />
-        <div className="relative mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-end px-5 pb-16 pt-32 md:pb-24">
+        <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col justify-end px-5 pb-14 pt-28 md:pb-20">
           <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm backdrop-blur-md">
             <OpenToday />
           </p>
@@ -29,29 +29,23 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg text-white/85 md:text-xl">
             <T>Fresh seafood, family recipes and the best sunset on Jomtien Beach. Book in seconds — our assistant answers 24/7, in your language.</T>
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/40 transition hover:bg-sun-600"><T>🍽 Book a table</T></a>
-            <Link href="/menu/" className="rounded-full bg-white/15 px-8 py-4 text-lg font-semibold backdrop-blur-md transition hover:bg-white/25"><T>View menu</T></Link>
-            <a href={restaurant.phoneHref} className="rounded-full px-5 py-4 text-lg font-semibold text-white/90 hover:text-white"><T>📞 Call</T></a>
+          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Book a table</T></a>
+            <Link href="/menu/" className="group text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
           </div>
         </div>
       </section>
 
-      {/* Trust strip */}
+      {/* What we're about — one quiet line */}
       <section className="border-b border-sand-200 bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 text-center md:grid-cols-4">
-          {[
-            ["🌅", "Sunset sea view"],
-            ["🦐", "Morning-market seafood"],
-            ["🌿", "Vegetarian friendly"],
-            ["💬", "Book 24/7 in any language"],
-          ].map(([i, t]) => (
-            <div key={t} className="flex flex-col items-center gap-1.5">
-              <span className="text-2xl">{i}</span>
-              <span className="text-sm font-medium text-ink-600"><T>{t}</T></span>
-            </div>
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600 md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs">
+          {["Sunset sea view", "Morning-market seafood", "Vegetarian friendly", "Book 24/7 in any language"].map((t, i) => (
+            <li key={t} className="flex items-center justify-center gap-10">
+              {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-sun-500 md:block" />}
+              <T>{t}</T>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* Signature dishes */}
@@ -68,9 +62,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Photo window — page scrolls over a still photo */}
-      <PhotoWindow src={photos.spread} alt="Thai dishes on the table" shade={0.1} />
-
       {/* Story — full-bleed photo background */}
       <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
         <img src={photos.chef} alt="Cook stir-frying in a flaming wok" loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
@@ -82,14 +73,6 @@ export default function Home() {
             <p className="mt-5 text-lg text-white/85">
               <T>Every morning we buy prawns and seabass at the market, pound our own curry pastes and pick herbs from the garden. In the evening, the sun drops into the sea right in front of your table.</T>
             </p>
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {[["2015", "since"], ["60", "tables"], ["4.8★", "sample rating"]].map(([n, l]) => (
-                <div key={l} className="rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/20 backdrop-blur-md">
-                  <p className="font-display text-3xl font-semibold">{n}</p>
-                  <p className="text-xs uppercase tracking-wide text-white/70"><T>{l}</T></p>
-                </div>
-              ))}
-            </div>
             <Link href="/about/" className="mt-8 inline-block rounded-full bg-white/15 px-6 py-3 font-semibold backdrop-blur-md transition hover:bg-white/25"><T>Read our story →</T></Link>
           </div>
         </div>
@@ -97,16 +80,13 @@ export default function Home() {
 
       {/* AI assistant */}
       <section className="mx-auto max-w-6xl px-5 py-24">
-        <div className="grid items-center gap-12 overflow-hidden rounded-[2rem] bg-sea-900 p-8 text-white md:grid-cols-2 md:p-14">
+        <div className="grid items-center gap-12 overflow-hidden rounded-[2rem] bg-sea-900 p-8 text-white md:grid-cols-2 md:p-14 dark:bg-[#12404c]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Book your way</T></p>
             <h2 className="mt-2 text-4xl font-semibold md:text-5xl"><T>Ask anything. Any time. Any language.</T></h2>
             <p className="mt-5 text-lg text-white/75"><T>Menu questions, allergies, sea-view tables or a booking for tonight — our AI assistant answers instantly and confirms your table in seconds.</T></p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button data-open-chat="" className="rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600"><T>💬 Try it now</T></button>
-            </div>
-            <p className="mt-6 text-sm text-white/60"><T>Prefer your usual app? Chat with us on:</T></p>
-            <ChannelButtons className="mt-3" />
+            <button data-open-chat="" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600"><T>Try it now</T></button>
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/60"><T>Also on</T> <ChannelButtons size="sm" variant="text" /></p>
           </div>
           <div className="space-y-3 rounded-3xl bg-card p-5 text-[15px] text-ink-900 shadow-2xl">
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-white"><T>Table for 4 on Friday at 7:30pm?</T></p>

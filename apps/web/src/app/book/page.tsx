@@ -18,8 +18,8 @@ export default function BookPage() {
         <h1 className="mt-3 max-w-xl text-5xl font-semibold leading-tight md:text-6xl"><T>Your table by the sea is a message away.</T></h1>
         <p className="mt-5 max-w-lg text-lg text-white/80"><T>Tell our assistant the day, time and number of guests — in any language. It checks our opening hours and confirms in seconds.</T></p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <button data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600"><T>💬 Start booking</T></button>
-          <a href={restaurant.phoneHref} className="rounded-full bg-white/15 px-7 py-4 font-semibold backdrop-blur-md hover:bg-white/25"><T>📞 Prefer to call?</T></a>
+          <button data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600"><T>Start booking</T></button>
+          <a href={restaurant.phoneHref} className="rounded-full bg-white/15 px-7 py-4 font-semibold backdrop-blur-md hover:bg-white/25"><T>Prefer to call?</T></a>
         </div>
         <p className="mt-8 text-sm text-white/60"><T vars={{ n: restaurant.maxOnlineGuests }}>{"Groups over {n} people: please call us. Closed on Mondays."}</T></p>
       </div>

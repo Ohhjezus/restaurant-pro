@@ -112,7 +112,7 @@ export function CartDrawer() {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-sand-200 px-5 py-4">
           <div className="flex gap-1 rounded-full bg-sand-100 p-1 text-sm font-medium">
-            <button onClick={() => { openDrawer("cart"); if (step === "done") setStep("cart"); }} className={`rounded-full px-4 py-1.5 ${drawer === "cart" ? "bg-card shadow" : "text-ink-600"}`}>{t("🛒 Cart")}</button>
+            <button onClick={() => { openDrawer("cart"); if (step === "done") setStep("cart"); }} className={`rounded-full px-4 py-1.5 ${drawer === "cart" ? "bg-card shadow" : "text-ink-600"}`}>{t("Cart")}</button>
             <button onClick={() => openDrawer("orders")} className={`rounded-full px-4 py-1.5 ${drawer === "orders" ? "bg-card shadow" : "text-ink-600"}`}>My orders{orders.length ? ` (${orders.length})` : ""}</button>
           </div>
           <button onClick={closeDrawer} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand-100" aria-label={t("Close")}>✕</button>

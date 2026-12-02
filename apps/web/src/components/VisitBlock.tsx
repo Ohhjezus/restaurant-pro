@@ -47,10 +47,7 @@ export function VisitBlock({ id }: { id?: string }) {
           <h2 className="font-display text-3xl font-semibold"><T>Contact</T></h2>
           <p className="mt-5 text-lg"><a href={restaurant.phoneHref} className="underline decoration-white/40 underline-offset-4 hover:text-sun-300">{restaurant.phone}</a></p>
           <p className="mt-3 text-lg"><a href={`mailto:${restaurant.email}`} className="break-all underline decoration-white/40 underline-offset-4 hover:text-sun-300">{restaurant.email}</a></p>
-          <h3 className="font-display mt-8 text-2xl font-semibold"><T>Pre-order</T></h3>
-          <p className="mt-3"><a href="/menu/" className="underline decoration-white/40 underline-offset-4 hover:text-sun-300"><T>Order with your table →</T></a></p>
-          <p className="mt-3"><button data-open-chat="Hi! I have a question." className="underline decoration-white/40 underline-offset-4 hover:text-sun-300"><T>Chat with us 24/7 →</T></button></p>
-          <ChannelButtons size="sm" className="mt-5 justify-center" />
+<div className="mt-6 flex justify-center"><ChannelButtons size="sm" variant="text" /></div>
         </div>
       </div>
     </section>

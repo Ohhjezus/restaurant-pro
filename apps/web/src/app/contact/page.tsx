@@ -38,7 +38,7 @@ export default function ContactPage() {
           <div className="rounded-3xl bg-white/5 p-8 ring-1 ring-white/10">
             <h2 className="font-display text-3xl font-semibold"><T>Questions?</T></h2>
             <p className="mt-3 text-white/75"><T>Our assistant answers 24/7 in English, Thai and more — bookings, allergies, parking, anything.</T></p>
-            <button data-open-chat="Hi! I have a question." className="mt-6 rounded-full bg-sun-500 px-6 py-3 font-semibold transition hover:bg-sun-600"><T>💬 Chat with us</T></button>
+            <button data-open-chat="Hi! I have a question." className="mt-6 rounded-full bg-sun-500 px-6 py-3 font-semibold transition hover:bg-sun-600"><T>Chat with us</T></button>
             <p className="mt-6 text-sm text-white/60"><T>Or message us on:</T></p>
             <ChannelButtons size="sm" className="mt-3" />
           </div>

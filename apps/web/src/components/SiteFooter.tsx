@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="mb-3 font-semibold text-white"><T>Visit</T></p>
           <p className="opacity-75">{restaurant.address}</p>
-          <a href={restaurant.phoneHref} className="mt-2 inline-block opacity-90 hover:text-sun-300">📞 {restaurant.phone}</a>
+          <a href={restaurant.phoneHref} className="mt-2 inline-block opacity-90 hover:text-sun-300">{restaurant.phone}</a>
         </div>
         <div className="text-sm">
           <p className="mb-3 font-semibold text-white"><T>Explore</T></p>
