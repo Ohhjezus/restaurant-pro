@@ -108,19 +108,15 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
+        className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
         aria-label={open ? t("Close chat") : t("Open chat")}
       >
         {/* Icon morphs: chat bubble ↔ ✕ (like the burger) */}
-        <span aria-hidden className="relative block h-5 w-5">
+        <span aria-hidden className="relative block h-6 w-6">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`absolute inset-0 transition-all duration-300 ${open ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
-          <span className={`absolute left-0 top-1/2 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? "rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
-          <span className={`absolute left-0 top-1/2 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? "-rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
-        </span>
-        <span className="grid">
-          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>{t("Chat & book")}</span>
-          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>{t("Close")}</span>
+          <span className={`absolute left-0 top-1/2 h-0.5 w-6 rounded bg-current transition-all duration-300 ${open ? "rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
+          <span className={`absolute left-0 top-1/2 h-0.5 w-6 rounded bg-current transition-all duration-300 ${open ? "-rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
         </span>
       </button>
 
@@ -130,7 +126,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
           aria-hidden={!open}
           inert={!open}
           style={phoneBox ? { top: phoneBox.t, height: phoneBox.h, bottom: "auto" } : undefined}
-          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-card max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:rounded-none shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
+          className={`fixed bottom-[5.5rem] right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-card max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:rounded-none shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
             open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
           }`}
         >

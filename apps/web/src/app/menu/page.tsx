@@ -13,15 +13,14 @@ export default function MenuPage() {
     <div className="bg-sea-950 text-white">
       <SiteHeader />
 
-      {/* Title over two photos */}
-      <section className="relative grid h-[58vh] min-h-96 grid-cols-2">
-        <img src={photos.spread} alt="A spread of Thai dishes" className="h-full w-full object-cover" />
-        <img src={photos.sunset} alt="Sunset over the beach" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-sea-950/60 via-sea-950/30 to-sea-950" />
-        <div className="absolute inset-x-0 bottom-0 px-5 pb-10 text-center">
-          <h1 data-bar-title="Menu" className="font-display text-6xl font-semibold md:text-8xl"><T>Menu</T></h1>
-          <p className="mx-auto mt-3 max-w-md text-white/75"><T>Tap any dish for photos, details and allergens — and pre-order it with your table.</T></p>
+      {/* Small title, two overlapping photos (Girl & the Goat style) */}
+      <section className="mx-auto max-w-3xl px-5 pb-6 pt-28 md:pt-36">
+        <h1 data-bar-title="Menu" className="font-display text-center text-5xl font-semibold lowercase tracking-[0.12em] text-sun-300 md:text-6xl"><T>Menu</T></h1>
+        <div className="relative mt-12 pb-[10%]">
+          <img src={photos.spread} alt="A spread of Thai dishes" className="aspect-[3/2] w-[68%] object-cover shadow-2xl" />
+          <img src={photos.sunset} alt="Sunset over the beach" className="absolute right-0 top-[14%] aspect-[3/2] w-[44%] object-cover shadow-2xl" />
         </div>
+        <p className="mx-auto mt-6 max-w-md text-center text-white/60"><T>Tap any dish for photos, details and allergens — and pre-order it with your table.</T></p>
       </section>
 
       <section className="mx-auto max-w-6xl px-5">

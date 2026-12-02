@@ -52,7 +52,7 @@ function Tick({ on, label, onToggle, dark = true }: { on: boolean; label: string
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={t("Select {name}", { name: label })} onClick={(e) => { e.stopPropagation(); onToggle(); }}
       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-200 active:scale-90 ${
-        on ? "scale-105 border-leaf-600 bg-leaf-600 text-white" : dark ? "border-white/40 text-transparent hover:border-white" : "border-white bg-black/25 text-transparent backdrop-blur"
+        on ? "scale-105 border-leaf-600 bg-leaf-600 text-white" : dark ? "border-white/25 text-transparent hover:border-white/70" : "border-white bg-black/25 text-transparent backdrop-blur"
       }`}>
       ✓
     </button>
@@ -97,7 +97,7 @@ export function MenuBrowser() {
   const [open, setOpen] = useState<Dish | null>(null);
   const [drinkOpen, setDrinkOpen] = useState<Drink | null>(null);
   const [opts, setOpts] = useState<Opts>({});
-  const [tab, setTab] = useState<"food" | "drinks">("food");
+  const [tab, setTab] = useState<"food" | "vegetarian" | "gluten" | "drinks">("food");
   const [view, setViewState] = useState<"photos" | "list">("list");
   const setView = (v: "photos" | "list") => { setViewState(v); try { localStorage.setItem("sk-menu-view", v); } catch { /* private mode */ } };
   useEffect(() => { try { if (localStorage.getItem("sk-menu-view") === "photos") setViewState("photos"); } catch { /* ignore */ } }, []);
@@ -143,12 +143,14 @@ export function MenuBrowser() {
   const list = useMemo(
     () =>
       dishes.filter((d) =>
+        (tab !== "vegetarian" || d.tags.includes("vegetarian")) &&
+        (tab !== "gluten" || !d.allergens.includes("gluten")) &&
         (cat === "All" || d.category === cat || (cat === "Vegetarian" && d.tags.includes("vegetarian"))) &&
         (!vegOnly || d.tags.includes("vegetarian")) &&
         (!noNuts || !d.allergens.includes("peanuts")) &&
         (!noShellfish || !d.allergens.includes("shellfish")),
       ),
-    [cat, vegOnly, noNuts, noShellfish],
+    [tab, cat, vegOnly, noNuts, noShellfish],
   );
 
   // Tick box: tick adds one with the guest's usual spice/sugar; untick removes every line of that item.
@@ -171,31 +173,37 @@ export function MenuBrowser() {
 
   return (
     <>
-      {/* Explore: Food / Drinks */}
-      <div className="pt-10 text-center">
-        <h2 className="font-display text-3xl font-semibold md:text-4xl">{t("Explore our menu")}</h2>
-        <div className="mt-6 flex justify-center gap-3">
-          {(["food", "drinks"] as const).map((tb) => (
-            <button key={tb} onClick={() => setTab(tb)} aria-pressed={tab === tb} className={`min-w-32 rounded-2xl px-8 py-3.5 text-lg font-semibold capitalize transition ${tab === tb ? "bg-sun-500 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(tb)}</button>
-          ))}
-        </div>
+      {/* Menus as a quiet vertical list of links (Girl & the Goat style) */}
+      <nav aria-label={t("Menu")} className="flex flex-col items-center gap-7 pb-4 pt-6">
+        {([["food", "food"], ["vegetarian", "vegetarian"], ["gluten", "gluten-friendly"], ["drinks", "drinks"]] as const).map(([key, label]) => (
+          <button key={key} onClick={() => { setTab(key); setCat("All"); document.getElementById("menu-start")?.scrollIntoView({ behavior: "smooth" }); }} aria-pressed={tab === key}
+            className={`font-display text-2xl lowercase tracking-[0.28em] transition md:text-3xl ${tab === key ? "text-sun-300 underline decoration-1 underline-offset-[10px]" : "text-sun-300/60 hover:text-sun-300"}`}>
+            {t(label)}
+          </button>
+        ))}
+      </nav>
+
+      <div id="menu-start" className="scroll-mt-20 pt-16 text-center">
+        <h2 className="font-display text-4xl font-semibold lowercase tracking-[0.18em] text-sun-300 md:text-5xl">{t(tab === "food" ? "food menu" : tab === "vegetarian" ? "vegetarian menu" : tab === "gluten" ? "gluten-friendly menu" : "drinks menu")}</h2>
+        {tab === "gluten" && <p className="mx-auto mt-4 max-w-md text-sm text-white/60">{t("Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.")}</p>}
+        {tab !== "drinks" && tab !== "gluten" && <p className="mt-4 text-xs uppercase tracking-[0.3em] text-white/50">{t("Made to share · family style")}</p>}
       </div>
 
       {tab === "drinks" && (
-        <div data-testid="drinks-list" className="mx-auto max-w-4xl pb-24 pt-4">
+        <div data-testid="drinks-list" className="mx-auto max-w-2xl pb-24 pt-2">
           {(["Signature cocktails", "No alcohol", "Beer & wine"] as const).map((sec) => (
             <section key={sec} className="mt-12">
-              <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{t(sec)}</h3>
-              <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
+              <h3 className="font-display text-center text-lg font-semibold uppercase tracking-[0.3em] text-sun-300">{t(sec)}</h3>
+              <div className="mt-6">
                 {drinks.filter((d) => d.section === sec).map((d) => (
-                  <div key={d.id} className="flex items-start gap-3 border-b border-white/15 py-4">
+                  <div key={d.id} className="flex items-start gap-3 py-5">
                   <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
                   <button onClick={() => setDrinkOpen(d)} className="group block min-w-0 flex-1 text-left">
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className="font-semibold transition group-hover:text-sun-300">{mt(d.id, "name", d.name)}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
-                      <span className="font-semibold tabular-nums">{d.price}</span>
+                      <span className="font-display text-xl font-semibold lowercase transition group-hover:text-sun-300">{mt(d.id, "name", d.name)}</span>
+                      <span className="font-display text-xl font-semibold tabular-nums">{d.price}</span>
                     </p>
-                    <p className="mt-1.5 text-sm lowercase text-white/65">{mt(d.id, "line", d.line)}</p>
+                    <p className="mt-2 text-[15px] lowercase text-white/60">{mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</p>
                     {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                   </button>
                   </div>
@@ -236,29 +244,28 @@ export function MenuBrowser() {
       </div>
 
       {view === "list" && (
-        <div data-testid="menu-list" className="mx-auto mt-4 max-w-4xl pb-24 text-white">
-          <p className="text-center text-xs uppercase tracking-[0.3em] text-white/50">{t("Made to share · family style")}</p>
+        <div data-testid="menu-list" className="mx-auto mt-4 max-w-2xl pb-24 text-white">
           {CATEGORIES.filter((c) => c !== "All").map((c) => {
             const rows = list.filter((d) => d.category === c);
             if (!rows.length) return null;
             return (
-              <section key={c} className="mt-10 first-of-type:mt-6">
-                <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{t(c)}</h3>
-                <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
+              <section key={c} className="mt-16 first-of-type:mt-10">
+                <h3 className="font-display text-center text-lg font-semibold uppercase tracking-[0.3em] text-sun-300">{t(c)}</h3>
+                <div className="mt-6">
                   {rows.map((d) => (
-                    <div key={d.id} className="flex items-start gap-3 border-b border-white/15 py-4">
-                    <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
+                    <div key={d.id} className="flex items-start gap-3 py-5">
+                    <span className="pt-1"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
                     <button onClick={() => setOpen(d)} className="group min-w-0 flex-1 text-left">
                       <span className="flex items-baseline justify-between gap-4">
-                        <span className="font-semibold lowercase transition group-hover:text-sun-300">
+                        <span className="font-display text-xl font-semibold lowercase transition group-hover:text-sun-300">
                           {mt(d.id, "name", d.name)}
                           {d.tags.includes("spicy") && <span title="Spicy" className="ml-1.5 text-xs">🌶️</span>}
                           {d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-xs">🌿</span>}
                           {d.tags.includes("signature") && <span title="Signature" className="ml-1 text-xs text-sun-300">★</span>}
                         </span>
-                        <span className="shrink-0 font-semibold tabular-nums">{d.price}</span>
+                        <span className="font-display shrink-0 text-xl font-semibold tabular-nums">{d.price}</span>
                       </span>
-                      <span className="mt-1.5 block text-sm lowercase text-white/65">{mt(d.id, "line", d.line)}</span>
+                      <span className="mt-2 block text-[15px] lowercase text-white/60">{mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</span>
                       {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                     </button>
                     </div>
