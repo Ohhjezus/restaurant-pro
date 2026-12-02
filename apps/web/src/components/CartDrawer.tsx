@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from "react";
-import { optsText, restaurant } from "@/data/restaurant";
+import { dishes, optsText, restaurant } from "@/data/restaurant";
 import { useCart, type SavedOrder } from "@/components/CartProvider";
 import { recordOrder } from "@/lib/taste";
 
@@ -28,6 +28,13 @@ function timeSlots(date: string) {
 export function CartDrawer() {
   const { drawer, closeDrawer, openDrawer, items, total, setQty, clear, orders, saveOrder } = useCart();
   const [step, setStep] = useState<Step>("cart");
+  const [allergyCheck, setAllergyCheck] = useState(false);
+  // Allergens in the cart, grouped: "shellfish" → ["Tom Yum Goong", "Pad Thai with Prawns"]
+  const allergenMap: Record<string, string[]> = {};
+  for (const x of items) {
+    const d = dishes.find((y) => y.id === x.item.id);
+    for (const a of d?.allergens || []) { allergenMap[a] ||= []; if (!allergenMap[a].includes(d!.name)) allergenMap[a].push(d!.name); }
+  }
   const [form, setForm] = useState({ name: "", phone: "", date: bkkToday(), time: "", guests: 2, notes: "" });
   const [payment, setPayment] = useState<"restaurant" | "promptpay">("restaurant");
   const [busy, setBusy] = useState(false);
@@ -238,13 +245,40 @@ export function CartDrawer() {
             <div className="mb-3 flex justify-between text-lg"><span>Total</span><b>฿{total}</b></div>
             <div className="flex gap-2">
               {step !== "cart" && <button onClick={() => setStep(step === "payment" ? "details" : "cart")} className="rounded-full px-5 py-3.5 font-semibold ring-1 ring-sand-200">Back</button>}
-              {step === "cart" && <button onClick={() => setStep("details")} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">Confirm order →</button>}
+              {step === "cart" && <button onClick={() => setAllergyCheck(true)} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">Order →</button>}
               {step === "details" && <button disabled={!detailsOk} onClick={() => setStep("payment")} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600 disabled:opacity-40">Continue to payment →</button>}
               {step === "payment" && <button disabled={busy} onClick={placeOrder} className="flex-1 rounded-full bg-leaf-600 py-3.5 font-semibold text-white disabled:opacity-50">{busy ? "Placing order…" : payment === "promptpay" ? `I've paid · Place order` : `Place order · ฿${total}`}</button>}
             </div>
           </div>
         )}
       </aside>
+
+      {allergyCheck && (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" role="alertdialog" aria-modal="true" aria-label="Allergy check" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-white p-6 text-ink-900 sm:rounded-[2rem]">
+            <p className="text-3xl">⚠️</p>
+            <h2 className="mt-2 text-2xl font-semibold">Before you order: allergies</h2>
+            {Object.keys(allergenMap).length ? (
+              <>
+                <p className="mt-2 text-sm text-ink-600">Your order contains:</p>
+                <ul className="mt-3 space-y-2">
+                  {Object.entries(allergenMap).map(([a, names]) => (
+                    <li key={a} className="rounded-xl bg-sun-300/25 px-3 py-2 text-sm"><b className="font-semibold capitalize">{a}</b> — {names.join(", ")}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-ink-600">None of the common allergens are listed for your dishes.</p>
+            )}
+            <p className="mt-4 text-sm text-ink-600">Our kitchen also handles peanuts, shellfish, fish, egg, soy and gluten, so traces are possible. If you have an allergy, tell us and the kitchen will leave it out or suggest a safe swap.</p>
+            <div className="mt-6 grid gap-2">
+              <button onClick={() => { setAllergyCheck(false); setStep("details"); }} className="rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">✓ I understand — continue</button>
+              <button onClick={() => { setAllergyCheck(false); setForm((f) => ({ ...f, notes: f.notes.startsWith("Allergy:") ? f.notes : `Allergy: ${f.notes}` })); setStep("details"); }} className="rounded-full py-3 font-semibold text-sea-900 ring-1 ring-sand-200">I have an allergy — add a note</button>
+              <button onClick={() => setAllergyCheck(false)} className="py-2 text-sm text-ink-600">Back to cart</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -18,6 +18,21 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
+  // Phones: full-screen chat sized to the visible area above the keyboard (iOS visualViewport).
+  const [phoneBox, setPhoneBox] = useState<{ h: number; t: number } | null>(null);
+  useEffect(() => {
+    if (!open) { setPhoneBox(null); return; }
+    const mq = window.matchMedia("(max-width: 639px)");
+    const v = window.visualViewport;
+    if (!mq.matches) return;
+    const update = () => setPhoneBox({ h: v ? v.height : window.innerHeight, t: v ? v.offsetTop : 0 });
+    update();
+    v?.addEventListener("resize", update);
+    v?.addEventListener("scroll", update);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { v?.removeEventListener("resize", update); v?.removeEventListener("scroll", update); document.body.style.overflow = prev; };
+  }, [open]);
   const msgsRef = useRef(msgs);
   msgsRef.current = msgs;
 
@@ -75,7 +90,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-300 ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
+        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-300 ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Open chat"}
       >
@@ -96,16 +111,18 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
         <div
           aria-hidden={!open}
           inert={!open}
-          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
+          style={phoneBox ? { top: phoneBox.t, height: phoneBox.h, bottom: "auto" } : undefined}
+          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:rounded-none shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
             open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
           }`}
         >
           <div className="flex items-center gap-3 bg-sea-900 px-5 py-4 text-white">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">🌅</div>
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="font-display text-lg leading-tight">Sunset Kitchen</p>
-              <p className="text-xs text-emerald-300">● Online · replies instantly · any language</p>
+              <p className="truncate text-xs text-emerald-300">● Online · replies instantly · any language</p>
             </div>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 sm:hidden">✕</button>
           </div>
 
           <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-sand-50 p-4">
@@ -136,7 +153,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
           </div>
 
           <form
-            className="flex gap-2 border-t border-sand-200 p-3"
+            className="flex gap-2 border-t border-sand-200 p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             onSubmit={(e) => { e.preventDefault(); const t = text; setText(""); send(t); }}
           >
             <input
@@ -144,7 +161,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
               placeholder="Type a message…"
-              className="flex-1 rounded-full bg-sand-50 px-4 py-3 text-[15px] outline-none ring-1 ring-sand-200 focus:ring-sun-500"
+              className="min-w-0 flex-1 rounded-full bg-sand-50 px-4 py-3 text-base outline-none ring-1 ring-sand-200 focus:ring-sun-500"
             />
             <button className="rounded-full bg-sun-500 px-4 text-white hover:bg-sun-600" aria-label="Send">➤</button>
           </form>
