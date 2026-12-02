@@ -2,4 +2,8 @@
 
 Add each reported problem here. When about 10 are listed, ask Si Thu whether to fix them all.
 
-(empty — batch of 5 fixed on 2 Dec 2026: iPhone chat, Ask AI bubble row, book page overflow, tick boxes + allergy check, spice/sugar slider)
+_Earlier batch of 5 fixed 2 Dec 2026: iPhone chat, Ask AI bubble row, book page overflow, tick boxes + allergy check, spice/sugar slider._
+
+1. **Chat & book button shows straight away (2 Dec 2026):** on page load the floating "Chat & book" button is already there and covers content (hero buttons on home, the "Welcome back" card on menu). Hide it at first and slide it up from the bottom only once the customer starts scrolling.
+2. **Photo menu: tick box covers the price (2 Dec 2026):** on photo cards the select box sits on top of the price tag (top right). Move the price to the top-left corner (the "in cart" badge currently sits there too, so find it a new place).
+3. **Found by Claude in the screenshot: "All" chip squashed next to Ask AI (2 Dec 2026):** the "All" chip shows as a tiny bubble beside Ask AI even though the row isn't swiped. At scroll position 0 the first chips must show at full size; only shrink chips once the row has actually been swiped.
