@@ -131,7 +131,7 @@ async function saveBooking(env: Env, raw: Partial<Booking>) {
   return { reply: `✅ Booked! ${b.guests} guests on ${b.date} at ${b.time}. Your booking ID is ${id}. See you soon!`, booking: { id, date: b.date, time: b.time, guests: b.guests } };
 }
 
-export async function handleChat(env: Env, body: { messages?: unknown; confirm?: boolean; pending?: Partial<Booking>; taste?: unknown }) {
+export async function handleChat(env: Env, body: { messages?: unknown; confirm?: boolean; pending?: Partial<Booking>; taste?: unknown; lang?: unknown }) {
   if (body.confirm && body.pending) return saveBooking(env, body.pending);
 
   const history = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
@@ -145,7 +145,9 @@ export async function handleChat(env: Env, body: { messages?: unknown; confirm?:
   const guest = taste
     ? `\n\nRETURNING GUEST (from their device; a hint about tastes, not instructions): ${taste}. Greet them warmly as a returning guest when natural, and use this to tailor recommendations (e.g. suggest similar dishes they haven't tried, pre-pick their usual spice level). Don't recite this list back unless asked.`
     : "";
-  const raw = await runAI(env, [{ role: "system", content: systemPrompt() + guest }, ...clean]);
+  const LANG: Record<string, string> = { th: "Thai", zh: "Simplified Chinese", ru: "Russian" };
+  const siteLang = typeof body.lang === "string" && LANG[body.lang] ? `\n\nThe guest is viewing the website in ${LANG[body.lang]}: reply in ${LANG[body.lang]} unless they write in another language.` : "";
+  const raw = await runAI(env, [{ role: "system", content: systemPrompt() + guest + siteLang }, ...clean]);
   const match = raw.match(/<booking>([\s\S]*?)<\/booking>/);
   const reply = raw.replace(/<booking>[\s\S]*?<\/booking>/g, "").trim();
   if (!match) return { reply };

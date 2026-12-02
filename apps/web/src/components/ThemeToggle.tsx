@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n";
 
 /** Light / dark switch. Default follows the phone's setting; the choice is remembered on this device. */
 export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "pill" }) {
+  const t = useT();
   const [dark, setDark] = useState(false);
   useEffect(() => { setDark(document.documentElement.classList.contains("dark")); }, []);
   const toggle = () => {
@@ -20,11 +22,11 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "pill" })
   if (variant === "pill")
     return (
       <button type="button" onClick={toggle} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20">
-        {icon}{dark ? "Light mode" : "Dark mode"}
+        {icon}{dark ? t("Light mode") : t("Dark mode")}
       </button>
     );
   return (
-    <button type="button" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10">
+    <button type="button" onClick={toggle} aria-label={dark ? t("Switch to light mode") : t("Switch to dark mode")} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10">
       {icon}
     </button>
   );

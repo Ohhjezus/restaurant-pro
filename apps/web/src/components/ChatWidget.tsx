@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { tasteForChat } from "@/lib/taste";
+import { useLang, useT } from "@/i18n";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Pending = Record<string, unknown> | null;
@@ -10,6 +11,13 @@ const STARTERS = ["Book a table", "Opening hours?", "Vegetarian dishes?", "ม�
 
 // Any element with data-open-chat="message" opens the chat (and sends the message if given).
 export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
+  const t = useT();
+  const { lang } = useLang();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const starters = lang === "en" ? STARTERS : [...STARTERS.slice(0, 3), "Can you recommend some dishes for me?"];
   const [open, setOpen] = useState(startOpen);
   // The floating button stays hidden on arrival and slides up once the visitor starts scrolling.
   const [revealed, setRevealed] = useState(startOpen);
@@ -51,10 +59,10 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
 
   async function call(body: unknown): Promise<{ reply: string; pending?: Pending }> {
     try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), taste: tasteForChat() }) });
+      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), taste: tasteForChat(), lang: langRef.current }) });
       return await r.json();
     } catch {
-      return { reply: "Connection problem — please try again." };
+      return { reply: tRef.current("Connection problem — please try again.") };
     }
   }
 
@@ -89,7 +97,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
       setOpen(true);
       setRevealed(true);
       const m = el.dataset.openChat;
-      if (m) setTimeout(() => send(m), 50);
+      if (m) setTimeout(() => send(tRef.current(m)), 50);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -102,7 +110,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
         onClick={() => setOpen(!open)}
         className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={open ? t("Close chat") : t("Open chat")}
       >
         {/* Icon morphs: chat bubble ↔ ✕ (like the burger) */}
         <span aria-hidden className="relative block h-5 w-5">
@@ -111,8 +119,8 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
           <span className={`absolute left-0 top-1/2 h-0.5 w-5 rounded bg-current transition-all duration-300 ${open ? "-rotate-45 opacity-100" : "rotate-0 opacity-0"}`} />
         </span>
         <span className="grid">
-          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>Chat &amp; book</span>
-          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>Close</span>
+          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>{t("Chat & book")}</span>
+          <span className={`col-start-1 row-start-1 transition-all duration-300 ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>{t("Close")}</span>
         </span>
       </button>
 
@@ -130,9 +138,9 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">🌅</div>
             <div className="min-w-0 flex-1">
               <p className="font-display text-lg leading-tight">Sunset Kitchen</p>
-              <p className="truncate text-xs text-emerald-300">● Online · replies instantly · any language</p>
+              <p className="truncate text-xs text-emerald-300">{t("● Online · replies instantly · any language")}</p>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 sm:hidden">✕</button>
+            <button onClick={() => setOpen(false)} aria-label={t("Close chat")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 sm:hidden">✕</button>
           </div>
 
           <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-sand-50 p-4">
@@ -143,20 +151,20 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
                   m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-white" : "rounded-bl-sm bg-card text-ink-900 ring-1 ring-sand-200"
                 }`}
               >
-                {m.content}
+                {i === 0 && m.role === "assistant" ? t(m.content) : m.content}
               </p>
             ))}
-            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-card px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">typing…</p>}
+            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-card px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">{t("typing…")}</p>}
             {pending && !busy && (
               <div className="flex flex-wrap gap-2">
-                <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">✅ Confirm booking</button>
-                <button onClick={() => send("I want to change something")} className="rounded-full bg-card px-4 py-2.5 text-sm ring-1 ring-sand-200">✏️ Change</button>
+                <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">{t("✅ Confirm booking")}</button>
+                <button onClick={() => send("I want to change something")} className="rounded-full bg-card px-4 py-2.5 text-sm ring-1 ring-sand-200">{t("✏️ Change")}</button>
               </div>
             )}
             {msgs.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {STARTERS.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full bg-card px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{s}</button>
+                {starters.map((s) => (
+                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-card px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{t(s)}</button>
                 ))}
               </div>
             )}
@@ -170,10 +178,10 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
-              placeholder="Type a message…"
+              placeholder={t("Type a message…")}
               className="min-w-0 flex-1 rounded-full bg-sand-50 px-4 py-3 text-base outline-none ring-1 ring-sand-200 focus:ring-sun-500"
             />
-            <button className="rounded-full bg-sun-500 px-4 text-white hover:bg-sun-600" aria-label="Send">➤</button>
+            <button className="rounded-full bg-sun-500 px-4 text-white hover:bg-sun-600" aria-label={t("Send")}>➤</button>
           </form>
         </div>
       )}

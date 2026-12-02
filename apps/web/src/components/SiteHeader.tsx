@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { restaurant } from "@/data/restaurant";
 import { ChannelButtons } from "@/components/ChannelButtons";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LangSwitch, useT } from "@/i18n";
 import { useCart } from "@/components/CartProvider";
 
 const links = [
@@ -25,6 +26,7 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
 );
 
 export function SiteHeader() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Page title (e.g. "Menu") slides into the bar once the big heading scrolls under it.
@@ -78,7 +80,7 @@ export function SiteHeader() {
               showTitle && !open ? "-translate-y-1/2 opacity-100" : "pointer-events-none -translate-y-[10%] opacity-0"
             }`}
           >
-            {barTitle}
+            {t(barTitle)}
           </button>
         )}
         <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""}`}>
@@ -86,17 +88,17 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1">
           <span className="hidden md:block"><ThemeToggle /></span>
-          <IconBtn label="Search the menu" onClick={() => setSearchOpen(true)}>
+          <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
           </IconBtn>
-          <IconBtn label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+          <IconBtn label={open ? t("Close menu") : t("Open menu")} onClick={() => setOpen(!open)}>
             <span aria-hidden className="relative block h-4 w-[22px]">
               <span className={`absolute left-0 h-0.5 w-full rounded bg-current transition-all duration-300 ${open ? "top-[7px] rotate-45" : "top-0"}`} />
               <span className={`absolute left-0 top-[7px] h-0.5 w-full rounded bg-current transition-all duration-200 ${open ? "scale-x-0 opacity-0" : ""}`} />
               <span className={`absolute left-0 h-0.5 w-full rounded bg-current transition-all duration-300 ${open ? "top-[7px] -rotate-45" : "top-[14px]"}`} />
             </span>
           </IconBtn>
-          <IconBtn label="Open cart" onClick={() => openDrawer("cart")} badge={count}>
+          <IconBtn label={t("Open cart")} onClick={() => openDrawer("cart")} badge={count}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L19.5 8H6" /><circle cx="9" cy="19.5" r="1.2" /><circle cx="16" cy="19.5" r="1.2" /></svg>
           </IconBtn>
         </div>
@@ -116,14 +118,14 @@ export function SiteHeader() {
             {links.map((l, i) => (
               <li key={l.href} style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
                 <Link href={l.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="font-display inline-block px-4 py-1.5 text-4xl font-semibold transition hover:text-sun-300 md:text-5xl">
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               </li>
             ))}
             {orders.length > 0 && (
               <li style={{ transitionDelay: open ? `${120 + links.length * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
                 <button onClick={() => { setOpen(false); openDrawer("orders"); }} tabIndex={open ? 0 : -1} className="font-display px-4 py-1.5 text-4xl font-semibold transition hover:text-sun-300 md:text-5xl">
-                  My orders <span className="align-middle text-base font-sans font-bold text-sun-300">{orders.length}</span>
+                  {t("My orders")} <span className="align-middle text-base font-sans font-bold text-sun-300">{orders.length}</span>
                 </button>
               </li>
             )}
@@ -131,12 +133,13 @@ export function SiteHeader() {
 
           <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
             <div className="grid grid-cols-2 gap-3">
-              <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">📞 Call</a>
-              <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">Book a table</a>
+              <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">{t("📞 Call")}</a>
+              <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
             </div>
             <ChannelButtons size="sm" className="mt-5 justify-center" />
+            <LangSwitch className="mt-5" />
             <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>
-            <p className="mt-6 text-center text-sm text-white/70">🌐 Our assistant answers in your language, 24/7</p>
+            <p className="mt-6 text-center text-sm text-white/70">{t("🌐 Our assistant answers in your language, 24/7")}</p>
             <p className="mt-6 text-center text-sm text-white/60">{restaurant.address}</p>
           </div>
         </div>

@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Dish } from "@/data/restaurant";
+import { MenuText, T } from "@/i18n";
+import { ContainsLabel } from "@/components/ContainsLabel";
 
 const tagStyle: Record<string, string> = {
   vegetarian: "bg-leaf-100 text-leaf-600 dark:text-[#8fd6a5]",
@@ -22,14 +24,14 @@ export function DishCard({ dish }: { dish: Dish }) {
         </span>
       </div>
       <div className="p-5">
-        <h3 className="text-lg font-semibold leading-snug">{dish.name}</h3>
-        <p className="mt-1.5 text-sm text-ink-600">{dish.description}</p>
+        <h3 className="text-lg font-semibold leading-snug"><MenuText id={dish.id} field="name">{dish.name}</MenuText></h3>
+        <p className="mt-1.5 text-sm text-ink-600"><MenuText id={dish.id} field="description">{dish.description}</MenuText></p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {dish.tags.map((t) => (
-            <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}>{t}</span>
+            <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}><T>{t}</T></span>
           ))}
           {dish.allergens.map((a) => (
-            <span key={a} className="rounded-full bg-sand-100 px-2.5 py-1 text-xs text-ink-600">contains {a}</span>
+            <span key={a} className="rounded-full bg-sand-100 px-2.5 py-1 text-xs text-ink-600"><ContainsLabel a={a} /></span>
           ))}
         </div>
       </div>

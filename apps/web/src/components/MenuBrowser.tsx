@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dishes, drinks, optionsFor, cleanOpts, cartKey, type Dish, type Drink, type Opts } from "@/data/restaurant";
 import { useCart } from "@/components/CartProvider";
 import { ForYou } from "@/components/ForYou";
+import { useMenuText, useT } from "@/i18n";
 import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
@@ -25,23 +26,25 @@ const TRACK: Record<string, string> = {
 
 /** Drag-to-choose bar for ordered levels (spice, sugar). Native range input, so finger-dragging works everywhere. */
 function LevelSlider({ label, values, value, onChange, icons }: { label: string; values: readonly string[]; value: string; onChange: (v: string) => void; icons?: Record<string, string> }) {
+  const t = useT();
   const i = Math.max(0, values.indexOf(value));
+  const show = (v: string) => (label.startsWith("Sugar") ? t("{v} sugar", { v }) : t(v));
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <p className="text-sm font-semibold">{label}</p>
-        <p className="text-sm font-semibold text-sun-600">{icons?.[value] ? `${icons[value]} ` : ""}{value}</p>
+        <p className="text-sm font-semibold">{t(label)}</p>
+        <p className="text-sm font-semibold text-sun-600">{icons?.[value] ? `${icons[value]} ` : ""}{show(value)}</p>
       </div>
       <input
         type="range" min={0} max={values.length - 1} step={1} value={i}
         onChange={(e) => onChange(values[Number(e.target.value)])}
-        aria-label={label} aria-valuetext={value}
+        aria-label={t(label)} aria-valuetext={show(value)}
         className="sk-range mt-3 w-full"
         style={{ background: TRACK[label.startsWith("Spice") ? "spice" : "sugar"] }}
       />
       <div className="mt-1.5 flex justify-between text-[11px] text-ink-600">
         {values.map((v, k) => (
-          <button key={v} type="button" onClick={() => onChange(v)} className={`w-14 ${k === 0 ? "text-left" : k === values.length - 1 ? "text-right" : "text-center"} ${k === i ? "font-semibold text-ink-900" : ""}`}>{v}</button>
+          <button key={v} type="button" onClick={() => onChange(v)} className={`w-14 ${k === 0 ? "text-left" : k === values.length - 1 ? "text-right" : "text-center"} ${k === i ? "font-semibold text-ink-900" : ""}`}>{label.startsWith("Sugar") ? v : t(v)}</button>
         ))}
       </div>
     </div>
@@ -50,8 +53,9 @@ function LevelSlider({ label, values, value, onChange, icons }: { label: string;
 
 /** Round select box. Ticked = in the cart. */
 function Tick({ on, label, onToggle, dark = true }: { on: boolean; label: string; onToggle: () => void; dark?: boolean }) {
+  const t = useT();
   return (
-    <button type="button" role="checkbox" aria-checked={on} aria-label={`Select ${label}`} onClick={(e) => { e.stopPropagation(); onToggle(); }}
+    <button type="button" role="checkbox" aria-checked={on} aria-label={t("Select {name}", { name: label })} onClick={(e) => { e.stopPropagation(); onToggle(); }}
       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-200 active:scale-90 ${
         on ? "scale-105 border-leaf-600 bg-leaf-600 text-white" : dark ? "border-white/40 text-transparent hover:border-white" : "border-white bg-black/25 text-transparent backdrop-blur"
       }`}>
@@ -62,6 +66,7 @@ function Tick({ on, label, onToggle, dark = true }: { on: boolean; label: string
 
 /** Spice / sugar as sliders, ice as buttons. */
 function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: (o: Opts) => void }) {
+  const t = useT();
   const fields = optionsFor(id);
   if (!fields.length) return null;
   return (
@@ -69,12 +74,12 @@ function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: 
       {fields.map((f) =>
         f.key === "ice" ? (
           <div key={f.key}>
-            <p className="text-sm font-semibold">{f.label}</p>
-            <div role="radiogroup" aria-label={f.label} className="mt-2 flex flex-wrap gap-2">
+            <p className="text-sm font-semibold">{t(f.label)}</p>
+            <div role="radiogroup" aria-label={t(f.label)} className="mt-2 flex flex-wrap gap-2">
               {f.values.map((v) => {
                 const on = opts[f.key] === v;
                 return (
-                  <button key={v} role="radio" aria-checked={on} onClick={() => setOpts({ ...opts, [f.key]: v })} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${on ? "bg-sea-900 text-white" : "bg-card text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{v}</button>
+                  <button key={v} role="radio" aria-checked={on} onClick={() => setOpts({ ...opts, [f.key]: v })} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${on ? "bg-sea-900 text-white" : "bg-card text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{t(v)}</button>
                 );
               })}
             </div>
@@ -88,6 +93,8 @@ function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: 
 }
 
 export function MenuBrowser() {
+  const t = useT();
+  const mt = useMenuText();
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
   const [vegOnly, setVegOnly] = useState(false);
   const [noNuts, setNoNuts] = useState(false);
@@ -171,10 +178,10 @@ export function MenuBrowser() {
     <>
       {/* Explore: Food / Drinks */}
       <div className="pt-10 text-center">
-        <h2 className="font-display text-3xl font-semibold md:text-4xl">Explore our menu</h2>
+        <h2 className="font-display text-3xl font-semibold md:text-4xl">{t("Explore our menu")}</h2>
         <div className="mt-6 flex justify-center gap-3">
-          {(["food", "drinks"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`min-w-32 rounded-2xl px-8 py-3.5 text-lg font-semibold capitalize transition ${tab === t ? "bg-sun-500 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{t}</button>
+          {(["food", "drinks"] as const).map((tb) => (
+            <button key={tb} onClick={() => setTab(tb)} aria-pressed={tab === tb} className={`min-w-32 rounded-2xl px-8 py-3.5 text-lg font-semibold capitalize transition ${tab === tb ? "bg-sun-500 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(tb)}</button>
           ))}
         </div>
       </div>
@@ -183,25 +190,25 @@ export function MenuBrowser() {
         <div data-testid="drinks-list" className="mx-auto max-w-4xl pb-24 pt-4">
           {(["Signature cocktails", "No alcohol", "Beer & wine"] as const).map((sec) => (
             <section key={sec} className="mt-12">
-              <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{sec}</h3>
+              <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{t(sec)}</h3>
               <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
                 {drinks.filter((d) => d.section === sec).map((d) => (
                   <div key={d.id} className="flex items-start gap-3 border-b border-white/15 py-4">
                   <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
                   <button onClick={() => setDrinkOpen(d)} className="group block min-w-0 flex-1 text-left">
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className="font-semibold lowercase transition group-hover:text-sun-300">{d.name}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
+                      <span className="font-semibold transition group-hover:text-sun-300">{mt(d.id, "name", d.name)}{d.tags?.includes("signature") && <span className="ml-1.5 text-xs text-sun-300">★</span>}</span>
                       <span className="font-semibold tabular-nums">{d.price}</span>
                     </p>
-                    <p className="mt-1.5 text-sm lowercase text-white/65">{d.line}</p>
-                    {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{inCart(d.id)} in cart</span> : null}
+                    <p className="mt-1.5 text-sm lowercase text-white/65">{mt(d.id, "line", d.line)}</p>
+                    {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                   </button>
                   </div>
                 ))}
               </div>
             </section>
           ))}
-          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · tap a drink to choose sugar & ice and add it to your pre-order · please drink responsibly</p>
+          <p className="mt-10 text-center text-xs text-white/50">{t("Prices in THB · tap a drink to choose sugar & ice and add it to your pre-order · please drink responsibly")}</p>
         </div>
       )}
 
@@ -209,25 +216,25 @@ export function MenuBrowser() {
       <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
       <div className="sticky top-[60px] z-20 -mx-5 mt-8 flex items-center gap-2 border-y border-white/10 bg-sea-950/90 py-2.5 pl-5 backdrop-blur">
-        <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">✨ Ask AI</button>
+        <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">{t("✨ Ask AI")}</button>
         <div ref={chipsRef} onScroll={bubbleChips} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c, i) => (
-            <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3 py-1.5 font-medium transition-colors ${cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{c}</button>
+            <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3 py-1.5 font-medium transition-colors ${cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
           ))}
           <span className="mx-0.5 w-px self-stretch bg-white/15" />
           {([["🌿 Veg only", vegOnly, setVegOnly], ["🥜 No peanuts", noNuts, setNoNuts], ["🦐 No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set], i) => (
-            <button key={label} data-chip style={{ animationDelay: `${(CATEGORIES.length + i) * 45}ms` }} onClick={() => set(!on)} className={`bubble-in rounded-full px-3 py-1.5 transition-colors ${on ? "bg-sun-500 text-white" : "bg-white/10 text-white/80"}`}>{label}</button>
+            <button key={label} data-chip style={{ animationDelay: `${(CATEGORIES.length + i) * 45}ms` }} onClick={() => set(!on)} className={`bubble-in rounded-full px-3 py-1.5 transition-colors ${on ? "bg-sun-500 text-white" : "bg-white/10 text-white/80"}`}>{t(label)}</button>
           ))}
         </div>
       </div>
 
       {/* View switch: photo cards or a classic printed-style list */}
       <div className="mt-6 flex items-center justify-between">
-        <p className="text-xs text-white/60">{list.length} dishes</p>
-        <div role="tablist" aria-label="Menu view" className="flex rounded-full bg-white/10 p-0.5 text-xs">
+        <p className="text-xs text-white/60">{t("{n} dishes", { n: list.length })}</p>
+        <div role="tablist" aria-label={t("Menu view")} className="flex rounded-full bg-white/10 p-0.5 text-xs">
           {(["photos", "list"] as const).map((v) => (
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 font-medium transition ${view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
-              {v === "photos" ? "Photos" : "List"}
+              {v === "photos" ? t("Photos") : t("List")}
             </button>
           ))}
         </div>
@@ -235,13 +242,13 @@ export function MenuBrowser() {
 
       {view === "list" && (
         <div data-testid="menu-list" className="mx-auto mt-4 max-w-4xl pb-24 text-white">
-          <p className="text-center text-xs uppercase tracking-[0.3em] text-white/50">Made to share · family style</p>
+          <p className="text-center text-xs uppercase tracking-[0.3em] text-white/50">{t("Made to share · family style")}</p>
           {CATEGORIES.filter((c) => c !== "All").map((c) => {
             const rows = list.filter((d) => d.category === c);
             if (!rows.length) return null;
             return (
               <section key={c} className="mt-10 first-of-type:mt-6">
-                <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{c}</h3>
+                <h3 className="font-display text-center text-xl font-semibold uppercase tracking-[0.25em] text-sun-300">{t(c)}</h3>
                 <div className="mt-6 grid gap-x-12 sm:grid-cols-2">
                   {rows.map((d) => (
                     <div key={d.id} className="flex items-start gap-3 border-b border-white/15 py-4">
@@ -249,15 +256,15 @@ export function MenuBrowser() {
                     <button onClick={() => setOpen(d)} className="group min-w-0 flex-1 text-left">
                       <span className="flex items-baseline justify-between gap-4">
                         <span className="font-semibold lowercase transition group-hover:text-sun-300">
-                          {d.name}
+                          {mt(d.id, "name", d.name)}
                           {d.tags.includes("spicy") && <span title="Spicy" className="ml-1.5 text-xs">🌶️</span>}
                           {d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-xs">🌿</span>}
                           {d.tags.includes("signature") && <span title="Signature" className="ml-1 text-xs text-sun-300">★</span>}
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">{d.price}</span>
                       </span>
-                      <span className="mt-1.5 block text-sm lowercase text-white/65">{d.line}</span>
-                      {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{inCart(d.id)} in cart</span> : null}
+                      <span className="mt-1.5 block text-sm lowercase text-white/65">{mt(d.id, "line", d.line)}</span>
+                      {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                     </button>
                     </div>
                   ))}
@@ -265,7 +272,7 @@ export function MenuBrowser() {
               </section>
             );
           })}
-          <p className="mt-10 text-center text-xs text-white/50">Prices in THB · 🌶️ spicy · 🌿 vegetarian · ★ signature · tap a dish to pre-order</p>
+          <p className="mt-10 text-center text-xs text-white/50">{t("Prices in THB · 🌶️ spicy · 🌿 vegetarian · ★ signature · tap a dish to pre-order")}</p>
         </div>
       )}
 
@@ -280,16 +287,16 @@ export function MenuBrowser() {
               <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
             </div>
             <div className="p-5">
-              <h3 className="text-lg font-semibold">{d.name}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-ink-600">{d.description}</p>
+              <h3 className="text-lg font-semibold">{mt(d.id, "name", d.name)}</h3>
+              <p className="mt-1 line-clamp-2 text-sm text-ink-600">{mt(d.id, "description", d.description)}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {d.tags.map((t) => <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}>{t}</span>)}
+                {d.tags.map((tg) => <span key={tg} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[tg]}`}>{t(tg)}</span>)}
               </div>
             </div>
           </button>
           </div>
         ))}
-        {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">No dishes match these filters.</p>}
+        {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">{t("No dishes match these filters.")}</p>}
       </div>
       </div>
 
@@ -297,7 +304,7 @@ export function MenuBrowser() {
       {count > 0 && (
         <button onClick={() => openDrawer("cart")} className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-sea-950 px-5 py-4 text-white shadow-2xl">
           <span className="font-semibold">🛒 {count} item{count > 1 ? "s" : ""} · ฿{total}</span>
-          <span className="rounded-xl bg-sun-500 px-4 py-2 text-sm font-semibold">Order →</span>
+          <span className="rounded-xl bg-sun-500 px-4 py-2 text-sm font-semibold">{t("Order →")}</span>
         </button>
       )}
 
@@ -307,22 +314,22 @@ export function MenuBrowser() {
           <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-card text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
               <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className="aspect-[4/3] w-full object-cover" />
-              <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label="Close">✕</button>
+              <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label={t("Close")}>✕</button>
             </div>
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
-                <h2 className="text-3xl font-semibold">{open.name}</h2>
+                <h2 className="text-3xl font-semibold">{mt(open.id, "name", open.name)}</h2>
                 <span className="font-display text-2xl font-semibold text-sun-600">฿{open.price}</span>
               </div>
-              <p className="mt-1 text-sm uppercase tracking-wide text-ink-600">{open.category}</p>
-              <p className="mt-4 text-ink-900">{open.description}</p>
+              <p className="mt-1 text-sm uppercase tracking-wide text-ink-600">{t(open.category)}</p>
+              <p className="mt-4 text-ink-900">{mt(open.id, "description", open.description)}</p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {open.tags.map((t) => <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[t]}`}>{t}</span>)}
+                {open.tags.map((tg) => <span key={tg} className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tagStyle[tg]}`}>{t(tg)}</span>)}
               </div>
               <div className="mt-4 rounded-2xl bg-sand-50 p-4 text-sm">
-                <p className="font-semibold">Ingredients</p>
+                <p className="font-semibold">{t("Ingredients")}</p>
                 <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {open.line.split(" · ").map((x) => <li key={x} className="rounded-full bg-card px-2.5 py-1 text-ink-900 ring-1 ring-sand-200">{x}</li>)}
+                  {mt(open.id, "line", open.line).split(" · ").map((x) => <li key={x} className="rounded-full bg-card px-2.5 py-1 text-ink-900 ring-1 ring-sand-200">{x}</li>)}
                 </ul>
               </div>
 
@@ -330,17 +337,17 @@ export function MenuBrowser() {
 
               <div className="mt-6 flex items-center gap-3">
                 <div className="flex items-center rounded-full ring-1 ring-sand-200">
-                  <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label="Less">−</button>
+                  <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label={t("Less")}>−</button>
                   <span className="w-8 text-center font-semibold">{qty}</span>
-                  <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label="More">+</button>
+                  <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label={t("More")}>+</button>
                 </div>
                 <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">
-                  🛒 Add to pre-order · ฿{open.price * qty}
+                  {t("🛒 Add to pre-order · ฿{p}", { p: open.price * qty })}
                 </button>
               </div>
-              {inCart(open.id) > 0 && <p className="mt-2 text-center text-xs text-leaf-600">✓ {inCart(open.id)} already in your cart</p>}
-              <button data-open-chat={`Tell me more about ${open.name}`} onClick={() => setOpen(null)} className="mt-3 w-full rounded-full py-3 text-sm font-medium text-sea-900 ring-1 ring-sand-200 hover:bg-sand-50">💬 Ask the assistant about this dish</button>
-              <p className="mt-3 text-center text-xs text-ink-600">Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.</p>
+              {inCart(open.id) > 0 && <p className="mt-2 text-center text-xs text-leaf-600">{t("✓ {n} already in your cart", { n: inCart(open.id) })}</p>}
+              <button data-open-chat={`Tell me more about ${open.name}`} onClick={() => setOpen(null)} className="mt-3 w-full rounded-full py-3 text-sm font-medium text-sea-900 ring-1 ring-sand-200 hover:bg-sand-50">{t("💬 Ask the assistant about this dish")}</button>
+              <p className="mt-3 text-center text-xs text-ink-600">{t("Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.")}</p>
             </div>
           </div>
         </div>
@@ -350,23 +357,23 @@ export function MenuBrowser() {
           <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-card p-6 text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-widest text-ink-600">{drinkOpen.section}</p>
-                <h2 className="mt-1 text-3xl font-semibold">{drinkOpen.name}</h2>
+                <p className="text-xs uppercase tracking-widest text-ink-600">{t(drinkOpen.section)}</p>
+                <h2 className="mt-1 text-3xl font-semibold">{mt(drinkOpen.id, "name", drinkOpen.name)}</h2>
               </div>
-              <button onClick={() => setDrinkOpen(null)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-lg" aria-label="Close">✕</button>
+              <button onClick={() => setDrinkOpen(null)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-lg" aria-label={t("Close")}>✕</button>
             </div>
-            <p className="mt-3 text-ink-600">{drinkOpen.line}</p>
+            <p className="mt-3 text-ink-600">{mt(drinkOpen.id, "line", drinkOpen.line)}</p>
             <p className="font-display mt-2 text-2xl font-semibold text-sun-600">฿{drinkOpen.price}</p>
             <OptionPicker id={drinkOpen.id} opts={opts} setOpts={setOpts} />
             <div className="mt-6 flex items-center gap-3">
               <div className="flex items-center rounded-full ring-1 ring-sand-200">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label="Less">−</button>
+                <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-12 w-12 text-xl" aria-label={t("Less")}>−</button>
                 <span className="w-8 text-center font-semibold">{qty}</span>
-                <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label="More">+</button>
+                <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label={t("More")}>+</button>
               </div>
-              <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">🛒 Add to pre-order · ฿{drinkOpen.price * qty}</button>
+              <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">{t("🛒 Add to pre-order · ฿{p}", { p: drinkOpen.price * qty })}</button>
             </div>
-            {drinkOpen.section !== "No alcohol" && <p className="mt-3 text-center text-xs text-ink-600">Alcohol is served to guests aged 20 and over.</p>}
+            {drinkOpen.section !== "No alcohol" && <p className="mt-3 text-center text-xs text-ink-600">{t("Alcohol is served to guests aged 20 and over.")}</p>}
           </div>
         </div>
       )}

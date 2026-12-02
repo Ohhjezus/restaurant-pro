@@ -2,11 +2,13 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n";
 
 export type Shot = { src: string; alt: string; kind: "Food" | "Place" };
 
 /** Masonry photo grid with a full-screen viewer (tap, arrows, swipe, Esc). */
 export function GalleryGrid({ shots }: { shots: Shot[] }) {
+  const t = useT();
   const [filter, setFilter] = useState<"All" | "Food" | "Place">("All");
   const list = shots.filter((s) => filter === "All" || s.kind === filter);
   const [i, setI] = useState<number | null>(null);
@@ -28,7 +30,7 @@ export function GalleryGrid({ shots }: { shots: Shot[] }) {
       <div className="flex justify-center gap-2">
         {(["All", "Food", "Place"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${filter === f ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>
-            {f === "Place" ? "The place" : f}
+            {t(f === "Place" ? "The place" : f)}
           </button>
         ))}
       </div>
@@ -47,12 +49,12 @@ export function GalleryGrid({ shots }: { shots: Shot[] }) {
           onTouchEnd={(e) => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); setTouchX(null); }}>
           <div className="flex items-center justify-between p-4 text-white">
             <span className="text-sm text-white/60">{i + 1} / {list.length}</span>
-            <button onClick={() => setI(null)} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-lg">✕</button>
+            <button onClick={() => setI(null)} aria-label={t("Close")} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-lg">✕</button>
           </div>
           <div className="relative flex flex-1 items-center justify-center px-2 pb-6" onClick={(e) => e.stopPropagation()}>
             <img src={list[i].src.replace(/w=\d+/, "w=1600")} alt={list[i].alt} className="max-h-full max-w-full rounded-xl object-contain" />
-            <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-3 hidden h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25 sm:flex">‹</button>
-            <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-3 hidden h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25 sm:flex">›</button>
+            <button onClick={() => go(-1)} aria-label={t("Previous photo")} className="absolute left-3 hidden h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25 sm:flex">‹</button>
+            <button onClick={() => go(1)} aria-label={t("Next photo")} className="absolute right-3 hidden h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25 sm:flex">›</button>
           </div>
           <p className="px-5 pb-8 text-center text-sm text-white/70">{list[i].alt}</p>
         </div>

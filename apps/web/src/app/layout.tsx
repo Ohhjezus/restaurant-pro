@@ -5,6 +5,7 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { CartProvider } from "@/components/CartProvider";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchOverlay } from "@/components/SearchOverlay";
+import { LangProvider } from "@/i18n";
 
 export const metadata: Metadata = {
   title: { default: "Sunset Kitchen Jomtien — Thai food by the beach", template: "%s · Sunset Kitchen" },
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        <LangProvider>
         <CartProvider>
           {children}
           <SiteFooter />
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <CartDrawer />
           <SearchOverlay />
         </CartProvider>
+        </LangProvider>
       </body>
     </html>
   );

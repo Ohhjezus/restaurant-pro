@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PhotoWindow } from "@/components/PhotoWindow";
 import { GalleryGrid, type Shot } from "@/components/GalleryGrid";
 import { dishes, photos } from "@/data/restaurant";
+import { T } from "@/i18n";
 
 export const metadata: Metadata = { title: "Gallery" };
 
@@ -32,13 +33,13 @@ export default function GalleryPage() {
       <SiteHeader />
       <PhotoWindow src={photos.lanterns} alt="The beach terrace at night" className="h-[55vh] min-h-80" shade={0.45}>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300">Gallery</p>
-          <h1 data-bar-title="Gallery" className="font-display mt-3 text-6xl font-semibold md:text-8xl">Food &amp; sunsets</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300"><T>Gallery</T></p>
+          <h1 data-bar-title="Gallery" className="font-display mt-3 text-6xl font-semibold md:text-8xl"><T>Food & sunsets</T></h1>
         </div>
       </PhotoWindow>
       <section className="mx-auto max-w-6xl px-4 py-14">
         <GalleryGrid shots={shots} />
-        <p className="mt-10 text-center text-xs text-white/50">Demo photos from Unsplash · tap a photo to view it full screen</p>
+        <p className="mt-10 text-center text-xs text-white/50"><T>Demo photos from Unsplash · tap a photo to view it full screen</T></p>
       </section>
     </div>
   );
