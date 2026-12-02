@@ -9,9 +9,9 @@ import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
 const tagStyle: Record<string, string> = {
-  vegetarian: "bg-leaf-100 text-leaf-600",
-  spicy: "bg-orange-100 text-sun-600",
-  signature: "bg-sea-100 text-sea-900",
+  vegetarian: "bg-leaf-100 text-leaf-600 dark:text-[#8fd6a5]",
+  spicy: "bg-orange-100 text-sun-600 dark:bg-sun-600/20 dark:text-sun-300",
+  signature: "bg-sea-100 text-sea-900 dark:text-[#9fd3dd]",
 };
 
 
@@ -74,7 +74,7 @@ function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: 
               {f.values.map((v) => {
                 const on = opts[f.key] === v;
                 return (
-                  <button key={v} role="radio" aria-checked={on} onClick={() => setOpts({ ...opts, [f.key]: v })} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${on ? "bg-sea-900 text-white" : "bg-white text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{v}</button>
+                  <button key={v} role="radio" aria-checked={on} onClick={() => setOpts({ ...opts, [f.key]: v })} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${on ? "bg-sea-900 text-white" : "bg-card text-ink-900 ring-1 ring-sand-200 hover:bg-sand-100"}`}>{v}</button>
                 );
               })}
             </div>
@@ -274,7 +274,7 @@ export function MenuBrowser() {
         {list.map((d) => (
           <div key={d.id} className="relative h-full">
           <span className="absolute right-3 top-3 z-10"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} /></span>
-          <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+          <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-card text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
@@ -304,7 +304,7 @@ export function MenuBrowser() {
       {/* Dish pop-up — tap outside or ✕ to return to the same place in the menu */}
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={open.name}>
-          <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-white text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-card text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
               <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className="aspect-[4/3] w-full object-cover" />
               <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label="Close">✕</button>
@@ -322,7 +322,7 @@ export function MenuBrowser() {
               <div className="mt-4 rounded-2xl bg-sand-50 p-4 text-sm">
                 <p className="font-semibold">Ingredients</p>
                 <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {open.line.split(" · ").map((x) => <li key={x} className="rounded-full bg-white px-2.5 py-1 text-ink-900 ring-1 ring-sand-200">{x}</li>)}
+                  {open.line.split(" · ").map((x) => <li key={x} className="rounded-full bg-card px-2.5 py-1 text-ink-900 ring-1 ring-sand-200">{x}</li>)}
                 </ul>
               </div>
 
@@ -347,7 +347,7 @@ export function MenuBrowser() {
       )}
       {drinkOpen && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setDrinkOpen(null)} role="dialog" aria-modal="true" aria-label={drinkOpen.name}>
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-white p-6 text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-card p-6 text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-widest text-ink-600">{drinkOpen.section}</p>

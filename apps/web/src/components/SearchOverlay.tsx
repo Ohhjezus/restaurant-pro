@@ -18,7 +18,7 @@ function DishRow({ d, onPick, badge }: { d: Dish; onPick: () => void; badge?: st
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
           {d.name}
-          {badge && <span className="ml-2 rounded-full bg-sun-300/40 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-ink-900">{badge}</span>}
+          {badge && <span className="ml-2 rounded-full whitespace-nowrap bg-sun-300/40 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-[#7a3510] dark:bg-sun-600/25 dark:text-sun-300">{badge}</span>}
         </p>
         <p className="line-clamp-1 text-sm text-ink-600">{d.description}</p>
       </div>
@@ -77,7 +77,7 @@ export function SearchOverlay() {
 
   return (
     <div className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm" onClick={close}>
-      <div className="mx-auto mt-4 w-[min(640px,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="mx-auto mt-4 w-[min(640px,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-sand-200 px-5 py-4">
           <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-ink-600"><circle cx="9" cy="9" r="6" /><path d="M14 14l4.5 4.5" /></svg>
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or ask — “fish”, “something not spicy”…" className="min-w-0 flex-1 text-lg outline-none" />

@@ -1,4 +1,5 @@
 import { restaurant } from "@/data/restaurant";
+import { ChannelButtons } from "@/components/ChannelButtons";
 
 const short = (d: string) => d.slice(0, 3);
 
@@ -47,6 +48,7 @@ export function VisitBlock({ id }: { id?: string }) {
           <h3 className="font-display mt-8 text-2xl font-semibold">Pre-order</h3>
           <p className="mt-3"><a href="/menu/" className="underline decoration-white/40 underline-offset-4 hover:text-sun-300">Order with your table →</a></p>
           <p className="mt-3"><button data-open-chat="Hi! I have a question." className="underline decoration-white/40 underline-offset-4 hover:text-sun-300">Chat with us 24/7 →</button></p>
+          <ChannelButtons size="sm" className="mt-5 justify-center" />
         </div>
       </div>
     </section>

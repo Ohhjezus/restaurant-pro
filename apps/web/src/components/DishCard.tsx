@@ -2,14 +2,14 @@
 import type { Dish } from "@/data/restaurant";
 
 const tagStyle: Record<string, string> = {
-  vegetarian: "bg-leaf-100 text-leaf-600",
-  spicy: "bg-orange-100 text-sun-600",
-  signature: "bg-sea-100 text-sea-900",
+  vegetarian: "bg-leaf-100 text-leaf-600 dark:text-[#8fd6a5]",
+  spicy: "bg-orange-100 text-sun-600 dark:bg-sun-600/20 dark:text-sun-300",
+  signature: "bg-sea-100 text-sea-900 dark:text-[#9fd3dd]",
 };
 
 export function DishCard({ dish }: { dish: Dish }) {
   return (
-    <a href={`/menu/?dish=${dish.id}`} className="group block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+    <a href={`/menu/?dish=${dish.id}`} className="group block overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
         <img
           src={dish.photo}

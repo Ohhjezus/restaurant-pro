@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { restaurant } from "@/data/restaurant";
+import { ChannelButtons } from "@/components/ChannelButtons";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useCart } from "@/components/CartProvider";
 
 const links = [
@@ -83,6 +85,7 @@ export function SiteHeader() {
           Sunset <span className="text-sun-300">Kitchen</span>
         </Link>
         <div className="flex items-center gap-1">
+          <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label="Search the menu" onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
           </IconBtn>
@@ -102,6 +105,7 @@ export function SiteHeader() {
     </header>
       {/* Full-screen menu — always rendered so it can animate in and out */}
       <div
+        onClick={(e) => { if ((e.target as HTMLElement).closest("[data-open-chat]")) setOpen(false); }}
         aria-hidden={!open}
         className={`fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-sea-950/95 text-white backdrop-blur-2xl transition-[opacity,clip-path] duration-500 ease-out ${
           open ? "pointer-events-auto opacity-100 [clip-path:circle(150%_at_100%_0)]" : "pointer-events-none opacity-0 [clip-path:circle(0%_at_100%_0)]"
@@ -130,6 +134,8 @@ export function SiteHeader() {
               <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">📞 Call</a>
               <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">Book a table</a>
             </div>
+            <ChannelButtons size="sm" className="mt-5 justify-center" />
+            <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>
             <p className="mt-6 text-center text-sm text-white/70">🌐 Our assistant answers in your language, 24/7</p>
             <p className="mt-6 text-center text-sm text-white/60">{restaurant.address}</p>
           </div>

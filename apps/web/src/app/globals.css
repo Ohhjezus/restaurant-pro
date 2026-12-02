@@ -17,9 +17,26 @@
   --color-ink-600: #55626a;
   --color-leaf-600: #2f7a45;
   --color-leaf-100: #e5f3e8;
+  --color-card: #ffffff; /* cards, sheets, pop-ups */
 
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Dark mode: <html class="dark">. Light surfaces and text tokens flip; photo sections stay as they are. */
+@custom-variant dark (&:where(.dark, .dark *));
+html.dark {
+  color-scheme: dark;
+  --color-card: #10272e;
+  --color-sand-50: #0a1c21;
+  --color-sand-100: #16323a;
+  --color-sand-200: #24434c;
+  --color-ink-900: #eef3f1;
+  --color-ink-600: #a7b9b6;
+  --color-sea-900: #2b7a8a;
+  --color-sea-800: #348d9e;
+  --color-sea-100: #16323a;
+  --color-leaf-100: #163a26;
 }
 
 html { scroll-behavior: smooth; }

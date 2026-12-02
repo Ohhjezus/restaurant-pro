@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { PhotoWindow } from "@/components/PhotoWindow";
 import { VisitBlock } from "@/components/VisitBlock";
+import { ChannelButtons } from "@/components/ChannelButtons";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DishCard } from "@/components/DishCard";
 import { dishes, photos, restaurant } from "@/data/restaurant";
@@ -35,7 +36,7 @@ export default function Home() {
       </section>
 
       {/* Trust strip */}
-      <section className="border-b border-sand-200 bg-white">
+      <section className="border-b border-sand-200 bg-card">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 text-center md:grid-cols-4">
           {[
             ["🌅", "Sunset sea view"],
@@ -101,10 +102,11 @@ export default function Home() {
             <p className="mt-5 text-lg text-white/75">Menu questions, allergies, sea-view tables or a booking for tonight — our AI assistant answers instantly and confirms your table in seconds.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button data-open-chat="" className="rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600">💬 Try it now</button>
-              <span className="rounded-full bg-white/10 px-4 py-4 text-sm">🌐 English · ไทย · 中文 · Русский · and more</span>
             </div>
+            <p className="mt-6 text-sm text-white/60">Prefer your usual app? Chat with us on:</p>
+            <ChannelButtons className="mt-3" />
           </div>
-          <div className="space-y-3 rounded-3xl bg-white p-5 text-[15px] text-ink-900 shadow-2xl">
+          <div className="space-y-3 rounded-3xl bg-card p-5 text-[15px] text-ink-900 shadow-2xl">
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-white">Table for 4 on Friday at 7:30pm?</p>
             <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-sand-100 px-4 py-2.5">Of course! Friday 19:30 for 4 people. May I have your name and phone number?</p>
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-white">มีเมนูมังสวิรัติไหมครับ</p>

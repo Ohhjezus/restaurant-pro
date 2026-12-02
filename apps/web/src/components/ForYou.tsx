@@ -29,7 +29,7 @@ export function ForYou({ onPick, dark = true }: { onPick: (id: string) => void; 
           <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-sun-300">Order again</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {s.orderAgain.map((d) => (
-              <button key={d.id} onClick={() => onPick(d.id)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${dark ? "bg-white/10 hover:bg-white/20" : "bg-white ring-1 ring-sand-200 hover:bg-sand-100"}`}>↻ {d.name}</button>
+              <button key={d.id} onClick={() => onPick(d.id)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${dark ? "bg-white/10 hover:bg-white/20" : "bg-card ring-1 ring-sand-200 hover:bg-sand-100"}`}>↻ {d.name}</button>
             ))}
           </div>
         </>
@@ -40,7 +40,7 @@ export function ForYou({ onPick, dark = true }: { onPick: (id: string) => void; 
           <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-sun-300">Picked for you</p>
           <div className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {s.picks.map(({ dish, reason }) => (
-              <button key={dish.id} onClick={() => onPick(dish.id)} className="w-44 shrink-0 overflow-hidden rounded-2xl bg-white text-left text-ink-900 shadow-sm">
+              <button key={dish.id} onClick={() => onPick(dish.id)} className="w-44 shrink-0 overflow-hidden rounded-2xl bg-card text-left text-ink-900 shadow-sm">
                 <img src={dish.photo.replace("w=900", "w=400")} alt="" loading="lazy" className="aspect-[4/3] w-full bg-sand-100 object-cover" />
                 <span className="block p-3">
                   <span className="block text-sm font-semibold leading-tight">{dish.name}</span>

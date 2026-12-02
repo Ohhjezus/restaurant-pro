@@ -40,6 +40,10 @@ export const restaurant = {
   phoneHref: "tel:+66000000000",
   email: "hello@sunsetkitchen.example", // demo address (example domain)
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jomtien+Beach+Road+Pattaya",
+  // Chat channels. Leave empty until the restaurant's accounts are connected:
+  // while empty, the buttons open the website chat instead.
+  lineUrl: "", // e.g. "https://line.me/R/ti/p/@sunsetkitchen"
+  messengerUrl: "", // e.g. "https://m.me/sunsetkitchen"
   mapsEmbed: "https://www.google.com/maps?q=Jomtien+Beach+Road,+Pattaya&z=15&output=embed",
   // 0 = Sunday ... 6 = Saturday, in Bangkok time
   hours: [

@@ -122,7 +122,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
           aria-hidden={!open}
           inert={!open}
           style={phoneBox ? { top: phoneBox.t, height: phoneBox.h, bottom: "auto" } : undefined}
-          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-white max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:rounded-none shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
+          className={`fixed bottom-24 right-3 z-[57] flex h-[min(600px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-card max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:rounded-none shadow-2xl ring-1 ring-black/5 transition-[clip-path,opacity,transform] duration-500 ease-out sm:right-5 ${
             open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
           }`}
         >
@@ -140,23 +140,23 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
               <p
                 key={i}
                 className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-snug ${
-                  m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-white" : "rounded-bl-sm bg-white text-ink-900 ring-1 ring-sand-200"
+                  m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-white" : "rounded-bl-sm bg-card text-ink-900 ring-1 ring-sand-200"
                 }`}
               >
                 {m.content}
               </p>
             ))}
-            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">typing…</p>}
+            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-card px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">typing…</p>}
             {pending && !busy && (
               <div className="flex flex-wrap gap-2">
                 <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">✅ Confirm booking</button>
-                <button onClick={() => send("I want to change something")} className="rounded-full bg-white px-4 py-2.5 text-sm ring-1 ring-sand-200">✏️ Change</button>
+                <button onClick={() => send("I want to change something")} className="rounded-full bg-card px-4 py-2.5 text-sm ring-1 ring-sand-200">✏️ Change</button>
               </div>
             )}
             {msgs.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {STARTERS.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full bg-white px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{s}</button>
+                  <button key={s} onClick={() => send(s)} className="rounded-full bg-card px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{s}</button>
                 ))}
               </div>
             )}

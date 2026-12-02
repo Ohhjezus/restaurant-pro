@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VisitBlock } from "@/components/VisitBlock";
+import { ChannelButtons } from "@/components/ChannelButtons";
 import { photos, restaurant } from "@/data/restaurant";
 
 export const metadata: Metadata = { title: "Contact" };
@@ -37,6 +38,8 @@ export default function ContactPage() {
             <h2 className="font-display text-3xl font-semibold">Questions?</h2>
             <p className="mt-3 text-white/75">Our assistant answers 24/7 in English, Thai and more — bookings, allergies, parking, anything.</p>
             <button data-open-chat="Hi! I have a question." className="mt-6 rounded-full bg-sun-500 px-6 py-3 font-semibold transition hover:bg-sun-600">💬 Chat with us</button>
+            <p className="mt-6 text-sm text-white/60">Or message us on:</p>
+            <ChannelButtons size="sm" className="mt-3" />
           </div>
         </div>
       </section>

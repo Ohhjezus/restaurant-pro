@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-white px-5 py-20">
+      <section className="bg-card px-5 py-20">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           {values.map((v) => (
               <div key={v.title} className="h-full rounded-3xl bg-sand-50 p-8 ring-1 ring-sand-200">

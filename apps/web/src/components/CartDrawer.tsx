@@ -101,12 +101,12 @@ export function CartDrawer() {
 
   return (
     <div className="fixed inset-0 z-[65] bg-black/50 backdrop-blur-sm" onClick={closeDrawer}>
-      <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-sand-200 px-5 py-4">
           <div className="flex gap-1 rounded-full bg-sand-100 p-1 text-sm font-medium">
-            <button onClick={() => { openDrawer("cart"); if (step === "done") setStep("cart"); }} className={`rounded-full px-4 py-1.5 ${drawer === "cart" ? "bg-white shadow" : "text-ink-600"}`}>🛒 Cart</button>
-            <button onClick={() => openDrawer("orders")} className={`rounded-full px-4 py-1.5 ${drawer === "orders" ? "bg-white shadow" : "text-ink-600"}`}>My orders{orders.length ? ` (${orders.length})` : ""}</button>
+            <button onClick={() => { openDrawer("cart"); if (step === "done") setStep("cart"); }} className={`rounded-full px-4 py-1.5 ${drawer === "cart" ? "bg-card shadow" : "text-ink-600"}`}>🛒 Cart</button>
+            <button onClick={() => openDrawer("orders")} className={`rounded-full px-4 py-1.5 ${drawer === "orders" ? "bg-card shadow" : "text-ink-600"}`}>My orders{orders.length ? ` (${orders.length})` : ""}</button>
           </div>
           <button onClick={closeDrawer} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand-100" aria-label="Close">✕</button>
         </div>
@@ -222,7 +222,7 @@ export function CartDrawer() {
               ))}
               {payment === "promptpay" && (
                 <div className="rounded-2xl bg-sand-50 p-5 text-center">
-                  <div className="mx-auto grid h-40 w-40 grid-cols-8 gap-0.5 rounded-xl bg-white p-3 ring-1 ring-sand-200" aria-label="Sample QR code">
+                  <div className="mx-auto grid h-40 w-40 grid-cols-8 gap-0.5 rounded-xl bg-card p-3 ring-1 ring-sand-200" aria-label="Sample QR code">
                     {Array.from({ length: 64 }, (_, i) => <span key={i} className={(i * 37 + (i >> 3) * 11) % 5 < 2 ? "bg-ink-900" : ""} />)}
                   </div>
                   <p className="mt-3 text-sm font-semibold">Sample QR · ฿{total}</p>
@@ -255,7 +255,7 @@ export function CartDrawer() {
 
       {allergyCheck && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" role="alertdialog" aria-modal="true" aria-label="Allergy check" onClick={(e) => e.stopPropagation()}>
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-white p-6 text-ink-900 sm:rounded-[2rem]">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-card p-6 text-ink-900 sm:rounded-[2rem]">
             <p className="text-3xl">⚠️</p>
             <h2 className="mt-2 text-2xl font-semibold">Before you order: allergies</h2>
             {Object.keys(allergenMap).length ? (

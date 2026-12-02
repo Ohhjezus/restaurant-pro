@@ -3,7 +3,7 @@ import { restaurant } from "@/data/restaurant";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-sea-950 text-sea-100">
+    <footer className="bg-sea-950 text-[#e3eef0]">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-3">
         <div>
           <p className="font-display text-2xl text-white">Sunset <span className="text-sun-300">Kitchen</span></p>

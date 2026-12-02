@@ -54,7 +54,7 @@ export default function FaqPage() {
         {groups.map((g) => (
           <div key={g.title} className="mt-10 first:mt-0">
             <h2 className="font-display text-3xl font-semibold">{g.title}</h2>
-            <div className="mt-4 divide-y divide-sand-200 rounded-3xl bg-white ring-1 ring-sand-200">
+            <div className="mt-4 divide-y divide-sand-200 rounded-3xl bg-card ring-1 ring-sand-200">
               {g.items.map((it) => (
                 <details key={it.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
