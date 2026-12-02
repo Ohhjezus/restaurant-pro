@@ -11,6 +11,15 @@ const STARTERS = ["Book a table", "Opening hours?", "Vegetarian dishes?", "ม�
 // Any element with data-open-chat="message" opens the chat (and sends the message if given).
 export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
+  // The floating button stays hidden on arrival and slides up once the visitor starts scrolling.
+  const [revealed, setRevealed] = useState(startOpen);
+  useEffect(() => {
+    if (revealed) return;
+    const onScroll = () => { if (window.scrollY > 120) setRevealed(true); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [revealed]);
   const [msgs, setMsgs] = useState<Msg[]>([
     { role: "assistant", content: "Hi! 👋 I can answer questions about our menu and book a table for you — in any language. How can I help?" },
   ]);
@@ -78,6 +87,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
       if (!el) return;
       e.preventDefault();
       setOpen(true);
+      setRevealed(true);
       const m = el.dataset.openChat;
       if (m) setTimeout(() => send(m), 50);
     };
@@ -90,7 +100,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-300 ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
+        className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Open chat"}
       >

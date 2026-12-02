@@ -3,7 +3,7 @@ import { restaurant } from "@/data/restaurant";
 const short = (d: string) => d.slice(0, 3);
 
 /** Opening hours grouped like a printed card: "Tue – Thu · 11:00 – 23:00". Week starts Tuesday (Monday is the day off). */
-function groupedHours() {
+export function groupedHours() {
   const order = [2, 3, 4, 5, 6, 0, 1].map((dow) => restaurant.hours.find((h) => h.dow === dow)!);
   const groups: { from: string; to: string; label: string; closed: boolean }[] = [];
   for (const h of order) {

@@ -14,12 +14,6 @@ const links = [
   { href: "/contact/", label: "Contact" },
 ];
 
-const languages = [
-  { code: "EN", label: "English", ready: true },
-  { code: "TH", label: "ไทย", ready: false },
-  { code: "ZH", label: "中文", ready: false },
-  { code: "RU", label: "Русский", ready: false },
-];
 
 const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: () => void; children: React.ReactNode; badge?: number }) => (
   <button onClick={onClick} aria-label={label} className="relative flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/15">
@@ -136,13 +130,7 @@ export function SiteHeader() {
               <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="rounded-full px-4 py-3 text-center font-semibold ring-1 ring-white/40 hover:bg-white/10">📞 Call</a>
               <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="rounded-full bg-sun-500 px-4 py-3 text-center font-semibold text-white hover:bg-sun-600">Book a table</a>
             </div>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {languages.map((l) => (
-                <span key={l.code} title={l.ready ? undefined : "Coming soon"} className={`rounded-full px-3 py-1.5 text-sm ${l.ready ? "bg-white text-sea-950" : "bg-white/10 text-white/60"}`}>
-                  {l.label}{l.ready ? "" : " · soon"}
-                </span>
-              ))}
-            </div>
+            <p className="mt-6 text-center text-sm text-white/70">🌐 Our assistant answers in your language, 24/7</p>
             <p className="mt-6 text-center text-sm text-white/60">{restaurant.address}</p>
           </div>
         </div>

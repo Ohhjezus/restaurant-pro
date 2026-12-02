@@ -6,7 +6,6 @@ import { dishes, drinks, optionsFor, cleanOpts, cartKey, type Dish, type Drink, 
 import { useCart } from "@/components/CartProvider";
 import { ForYou } from "@/components/ForYou";
 import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
-import { Reveal } from "@/components/Reveal";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
 const tagStyle: Record<string, string> = {
@@ -107,7 +106,9 @@ export function MenuBrowser() {
     const box = chipsRef.current;
     if (!box) return;
     const left = box.getBoundingClientRect().left;
+    const swiped = box.scrollLeft > 2; // not swiped → every chip at full size
     box.querySelectorAll<HTMLElement>("[data-chip]").forEach((el) => {
+      if (!swiped) { el.style.transform = ""; el.style.opacity = ""; return; }
       const x = el.getBoundingClientRect().left - left;
       const t = Math.max(0, Math.min(1, (x + 12) / 48)); // 0 = under Ask AI, 1 = fully out
       el.style.transform = t < 1 ? `translateX(${(1 - t) * -14}px) scale(${0.35 + 0.65 * t})` : "";
@@ -226,7 +227,7 @@ export function MenuBrowser() {
         <div role="tablist" aria-label="Menu view" className="flex rounded-full bg-white/10 p-0.5 text-xs">
           {(["photos", "list"] as const).map((v) => (
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 font-medium transition ${view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
-              {v === "photos" ? "▦ Photos" : "☰ List"}
+              {v === "photos" ? "Photos" : "List"}
             </button>
           ))}
         </div>
@@ -270,15 +271,13 @@ export function MenuBrowser() {
 
       {/* Grid */}
       <div className={`mt-6 grid gap-6 pb-24 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
-        {list.map((d, idx) => (
-          <Reveal key={d.id} delay={(idx % 3) * 80} className="h-full">
-          <div className="relative h-full">
+        {list.map((d) => (
+          <div key={d.id} className="relative h-full">
           <span className="absolute right-3 top-3 z-10"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} /></span>
           <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-white text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
-              {inCart(d.id) ? <span className="absolute left-3 top-3 rounded-full bg-leaf-600 px-3 py-1 text-xs font-semibold text-white">✓ {inCart(d.id)} in cart</span> : null}
+              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
             </div>
             <div className="p-5">
               <h3 className="text-lg font-semibold">{d.name}</h3>
@@ -289,7 +288,6 @@ export function MenuBrowser() {
             </div>
           </button>
           </div>
-          </Reveal>
         ))}
         {list.length === 0 && <p className="col-span-full py-16 text-center text-ink-600">No dishes match these filters.</p>}
       </div>

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PhotoWindow } from "@/components/PhotoWindow";
 import { VisitBlock } from "@/components/VisitBlock";
-import { Reveal } from "@/components/Reveal";
 import { photos } from "@/data/restaurant";
 
 export const metadata: Metadata = { title: "Our story" };
@@ -27,8 +26,8 @@ export default function AboutPage() {
 
       <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 md:grid-cols-2">
         <div className="relative">
-          <Reveal><img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="aspect-[4/5] w-4/5 rounded-3xl object-cover shadow-xl" /></Reveal>
-          <Reveal delay={150} className="absolute -bottom-10 right-0 w-1/2"><img src={photos.spread} alt="Thai dishes on the table" loading="lazy" className="aspect-square w-full rounded-3xl object-cover shadow-2xl ring-8 ring-sand-50" /></Reveal>
+          <img src={photos.chef} alt="Cook stir-frying in a flaming wok" loading="lazy" className="aspect-[4/5] w-4/5 rounded-3xl object-cover shadow-xl" />
+          <div className="absolute -bottom-10 right-0 w-1/2"><img src={photos.spread} alt="Thai dishes on the table" loading="lazy" className="aspect-square w-full rounded-3xl object-cover shadow-2xl ring-8 ring-sand-50" /></div>
         </div>
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600">Since day one</p>
@@ -49,14 +48,12 @@ export default function AboutPage() {
 
       <section className="bg-white px-5 py-20">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
-          {values.map((v, i) => (
-            <Reveal key={v.title} delay={i * 100} className="h-full">
-              <div className="h-full rounded-3xl bg-sand-50 p-8 ring-1 ring-sand-200">
+          {values.map((v) => (
+              <div key={v.title} className="h-full rounded-3xl bg-sand-50 p-8 ring-1 ring-sand-200">
                 <p className="text-4xl">{v.icon}</p>
                 <h3 className="font-display mt-4 text-2xl font-semibold">{v.title}</h3>
                 <p className="mt-2 text-ink-600">{v.text}</p>
               </div>
-            </Reveal>
           ))}
         </div>
       </section>

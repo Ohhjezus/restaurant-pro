@@ -45,18 +45,6 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
     linear-gradient(135deg, var(--from), var(--to));
 }
 
-/* Scroll reveal (both directions) — see components/Reveal.tsx */
-.reveal {
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s ease;
-  will-change: transform, clip-path;
-}
-.reveal[data-reveal="below"] { transform: translateY(70px); clip-path: inset(100% 0 0 0 round 1.5rem); opacity: 0; }
-.reveal[data-reveal="above"] { transform: translateY(-70px); clip-path: inset(0 0 100% 0 round 1.5rem); opacity: 0; }
-.reveal[data-reveal="in"] { transform: none; clip-path: inset(0 0 0 0 round 0); opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal, .reveal[data-reveal] { transition: none; transform: none; clip-path: none; opacity: 1; }
-}
-
 /* Never let the page scroll sideways on phones (a stray wide element can't push it). */
 html, body { overflow-x: clip; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

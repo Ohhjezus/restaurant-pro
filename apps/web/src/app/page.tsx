@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Reveal } from "@/components/Reveal";
 import { PhotoWindow } from "@/components/PhotoWindow";
 import { VisitBlock } from "@/components/VisitBlock";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -62,7 +61,7 @@ export default function Home() {
           <Link href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800">Full menu →</Link>
         </div>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {signature.map((d, i) => <Reveal key={d.id} delay={i * 90} className="h-full"><DishCard dish={d} /></Reveal>)}
+          {signature.map((d) => <DishCard key={d.id} dish={d} />)}
         </div>
       </section>
 
@@ -71,7 +70,7 @@ export default function Home() {
 
       {/* Story — full-bleed photo background */}
       <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
-        <img src={photos.chef} alt="Cook stirring curry in a large pan" loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
+        <img src={photos.chef} alt="Cook stir-frying in a flaming wok" loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-sea-950/90 via-sea-950/65 to-sea-950/20" />
         <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
           <div className="max-w-xl">
@@ -102,7 +101,7 @@ export default function Home() {
             <p className="mt-5 text-lg text-white/75">Menu questions, allergies, sea-view tables or a booking for tonight — our AI assistant answers instantly and confirms your table in seconds.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button data-open-chat="" className="rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600">💬 Try it now</button>
-              <span className="rounded-full bg-white/10 px-4 py-4 text-sm">✈️ Telegram &amp; 🟢 LINE — coming soon</span>
+              <span className="rounded-full bg-white/10 px-4 py-4 text-sm">🌐 English · ไทย · 中文 · Русский · and more</span>
             </div>
           </div>
           <div className="space-y-3 rounded-3xl bg-white p-5 text-[15px] text-ink-900 shadow-2xl">

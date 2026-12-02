@@ -22,9 +22,13 @@ export const photos = {
   hero: img("1664403421901-1ef422325c7a", 2000), // deck tables overlooking the ocean
   sunset: img("1790704982136-ecaa9a5e7cc4", 1600), // palms at sunset
   spread: img("1763647818427-326fa8e6699f", 1600), // spread of Thai dishes
-  chef: img("1785482462820-da99afaca580", 1200), // cook stirring curry
+  chef: img("1794930527334-084512d21411", 1200), // cook stir-frying in a flaming wok
   oceanTable: img("1740403060407-93b5a8f70b9a", 1200), // table by the sea
   beachDining: img("1723824535054-3378c409f992", 1200), // people dining by the ocean
+  // Gallery extras
+  lanterns: img("1787295009552-5ce45d497956", 1200), // beachside restaurant with lanterns at night
+  beachSunset: img("1634372209936-96b8cc884324", 1200), // restaurant on the beach at sunset
+  wokFire: img("1785011070032-a15b0fbfbb26", 1200), // cooking with flames in a wok
 };
 
 export const restaurant = {
