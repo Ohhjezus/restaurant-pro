@@ -24,10 +24,14 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
   </button>
 );
 
-export function SiteHeader() {
+export function SiteHeader({ announce = false }: { announce?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Thin announcement bar (home only), dismissible and remembered on this device.
+  const [barOpen, setBarOpen] = useState(false);
+  useEffect(() => { if (!announce) return; try { setBarOpen(localStorage.getItem("sk-bar-closed") !== "1"); } catch { setBarOpen(true); } }, [announce]);
+  const closeBar = () => { setBarOpen(false); try { localStorage.setItem("sk-bar-closed", "1"); } catch { /* ignore */ } };
   // Page title (e.g. "Menu") slides into the bar once the big heading scrolls under it.
   const [barTitle, setBarTitle] = useState("");
   const [showTitle, setShowTitle] = useState(false);
@@ -69,6 +73,17 @@ export function SiteHeader() {
         scrolled || open ? "border-white/10 bg-sea-950/75 shadow-lg shadow-black/10" : "border-white/0 bg-sea-950/25"
       }`}
     >
+      {announce && (
+        <div className={`grid overflow-hidden bg-sea-900 text-white transition-[grid-template-rows,opacity] duration-300 ${barOpen && !scrolled && !open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+          <div className="min-h-0">
+            <p className="relative mx-auto max-w-6xl px-10 py-2 text-center text-[13px] leading-snug md:text-sm">
+              {t("Planning a birthday or sunset party? Celebrate by the sea with us.")}{" "}
+              <button data-open-chat="I'd like to plan a private event or party" className="font-semibold underline underline-offset-2 hover:text-sun-300">{t("Enquire here")}</button>
+              <button onClick={closeBar} aria-label={t("Close")} className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">✕</button>
+            </p>
+          </div>
+        </div>
+      )}
       <nav className={`relative mx-auto flex max-w-6xl items-center justify-between px-4 text-white transition-all duration-300 ${scrolled ? "py-2" : "py-4"}`}>
         {barTitle && (
           <button
@@ -82,10 +97,11 @@ export function SiteHeader() {
             {t(barTitle)}
           </button>
         )}
-        <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""}`}>
+        <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""} ${announce && !scrolled && !open ? "pointer-events-none opacity-0" : ""}`}>
           Sunset <span className="text-sun-300">Kitchen</span>
         </Link>
         <div className="flex items-center gap-1">
+          <a href="/book/" data-open-chat="I would like to book a table" className="mr-2 hidden rounded-sm bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
           <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>

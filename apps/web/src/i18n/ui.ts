@@ -2,6 +2,7 @@
 type Dict = Record<string, string>;
 
 const th: Dict = {
+  "Planning a birthday or sunset party? Celebrate by the sea with us.": "วางแผนจัดวันเกิดหรือปาร์ตี้ยามเย็น? มาฉลองริมทะเลกับเรา", "Enquire here": "สอบถามที่นี่",
   "food menu": "เมนูอาหาร", "vegetarian menu": "เมนูมังสวิรัติ", "gluten-friendly menu": "เมนูไม่มีกลูเตน", "drinks menu": "เมนูเครื่องดื่ม", "gluten-friendly": "ไม่มีกลูเตน", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "เมนูที่ไม่มีส่วนผสมของกลูเตน ซีอิ๊วและหม้อทอดที่ใช้ร่วมกันอาจมีปนเปื้อน หากคุณแพ้กลูเตนรุนแรงโปรดแจ้งเรา",
   "Try it now": "ลองเลย", "Also on": "หรือที่", "Questions about this dish? Ask our assistant": "มีคำถามเกี่ยวกับเมนูนี้? ถามผู้ช่วยของเรา", "Veg only": "มังสวิรัติเท่านั้น", "No peanuts": "ไม่มีถั่วลิสง", "No shellfish": "ไม่มีกุ้งปู", "Language": "ภาษา",
   "{n} guests": "{n} ท่าน", "Cancel order · free until {time}": "ยกเลิกออเดอร์ · ฟรีถึง {time}", "Order {id}": "ออเดอร์ {id}", "{date} at {time}": "{date} เวลา {time}", "Sample QR · ฿{t}": "QR ตัวอย่าง · ฿{t}", "♥ {x}": "♥ {x}",
@@ -141,6 +142,7 @@ const th: Dict = {
 };
 
 const zh: Dict = {
+  "Planning a birthday or sunset party? Celebrate by the sea with us.": "想办生日会或日落派对？来海边和我们一起庆祝。", "Enquire here": "在此咨询",
   "food menu": "美食菜单", "vegetarian menu": "素食菜单", "gluten-friendly menu": "低麸质菜单", "drinks menu": "饮品菜单", "gluten-friendly": "低麸质", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "不含麸质原料的菜品。酱油和共用炸锅可能有微量残留，如有乳糜泻请告诉我们。",
   "Try it now": "立即试用", "Also on": "也可通过", "Questions about this dish? Ask our assistant": "对这道菜有疑问？问问我们的助手", "Veg only": "仅素食", "No peanuts": "无花生", "No shellfish": "无甲壳类", "Language": "语言",
   "{n} guests": "{n} 位", "Cancel order · free until {time}": "取消订单 · {time} 前免费", "Order {id}": "订单 {id}", "{date} at {time}": "{date} {time}", "Sample QR · ฿{t}": "示例二维码 · ฿{t}", "♥ {x}": "♥ {x}",
@@ -261,6 +263,7 @@ const zh: Dict = {
 };
 
 const ru: Dict = {
+  "Planning a birthday or sunset party? Celebrate by the sea with us.": "Планируете день рождения или вечеринку на закате? Празднуйте у моря вместе с нами.", "Enquire here": "Узнать подробнее",
   "food menu": "меню блюд", "vegetarian menu": "вегетарианское меню", "gluten-friendly menu": "меню без глютена", "drinks menu": "меню напитков", "gluten-friendly": "без глютена", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "Блюда без глютеновых ингредиентов. В соевом соусе и общей фритюрнице возможны следы — сообщите нам, если у вас целиакия.",
   "Try it now": "Попробовать", "Also on": "Также в", "Questions about this dish? Ask our assistant": "Вопросы об этом блюде? Спросите ассистента", "Veg only": "Только вегетарианское", "No peanuts": "Без арахиса", "No shellfish": "Без ракообразных", "Language": "Язык",
   "{n} guests": "гостей: {n}", "Cancel order · free until {time}": "Отменить · бесплатно до {time}", "Order {id}": "Заказ {id}", "{date} at {time}": "{date} в {time}", "Sample QR · ฿{t}": "Пример QR · ฿{t}", "♥ {x}": "♥ {x}",

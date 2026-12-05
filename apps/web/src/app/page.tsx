@@ -14,22 +14,26 @@ const signature = dishes.filter((d) => d.tags.includes("signature")).slice(0, 4)
 export default function Home() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader announce />
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
       <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
         <img src={photos.hero} alt="Tables on a wooden deck overlooking the sea" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-sea-950/70 via-sea-950/40 to-sea-950/85" />
-        <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col justify-end px-5 pb-14 pt-28 md:pb-20">
-          <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm backdrop-blur-md">
+        {/* Bennelong-style: the name, big and spaced, in the middle of the photo */}
+        <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col items-center justify-center px-5 pb-10 pt-28 text-center">
+          <p className="mb-7 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm backdrop-blur-md">
             <OpenToday />
           </p>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.02] md:text-8xl">
-            <T>Thai food at</T> <span className="italic text-sun-300"><T>golden hour.</T></span>
+          <h1 className="font-display text-[13vw] font-semibold uppercase leading-[0.95] tracking-[0.16em] [text-indent:0.16em] sm:text-7xl md:text-8xl md:tracking-[0.24em] md:[text-indent:0.24em] lg:text-9xl">
+            Sunset<br className="sm:hidden" /> <span className="text-sun-300">Kitchen</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/85 md:text-xl">
+          <p className="font-display mt-6 text-2xl italic text-white/90 md:text-3xl">
+            <T>Thai food at</T> <T>golden hour.</T>
+          </p>
+          <p className="mt-4 max-w-md text-white/75 md:text-lg">
             <T>Fresh seafood, family recipes and the best sunset on Jomtien Beach. Book in seconds — our assistant answers 24/7, in your language.</T>
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
             <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Book a table</T></a>
             <Link href="/menu/" className="group text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
           </div>
