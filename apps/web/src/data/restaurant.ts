@@ -24,6 +24,7 @@ export const photos = {
   spread: img("1763647818427-326fa8e6699f", 1600), // spread of Thai dishes
   chef: img("1794930527334-084512d21411", 1200), // cook stir-frying in a flaming wok
   oceanTable: img("1740403060407-93b5a8f70b9a", 1200), // table by the sea
+  seaTable: "/photos/table-by-the-sea.jpg", // Si Thu's own sunset photo (reservation block)
   beachDining: img("1723824535054-3378c409f992", 1200), // people dining by the ocean
   // Gallery extras
   lanterns: img("1787295009552-5ce45d497956", 1200), // beachside restaurant with lanterns at night

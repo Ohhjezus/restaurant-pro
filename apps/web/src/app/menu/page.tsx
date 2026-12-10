@@ -28,7 +28,7 @@ export default function MenuPage() {
       </section>
 
       {/* Make a reservation */}
-      <PhotoWindow src={photos.oceanTable} alt="Table by the sea" className="h-[50vh] md:h-[60vh]" shade={0.4}>
+      <PhotoWindow src={photos.seaTable} alt="Table by the sea" className="h-[50vh] md:h-[60vh]" shade={0.4}>
         <div>
           <h2 className="font-display text-4xl font-semibold md:text-5xl"><T>Make a reservation</T></h2>
           <a href="/book/" data-open-chat="I would like to book a table" className="mt-6 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>

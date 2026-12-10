@@ -102,7 +102,7 @@ export default function Home() {
       </section>
 
       {/* Reservation window — still photo, page scrolls over it */}
-      <PhotoWindow src={photos.oceanTable} alt="Table by the sea" className="h-[60vh] md:h-[75vh]" shade={0.35}>
+      <PhotoWindow src={photos.seaTable} alt="Table by the sea" className="h-[60vh] md:h-[75vh]" shade={0.35}>
         <div>
           <h2 className="font-display text-4xl font-semibold md:text-6xl"><T>Your table by the sea</T></h2>
           <p className="mx-auto mt-3 max-w-md text-white/85"><T>Book in seconds with our AI assistant, any time of day.</T></p>
