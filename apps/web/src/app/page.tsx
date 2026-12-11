@@ -9,7 +9,12 @@ import { dishes, photos } from "@/data/restaurant";
 import { T } from "@/i18n";
 import { OpenToday } from "@/components/OpenToday";
 
-const signature = dishes.filter((d) => d.tags.includes("signature")).slice(0, 4);
+// Signature dishes first, then a few more favourites, for the side-scrolling row.
+const picks = ["green-curry", "massaman", "salmon", "satay"];
+const signature = [
+  ...dishes.filter((d) => d.tags.includes("signature")),
+  ...picks.map((id) => dishes.find((d) => d.id === id)).filter((d): d is (typeof dishes)[number] => !!d && !d.tags.includes("signature")),
+].slice(0, 8);
 
 export default function Home() {
   return (
@@ -52,8 +57,9 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* Signature dishes */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
+      {/* Signature dishes — side-scrolling row */}
+      <section className="py-24">
+        <div className="mx-auto max-w-6xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600"><T>{"Chef's picks"}</T></p>
@@ -61,8 +67,12 @@ export default function Home() {
           </div>
           <Link href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>Full menu →</T></Link>
         </div>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {signature.map((d) => <DishCard key={d.id} dish={d} />)}
+        </div>
+        <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
+          {signature.map((d) => (
+            <div key={d.id} className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]"><DishCard dish={d} /></div>
+          ))}
+          <Link href="/menu/" className="flex w-[50vw] max-w-[220px] shrink-0 snap-start items-center justify-center rounded-3xl border border-sea-900/15 text-lg font-semibold text-sea-900 transition hover:bg-sea-900/5 dark:border-white/15 dark:text-white"><T>Full menu →</T></Link>
         </div>
       </section>
 
