@@ -88,14 +88,13 @@ export function HomeView({ variant }: Props) {
       {/* Signature dishes — side-scrolling row */}
       <section className="py-24">
         <div className="mx-auto max-w-6xl px-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">{pink ? <T>Sample menu</T> : <T>{"Chef's picks"}</T>}</p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Signature dishes</T></h2>
-            {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
-          </div>
-          <Link href={brand.menuHref} className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>Full menu →</T></Link>
+        <p className="eyebrow">{pink ? <T>Sample menu</T> : <T>{"Chef's picks"}</T>}</p>
+        {/* Heading and Full menu button side by side, on phones too */}
+        <div className="mt-2 flex items-center justify-between gap-4">
+          <h2 className="text-[1.9rem] font-semibold leading-tight sm:text-4xl md:text-6xl"><T>Signature dishes</T></h2>
+          <Link href={brand.menuHref} className="shrink-0 whitespace-nowrap rounded-full bg-sea-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sea-800 md:px-6 md:py-3 md:text-base"><T>Full menu →</T></Link>
         </div>
+        {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
         </div>
         <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
           {signature.map((d) => (
