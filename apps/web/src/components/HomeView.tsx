@@ -23,7 +23,7 @@ export function HomeView({ variant }: Props) {
   const pink = variant === "pink-salmon";
   return (
     <>
-      <SiteHeader announce logoSrc={pink ? "/photos/pink-salmon-logo-light.png" : undefined} logoAlt={pink ? "Pink Salmon Beachhouse" : undefined} />
+      <SiteHeader announce logoSrc={pink ? "/photos/pink-salmon-logo-light.webp" : undefined} logoAlt={pink ? "Pink Salmon Beachhouse" : undefined} />
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
       <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
         <img src={pink ? "/photos/pink-salmon-hero.jpg" : photos.hero} alt={pink ? "Pool deck, palm trees and string lights at sunset" : "Tables on a wooden deck overlooking the sea"} className="fixed inset-0 h-[100lvh] w-full object-cover" />
@@ -31,7 +31,7 @@ export function HomeView({ variant }: Props) {
         <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col items-center justify-center px-5 pb-10 pt-28 text-center">
           {pink ? (
             <h1>
-              <img src="/photos/pink-salmon-logo-light.png" alt="Pink Salmon Beachhouse" className="mx-auto w-[min(78vw,420px)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]" />
+              <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" className="mx-auto w-[min(78vw,420px)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]" />
             </h1>
           ) : (
             <>
@@ -61,7 +61,7 @@ export function HomeView({ variant }: Props) {
 
       {/* What we're about — one quiet line */}
       <section className="border-b border-sand-200 bg-card">
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600 md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs">
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-xs font-semibold uppercase tracking-[0.16em] text-ink-600 md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs">
           {["Sunset sea view", "Morning-market seafood", "Vegetarian friendly", "Book 24/7 in any language"].map((t, i) => (
             <li key={t} className="flex items-center justify-center gap-10">
               {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-sun-500 md:block" />}
@@ -76,7 +76,7 @@ export function HomeView({ variant }: Props) {
         <div className="mx-auto max-w-6xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600"><T>{"Chef's picks"}</T></p>
+            <p className="eyebrow"><T>{"Chef's picks"}</T></p>
             <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Signature dishes</T></h2>
           </div>
           <Link href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>Full menu →</T></Link>

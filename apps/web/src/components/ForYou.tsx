@@ -48,14 +48,14 @@ export function ForYou({ onPick, dark = true }: { onPick: (id: string) => void; 
                 <span className="block p-3">
                   <span className="block text-sm font-semibold leading-tight">{mt(dish.id, "name", dish.name)}</span>
                   <span className="mt-1 block text-xs text-sea-800">{reason.startsWith("Because you like ") ? t("Because you like {x}", { x: t(reason.slice(17)) }) : t(reason)}</span>
-                  <span className="mt-1 block text-sm font-semibold text-sun-600">฿{dish.price}</span>
+                  <span className="mt-1 block text-sm font-semibold text-accent-text">฿{dish.price}</span>
                 </span>
               </button>
             ))}
           </div>
         </>
       )}
-      <p className={`mt-4 text-[11px] ${muted}`}>{t("Saved only on this device — no account needed.")}</p>
+      <p className={`mt-4 text-xs ${muted}`}>{t("Saved only on this device — no account needed.")}</p>
     </section>
   );
 }

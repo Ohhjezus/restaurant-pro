@@ -10,6 +10,15 @@ import { LangProvider } from "@/i18n";
 export const metadata: Metadata = {
   title: { default: "Sunset Kitchen Jomtien — Thai food by the beach", template: "%s · Sunset Kitchen" },
   description: "Thai & international food on Jomtien Beach. Book a table 24/7 with our AI assistant, in your language.",
+  metadataBase: new URL("https://demo.burmadigital.com"),
+  openGraph: {
+    type: "website",
+    siteName: "Sunset Kitchen Jomtien (demo)",
+    title: "Sunset Kitchen Jomtien — Thai food by the beach",
+    description: "A demo restaurant website with an AI assistant that books tables and answers in any language. By Burma Digital.",
+    images: [{ url: "/og-sunset.jpg", width: 1200, height: 630, alt: "A table by the sea at sunset" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#12404c", colorScheme: "light dark" };

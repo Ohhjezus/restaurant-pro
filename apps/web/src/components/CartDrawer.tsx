@@ -172,7 +172,7 @@ export function CartDrawer() {
                   <div className="flex-1">
                     <p className="font-semibold leading-tight">{mt(dish.id, "name", dish.name)}</p>
                     {Object.keys(opts).length > 0 && <p className="text-xs text-ink-600">{optsText(opts)}</p>}
-                    <p className="text-sm text-sun-600">฿{dish.price * qty}</p>
+                    <p className="text-sm text-accent-text">฿{dish.price * qty}</p>
                   </div>
                   <div className="flex items-center rounded-full ring-1 ring-sand-200">
                     <button onClick={() => setQty(key, qty - 1)} className="h-9 w-9" aria-label="Less">−</button>
@@ -280,7 +280,7 @@ export function CartDrawer() {
             <p className="mt-4 text-sm text-ink-600">{t("Our kitchen also handles peanuts, shellfish, fish, egg, soy and gluten, so traces are possible. If you have an allergy, tell us and the kitchen will leave it out or suggest a safe swap.")}</p>
             <div className="mt-6 grid gap-2">
               <button onClick={() => { setAllergyCheck(false); setStep("details"); }} className="rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">{t("✓ I understand — continue")}</button>
-              <button onClick={() => { setAllergyCheck(false); setForm((f) => ({ ...f, notes: f.notes.startsWith("Allergy:") ? f.notes : `Allergy: ${f.notes}` })); setStep("details"); }} className="rounded-full py-3 font-semibold text-sea-900 ring-1 ring-sand-200">{t("I have an allergy — add a note")}</button>
+              <button onClick={() => { setAllergyCheck(false); setForm((f) => ({ ...f, notes: f.notes.startsWith("Allergy:") ? f.notes : `Allergy: ${f.notes}` })); setStep("details"); }} className="rounded-full py-3 font-semibold text-sea-900 dark:text-ink-900 ring-1 ring-sand-200">{t("I have an allergy — add a note")}</button>
               <button onClick={() => setAllergyCheck(false)} className="py-2 text-sm text-ink-600">{t("Back to cart")}</button>
             </div>
           </div>

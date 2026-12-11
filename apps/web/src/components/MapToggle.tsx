@@ -21,7 +21,7 @@ export function MapToggle({ query }: { query: string }) {
       <button
         onClick={() => { setOpen((o) => !o); if (!open) setTimeout(() => slot?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }}
         aria-expanded={open}
-        className="rounded-xl bg-white/15 px-5 py-3 font-semibold ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25"
+        className="rounded-full bg-white/15 px-5 py-3 font-semibold ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25"
       >
         {open ? t("Hide map") : t("Show map")}
       </button>

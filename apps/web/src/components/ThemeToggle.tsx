@@ -21,12 +21,12 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "pill" })
   );
   if (variant === "pill")
     return (
-      <button type="button" onClick={toggle} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20">
+      <button type="button" onClick={toggle} className="inline-flex items-center gap-2 min-h-11 rounded-full bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20">
         {icon}{dark ? t("Light mode") : t("Dark mode")}
       </button>
     );
   return (
-    <button type="button" onClick={toggle} aria-label={dark ? t("Switch to light mode") : t("Switch to dark mode")} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10">
+    <button type="button" onClick={toggle} aria-label={dark ? t("Switch to light mode") : t("Switch to dark mode")} className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/10">
       {icon}
     </button>
   );

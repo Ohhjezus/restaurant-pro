@@ -160,7 +160,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
             {msgs.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {starters.map((s) => (
-                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-card px-3 py-1.5 text-sm text-sea-900 ring-1 ring-sand-200 hover:bg-sand-100">{t(s)}</button>
+                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-card px-3.5 py-2.5 text-sm text-sea-900 ring-1 dark:text-ink-900 ring-sand-200 hover:bg-sand-100">{t(s)}</button>
                 ))}
               </div>
             )}

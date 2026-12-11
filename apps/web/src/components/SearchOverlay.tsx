@@ -24,7 +24,7 @@ function DishRow({ d, onPick, badge }: { d: Dish; onPick: () => void; badge?: st
         </p>
         <p className="line-clamp-1 text-sm text-ink-600">{mt(d.id, "description", d.description)}</p>
       </div>
-      <span className="font-semibold text-sun-600">฿{d.price}</span>
+      <span className="font-semibold text-accent-text">฿{d.price}</span>
     </a>
   );
 }
@@ -101,9 +101,9 @@ export function SearchOverlay() {
               </div>
               {taste?.hasHistory && (taste.orderAgain.length > 0 || taste.picks.length > 0) && (
                 <div data-testid="search-for-you">
-                  {taste.orderAgain.length > 0 && <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-sun-600">{t("↻ Order again")}</p>}
+                  {taste.orderAgain.length > 0 && <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-widest text-accent-text">{t("↻ Order again")}</p>}
                   {taste.orderAgain.slice(0, 2).map((d) => <DishRow key={`a-${d.id}`} d={d} onPick={close} />)}
-                  {taste.picks.length > 0 && <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-widest text-sun-600">{t("Picked for you")}</p>}
+                  {taste.picks.length > 0 && <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-widest text-accent-text">{t("Picked for you")}</p>}
                   {taste.picks.slice(0, 3).map(({ dish, reason }) => <DishRow key={`p-${dish.id}`} d={dish} onPick={close} badge={reason.startsWith("Because you like ") ? `♥ ${t(reason.slice(17))}` : t(reason)} />)}
                 </div>
               )}

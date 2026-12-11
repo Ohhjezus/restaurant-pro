@@ -10,7 +10,7 @@ export default function FaqPage() {
     <div className="bg-sand-50">
       <SiteHeader />
       <section className="bg-sea-950 px-5 pb-14 pt-32 text-center text-white">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300"><T>Help</T></p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Help</T></p>
         <h1 data-bar-title="FAQ" className="font-display mt-3 text-6xl font-semibold md:text-7xl"><T>Questions?</T></h1>
         <p className="mx-auto mt-4 max-w-md text-white/75"><T>Quick answers about booking, food and your visit.</T></p>
       </section>

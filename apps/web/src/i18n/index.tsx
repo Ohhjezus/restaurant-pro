@@ -76,7 +76,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
     <div role="radiogroup" aria-label="Language" className={`flex flex-wrap justify-center gap-2 ${className}`}>
       {LANGS.map((l) => (
         <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)}
-          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${lang === l.code ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>
+          className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition ${lang === l.code ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>
           {l.label}
         </button>
       ))}

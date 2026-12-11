@@ -17,7 +17,7 @@ export function SiteFooter() {
         </div>
         <div className="text-sm">
           <p className="mb-3 font-semibold text-white"><T>Explore</T></p>
-          <div className="grid grid-cols-2 gap-2 opacity-80">
+          <div className="-my-2 grid grid-cols-2 gap-x-2 opacity-80 [&>a]:block [&>a]:py-2.5 [&>a]:transition [&>a:hover]:text-sun-300">
             <Link href="/menu/"><T>Menu</T></Link><Link href="/book/"><T>Book</T></Link>
             <Link href="/about/"><T>About</T></Link><Link href="/gallery/"><T>Gallery</T></Link>
             <Link href="/faq/"><T>FAQ</T></Link><Link href="/contact/"><T>Contact</T></Link>

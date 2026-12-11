@@ -33,7 +33,7 @@ export default function GalleryPage() {
       <SiteHeader />
       <PhotoWindow src={photos.lanterns} alt="The beach terrace at night" className="h-[55vh] min-h-80" shade={0.45}>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300"><T>Gallery</T></p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Gallery</T></p>
           <h1 data-bar-title="Gallery" className="font-display mt-3 text-6xl font-semibold md:text-8xl"><T>Food & sunsets</T></h1>
         </div>
       </PhotoWindow>

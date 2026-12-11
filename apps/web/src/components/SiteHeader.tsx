@@ -20,7 +20,7 @@ const links = [
 const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: () => void; children: React.ReactNode; badge?: number }) => (
   <button onClick={onClick} aria-label={label} className="relative flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/15">
     {children}
-    {badge ? <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-sun-500 px-1 text-[11px] font-bold">{badge}</span> : null}
+    {badge ? <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-bold">{badge}</span> : null}
   </button>
 );
 
@@ -79,7 +79,7 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
             <p className="relative mx-auto max-w-6xl px-10 py-2 text-center text-[13px] leading-snug md:text-sm">
               {t("Planning a birthday or sunset party? Celebrate by the sea with us.")}{" "}
               <button data-open-chat="I'd like to plan a private event or party" className="font-semibold underline underline-offset-2 hover:text-sun-300">{t("Enquire here")}</button>
-              <button onClick={closeBar} aria-label={t("Close")} className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">✕</button>
+              <button onClick={closeBar} aria-label={t("Close")} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">✕</button>
             </p>
           </div>
         </div>
@@ -106,7 +106,7 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
           )}
         </Link>
         <div className="flex items-center gap-1">
-          <a href="/book/" data-open-chat="I would like to book a table" className="mr-2 hidden rounded-sm bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
+          <a href="/book/" data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
           <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
@@ -153,7 +153,7 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
 
           <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
             <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
-            <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="mt-3 block text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {restaurant.phone}</a>
+            <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="mt-1 block py-3 text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {restaurant.phone}</a>
             <div className="mt-8 border-t border-white/10 pt-6">
               <LangSwitch />
               <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>

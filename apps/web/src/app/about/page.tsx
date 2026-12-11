@@ -20,7 +20,7 @@ export default function AboutPage() {
       <SiteHeader />
       <PhotoWindow src={photos.beachDining} alt="Guests dining by the ocean" className="h-[70vh] min-h-96" shade={0.45}>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sun-300"><T>About</T></p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>About</T></p>
           <h1 data-bar-title="Our story" className="font-display mt-3 text-6xl font-semibold md:text-8xl"><T>Our story</T></h1>
         </div>
       </PhotoWindow>
@@ -31,13 +31,13 @@ export default function AboutPage() {
           <div className="absolute -bottom-10 right-0 w-1/2"><img src={photos.spread} alt="Thai dishes on the table" loading="lazy" className="aspect-square w-full rounded-3xl object-cover shadow-2xl ring-8 ring-sand-50" /></div>
         </div>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-600"><T>Since day one</T></p>
+          <p className="eyebrow"><T>Since day one</T></p>
           <h2 className="font-display mt-2 text-4xl font-semibold md:text-5xl"><T>Family recipes, cooked by the sea.</T></h2>
           <p className="mt-6 text-lg leading-relaxed text-ink-600"><T>Sunset Kitchen started as a small family kitchen on Jomtien Beach Road. The recipes are the ones we grew up with — sour tom yum, slow massaman, whole seabass with lime — cooked the same way, just with a better view.</T></p>
           <p className="mt-4 text-lg leading-relaxed text-ink-600"><T>Our menu stays simple and seasonal. Most dishes are made to share, so order a few for the table and stay for the sunset.</T></p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>See the menu</T></a>
-            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full px-6 py-3 font-semibold text-sea-900 ring-1 ring-sea-900 transition hover:bg-sea-900 hover:text-white"><T>Book a table</T></a>
+            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full px-6 py-3 font-semibold text-sea-900 dark:text-ink-900 ring-1 ring-sea-900 transition hover:bg-sea-900 hover:text-white"><T>Book a table</T></a>
           </div>
         </div>
       </section>

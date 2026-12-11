@@ -20,7 +20,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <VisitBlock />
+      <VisitBlock showMap={false} />
 
       <section className="px-5 pb-20">
         <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl ring-1 ring-white/10">
