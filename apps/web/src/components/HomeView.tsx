@@ -92,10 +92,10 @@ export function HomeView({ variant }: Props) {
 
       {/* Story — full-bleed photo background */}
       <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
-        <img src={photos.chef} alt="Cook stir-frying in a flaming wok" loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-sea-950/90 via-sea-950/65 to-sea-950/20" />
+        <img src={pink ? "/photos/pink-salmon-food.jpg" : photos.chef} alt={pink ? "Thai dishes and drinks on a wooden table" : "Cook stir-frying in a flaming wok"} loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-sea-950/50 via-sea-950/20 to-transparent" />
         <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
-          <div className="max-w-xl">
+          <div className="glass max-w-xl rounded-[2rem] p-7 md:p-10">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Our story</T></p>
             <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Family recipes, cooked by the sea.</T></h2>
             <p className="mt-5 text-lg text-white/85">
@@ -106,6 +106,26 @@ export function HomeView({ variant }: Props) {
         </div>
       </section>
 
+{pink ? (
+<>
+      {/* Events — glass panel over the sunset photo */}
+      <section className="relative overflow-hidden px-5 py-24 text-white [clip-path:inset(0)]">
+        <img src="/photos/pink-salmon-hero.jpg" alt="" aria-hidden loading="lazy" className="fixed inset-0 h-[100lvh] w-full scale-110 object-cover blur-sm" />
+        <div className="absolute inset-0 bg-black/35" />
+        <div className="glass relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] p-6 md:grid-cols-[1.1fr_1fr] md:p-12">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Events</T></p>
+            <h2 className="mt-2 text-4xl font-semibold md:text-5xl"><T>Sunset sessions & private parties</T></h2>
+            <p className="mt-5 text-lg text-white/85"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
+            <button data-open-chat="I'd like to plan a private event or party" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Plan an event</T></button>
+          </div>
+          <img src="/photos/pink-salmon-dj.jpg" alt="DJ playing a set on the deck" loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-2xl ring-1 ring-white/30" />
+        </div>
+      </section>
+
+</>
+) : (
+<>
       {/* AI assistant */}
       <section className="mx-auto max-w-6xl px-5 py-24">
         <div className="grid items-center gap-12 overflow-hidden rounded-[2rem] bg-sea-900 p-8 text-white md:grid-cols-2 md:p-14 dark:bg-[#12404c]">
@@ -125,6 +145,8 @@ export function HomeView({ variant }: Props) {
         </div>
       </section>
 
+</>
+)}
       {/* Reservation window — still photo, page scrolls over it */}
       <PhotoWindow src={photos.seaTable} alt="Table by the sea" className="h-[60vh] md:h-[75vh]" shade={0.35}>
         <div>
@@ -135,7 +157,7 @@ export function HomeView({ variant }: Props) {
       </PhotoWindow>
 
       {/* Visit — address · hours · contact */}
-      <VisitBlock />
+      <VisitBlock {...(pink ? { address: "Pink Salmon Beachhouse, Jomtien Beach, Pattaya", mapQuery: "Pink Salmon Beach House Jomtien Pattaya" } : {})} />
     </>
   );
 }

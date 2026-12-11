@@ -2,6 +2,7 @@
 type Dict = Record<string, string>;
 
 const th: Dict = {
+  "Events": "อีเวนต์", "Sunset sessions & private parties": "ดนตรียามพระอาทิตย์ตก และปาร์ตี้ส่วนตัว", "Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you.": "ดีเจเปิดเพลงสดตอนพระอาทิตย์ตก งานวันเกิด งานเลี้ยงบริษัท และปาร์ตี้ริมหาด บอกวันที่และจำนวนคน แล้วเราจะช่วยวางแผนให้", "Plan an event": "วางแผนจัดงาน", "Show map": "ดูแผนที่", "Hide map": "ซ่อนแผนที่", "Map": "แผนที่", "Open in Google Maps ↗": "เปิดใน Google Maps ↗",
   "Planning a birthday or sunset party? Celebrate by the sea with us.": "วางแผนจัดวันเกิดหรือปาร์ตี้ยามเย็น? มาฉลองริมทะเลกับเรา", "Enquire here": "สอบถามที่นี่",
   "food menu": "เมนูอาหาร", "vegetarian menu": "เมนูมังสวิรัติ", "gluten-friendly menu": "เมนูไม่มีกลูเตน", "drinks menu": "เมนูเครื่องดื่ม", "gluten-friendly": "ไม่มีกลูเตน", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "เมนูที่ไม่มีส่วนผสมของกลูเตน ซีอิ๊วและหม้อทอดที่ใช้ร่วมกันอาจมีปนเปื้อน หากคุณแพ้กลูเตนรุนแรงโปรดแจ้งเรา",
   "Try it now": "ลองเลย", "Also on": "หรือที่", "Questions about this dish? Ask our assistant": "มีคำถามเกี่ยวกับเมนูนี้? ถามผู้ช่วยของเรา", "Veg only": "มังสวิรัติเท่านั้น", "No peanuts": "ไม่มีถั่วลิสง", "No shellfish": "ไม่มีกุ้งปู", "Language": "ภาษา",
@@ -142,6 +143,7 @@ const th: Dict = {
 };
 
 const zh: Dict = {
+  "Events": "活动", "Sunset sessions & private parties": "日落音乐时光与私人派对", "Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you.": "日落时分的现场DJ、生日会、公司聚餐和海滩派对。告诉我们日期和人数，我们和您一起策划。", "Plan an event": "策划活动", "Show map": "查看地图", "Hide map": "收起地图", "Map": "地图", "Open in Google Maps ↗": "在 Google 地图中打开 ↗",
   "Planning a birthday or sunset party? Celebrate by the sea with us.": "想办生日会或日落派对？来海边和我们一起庆祝。", "Enquire here": "在此咨询",
   "food menu": "美食菜单", "vegetarian menu": "素食菜单", "gluten-friendly menu": "低麸质菜单", "drinks menu": "饮品菜单", "gluten-friendly": "低麸质", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "不含麸质原料的菜品。酱油和共用炸锅可能有微量残留，如有乳糜泻请告诉我们。",
   "Try it now": "立即试用", "Also on": "也可通过", "Questions about this dish? Ask our assistant": "对这道菜有疑问？问问我们的助手", "Veg only": "仅素食", "No peanuts": "无花生", "No shellfish": "无甲壳类", "Language": "语言",
@@ -263,6 +265,7 @@ const zh: Dict = {
 };
 
 const ru: Dict = {
+  "Events": "События", "Sunset sessions & private parties": "Закатные сеты и частные вечеринки", "Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you.": "Живые DJ-сеты на закате, дни рождения, корпоративные ужины и пляжные вечеринки. Назовите дату и число гостей — и мы всё спланируем вместе с вами.", "Plan an event": "Спланировать событие", "Show map": "Показать карту", "Hide map": "Скрыть карту", "Map": "Карта", "Open in Google Maps ↗": "Открыть в Google Картах ↗",
   "Planning a birthday or sunset party? Celebrate by the sea with us.": "Планируете день рождения или вечеринку на закате? Празднуйте у моря вместе с нами.", "Enquire here": "Узнать подробнее",
   "food menu": "меню блюд", "vegetarian menu": "вегетарианское меню", "gluten-friendly menu": "меню без глютена", "drinks menu": "меню напитков", "gluten-friendly": "без глютена", "Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.": "Блюда без глютеновых ингредиентов. В соевом соусе и общей фритюрнице возможны следы — сообщите нам, если у вас целиакия.",
   "Try it now": "Попробовать", "Also on": "Также в", "Questions about this dish? Ask our assistant": "Вопросы об этом блюде? Спросите ассистента", "Veg only": "Только вегетарианское", "No peanuts": "Без арахиса", "No shellfish": "Без ракообразных", "Language": "Язык",
