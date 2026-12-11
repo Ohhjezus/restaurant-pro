@@ -24,7 +24,7 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
   </button>
 );
 
-export function SiteHeader({ announce = false }: { announce?: boolean }) {
+export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: boolean; logoSrc?: string; logoAlt?: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -98,7 +98,12 @@ export function SiteHeader({ announce = false }: { announce?: boolean }) {
           </button>
         )}
         <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""} ${announce && !scrolled && !open ? "pointer-events-none opacity-0" : ""}`}>
-          Sunset <span className="text-sun-300">Kitchen</span>
+          {logoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoSrc} alt={logoAlt ?? ""} className="h-10 w-auto" />
+          ) : (
+            <>Sunset <span className="text-sun-300">Kitchen</span></>
+          )}
         </Link>
         <div className="flex items-center gap-1">
           <a href="/book/" data-open-chat="I would like to book a table" className="mr-2 hidden rounded-sm bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
