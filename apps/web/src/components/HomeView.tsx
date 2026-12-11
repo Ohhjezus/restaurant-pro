@@ -105,6 +105,9 @@ export function HomeView({ variant }: Props) {
         </div>
       </section>
 
+      {/* Spaces (Pink Salmon) — right under the signature dishes */}
+      {pink && <SpacesRow />}
+
       {/* Story — full-bleed photo background */}
       <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
         <img src={pink ? "/photos/pink-salmon-food.jpg" : photos.chef} alt={pink ? "Thai dishes and drinks on a wooden table" : "Cook stir-frying in a flaming wok"} loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
@@ -136,8 +139,6 @@ export function HomeView({ variant }: Props) {
 
 {pink ? (
 <>
-      <SpacesRow />
-
       {/* Events — editorial layout over the deep-ocean band */}
       <section id="events" className="scroll-mt-16 relative overflow-hidden bg-sea-950 px-5 py-24 text-white">
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-sun-500/15 blur-3xl" />
