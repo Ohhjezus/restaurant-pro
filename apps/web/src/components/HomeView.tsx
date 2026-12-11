@@ -9,6 +9,8 @@ import { DishCard } from "@/components/DishCard";
 import { dishes, photos } from "@/data/restaurant";
 import { T } from "@/i18n";
 import { OpenToday } from "@/components/OpenToday";
+import { SpacesRow } from "@/components/SpacesRow";
+import { PINK_SALMON, SUNSET } from "@/data/brands";
 
 // Signature dishes first, then a few more favourites, for the side-scrolling row.
 const picks = ["green-curry", "massaman", "salmon", "satay"];
@@ -21,9 +23,10 @@ type Props = { variant?: "pink-salmon" };
 
 export function HomeView({ variant }: Props) {
   const pink = variant === "pink-salmon";
+  const brand = pink ? PINK_SALMON : SUNSET;
   return (
     <>
-      <SiteHeader announce logoSrc={pink ? "/photos/pink-salmon-logo-light.webp" : undefined} logoAlt={pink ? "Pink Salmon Beachhouse" : undefined} />
+      <SiteHeader announce />
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
       <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
         <img src={pink ? "/photos/pink-salmon-hero.jpg" : photos.hero} alt={pink ? "Pool deck, palm trees and string lights at sunset" : "Tables on a wooden deck overlooking the sea"} className="fixed inset-0 h-[100lvh] w-full object-cover" />
@@ -50,19 +53,19 @@ export function HomeView({ variant }: Props) {
             </>
           )}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-            <a href="/book/" data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Book a table</T></a>
-            <Link href="/menu/" className="group text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
+            <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Book a table</T></a>
+            <Link href={brand.menuHref} className="group py-2.5 text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
           </div>
         </div>
         {pink && (
-          <p className="absolute inset-x-0 bottom-4 px-5 text-center text-xs text-white/70">Website preview prepared for Pink Salmon Beachhouse · menu, prices and booking are sample content</p>
+          <p className="absolute bottom-5 left-5 right-24 text-left text-xs text-white/75 sm:inset-x-0 sm:px-5 sm:text-center"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
         )}
       </section>
 
       {/* What we're about — one quiet line */}
       <section className="border-b border-sand-200 bg-card">
         <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-xs font-semibold uppercase tracking-[0.16em] text-ink-600 md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs">
-          {["Sunset sea view", "Morning-market seafood", "Vegetarian friendly", "Book 24/7 in any language"].map((t, i) => (
+          {brand.strip.map((t, i) => (
             <li key={t} className="flex items-center justify-center gap-10">
               {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-sun-500 md:block" />}
               <T>{t}</T>
@@ -76,17 +79,18 @@ export function HomeView({ variant }: Props) {
         <div className="mx-auto max-w-6xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow"><T>{"Chef's picks"}</T></p>
+            <p className="eyebrow">{pink ? <T>Sample menu</T> : <T>{"Chef's picks"}</T>}</p>
             <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Signature dishes</T></h2>
+            {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
           </div>
-          <Link href="/menu/" className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>Full menu →</T></Link>
+          <Link href={brand.menuHref} className="rounded-full bg-sea-900 px-6 py-3 font-semibold text-white transition hover:bg-sea-800"><T>Full menu →</T></Link>
         </div>
         </div>
         <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
           {signature.map((d) => (
             <div key={d.id} className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]"><DishCard dish={d} /></div>
           ))}
-          <Link href="/menu/" className="flex w-[50vw] max-w-[220px] shrink-0 snap-start items-center justify-center rounded-3xl border border-sea-900/15 text-lg font-semibold text-sea-900 transition hover:bg-sea-900/5 dark:border-white/15 dark:text-white"><T>Full menu →</T></Link>
+          <Link href={brand.menuHref} className="flex w-[50vw] max-w-[220px] shrink-0 snap-start items-center justify-center rounded-3xl border border-sea-900/15 text-lg font-semibold text-sea-900 transition hover:bg-sea-900/5 dark:border-white/15 dark:text-white"><T>Full menu →</T></Link>
         </div>
       </section>
 
@@ -96,20 +100,35 @@ export function HomeView({ variant }: Props) {
         <div className="absolute inset-0 bg-gradient-to-r from-sea-950/50 via-sea-950/20 to-transparent" />
         <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
           <div className="glass max-w-xl rounded-[2rem] p-7 md:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Our story</T></p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Family recipes, cooked by the sea.</T></h2>
-            <p className="mt-5 text-lg text-white/85">
-              <T>Every morning we buy prawns and seabass at the market, pound our own curry pastes and pick herbs from the garden. In the evening, the sun drops into the sea right in front of your table.</T>
-            </p>
-            <Link href="/about/" className="mt-8 inline-block rounded-full bg-white/15 px-6 py-3 font-semibold backdrop-blur-md transition hover:bg-white/25"><T>Read our story →</T></Link>
+            {pink ? (
+              <>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>On the beach</T></p>
+                <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Long lunches, golden sunsets.</T></h2>
+                <p className="mt-5 text-lg text-white/85">
+                  <T>Toes in the sand, a cold drink in hand and plates made for sharing. Stay from lunch on the beach to dinner under the string lights, as the sun sets over Jomtien.</T>
+                </p>
+                <Link href={brand.menuHref} className="mt-8 inline-block rounded-full bg-white/15 px-6 py-3 font-semibold ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25"><T>View the menu →</T></Link>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Our story</T></p>
+                <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Family recipes, cooked by the sea.</T></h2>
+                <p className="mt-5 text-lg text-white/85">
+                  <T>Every morning we buy prawns and seabass at the market, pound our own curry pastes and pick herbs from the garden. In the evening, the sun drops into the sea right in front of your table.</T>
+                </p>
+                <Link href="/about/" className="mt-8 inline-block rounded-full bg-white/15 px-6 py-3 font-semibold backdrop-blur-md transition hover:bg-white/25"><T>Read our story →</T></Link>
+              </>
+            )}
           </div>
         </div>
       </section>
 
 {pink ? (
 <>
+      <SpacesRow />
+
       {/* Events — glass panel over the sunset photo */}
-      <section className="relative overflow-hidden px-5 py-24 text-white [clip-path:inset(0)]">
+      <section id="events" className="scroll-mt-16 relative overflow-hidden px-5 py-24 text-white [clip-path:inset(0)]">
         <img src="/photos/pink-salmon-hero.jpg" alt="" aria-hidden loading="lazy" className="fixed inset-0 h-[100lvh] w-full scale-110 object-cover blur-sm" />
         <div className="absolute inset-0 bg-black/35" />
         <div className="glass relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] p-6 md:grid-cols-[1.1fr_1fr] md:p-12">
@@ -117,6 +136,11 @@ export function HomeView({ variant }: Props) {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Events</T></p>
             <h2 className="mt-2 text-4xl font-semibold md:text-5xl"><T>Sunset sessions & private parties</T></h2>
             <p className="mt-5 text-lg text-white/85"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
+            <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+              {["Birthdays", "Sunset parties", "Company dinners", "Live DJ sets"].map((e) => (
+                <li key={e} className="rounded-full bg-white/12 px-3.5 py-1.5 ring-1 ring-white/25"><T>{e}</T></li>
+              ))}
+            </ul>
             <button data-open-chat="I'd like to plan a private event or party" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Plan an event</T></button>
           </div>
           <img src="/photos/pink-salmon-dj.jpg" alt="DJ playing a set on the deck" loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-2xl ring-1 ring-white/30" />
@@ -148,16 +172,16 @@ export function HomeView({ variant }: Props) {
 </>
 )}
       {/* Reservation window — still photo, page scrolls over it */}
-      <PhotoWindow src={photos.seaTable} alt="Table by the sea" className="h-[60vh] md:h-[75vh]" shade={0.35}>
+      <PhotoWindow src={pink ? "/photos/ps-lounge.jpg" : photos.seaTable} alt={pink ? "Sofas on the sand under string lights at dusk" : "Table by the sea"} className="h-[60vh] md:h-[75vh]" shade={pink ? 0.45 : 0.35}>
         <div>
-          <h2 className="font-display text-4xl font-semibold md:text-6xl"><T>Your table by the sea</T></h2>
-          <p className="mx-auto mt-3 max-w-md text-white/85"><T>Book in seconds with our AI assistant, any time of day.</T></p>
-          <a href="/book/" data-open-chat="I would like to book a table" className="mt-7 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
+          <h2 className="font-display text-4xl font-semibold md:text-6xl">{pink ? <T>Your table on the sand</T> : <T>Your table by the sea</T>}</h2>
+          <p className="mx-auto mt-3 max-w-md text-white/85">{pink ? <T>Send a table request any time of day — the team will confirm.</T> : <T>Book in seconds with our AI assistant, any time of day.</T>}</p>
+          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-7 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
         </div>
       </PhotoWindow>
 
       {/* Visit — address · hours · contact */}
-      <VisitBlock {...(pink ? { address: "Pink Salmon Beachhouse, Jomtien Beach, Pattaya", mapQuery: "Pink Salmon Beach House Jomtien Pattaya" } : {})} />
+      <VisitBlock id="visit" brand={brand} />
     </>
   );
 }

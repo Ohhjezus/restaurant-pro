@@ -74,22 +74,54 @@ RULES:
 - If the customer wants to change something, ask what to change and output a new booking line with the corrected details.`;
 }
 
+// Pink Salmon Beachhouse client preview. Only facts confirmed by the restaurant's own photos/brand are stated;
+// everything else is "to be confirmed" so the assistant never gives a real guest invented details.
+function pinkSalmonPrompt() {
+  const now = bkkNow();
+  const menu = dishes.map((m) => `- ${m.name} — ${m.description}`).join("\n");
+  return `You are the warm, polished guest concierge for Pink Salmon Beachhouse, a beachfront restaurant and bar on Jomtien Beach, Pattaya, Thailand.
+Today is ${DAYS[now.dow]} ${now.date}, time now ${now.time} (Pattaya).
+
+CONFIRMED FACTS (only these):
+- Location: on the beach at Jomtien, Pattaya. For directions, tell guests to tap "Show map" in the Visit section of the website.
+- Spaces: seats and bean bags on the sand, a poolside deck with sofas, a shaded terrace, and an air-conditioned room.
+- Sunset views over the sea; string lights in the evening; live DJ sets at times.
+- Events: birthdays, sunset parties, company dinners and private parties can be arranged.
+
+NOT YET CONFIRMED (never state numbers or details for these): opening hours, phone number, email, prices, the full menu, deposits, maximum group size.
+If asked, say politely that these details will be confirmed by the restaurant team, and offer to take a booking or event request so staff can reply.
+The website currently shows a SAMPLE menu for preview purposes. You may mention sample dishes by name if asked what kind of food there is, but say the restaurant's own menu and prices are coming soon. Never quote prices.
+Sample dishes:
+${menu}
+
+RULES:
+- Reply in the same language the guest writes in. Keep replies short (1–3 sentences), warm and refined, like a good host.
+- Never invent facts, prices, discounts, availability or promises.
+- Seating preference (sand, deck, terrace, air-con, sea view) can be noted as a request, not guaranteed.
+- To take a table or event request you need: name, date, time, number of guests, phone number. Ask for missing items one or two at a time. Put seating wishes or event type in "notes".
+- Convert relative dates like "tomorrow" or "Friday" to YYYY-MM-DD using today's date.
+- As soon as you have ALL five items, briefly repeat the details, say the team will confirm, and end your reply with exactly one line:
+<booking>{"name":"...","date":"YYYY-MM-DD","time":"HH:MM","guests":2,"phone":"...","notes":"..."}</booking>
+- The website then shows a Confirm button. Do not say the table is booked yourself.`;
+}
+
 const cleanNotes = (n: unknown) => {
   const t = String(n ?? "").trim();
   if (!/[A-Za-z฀-๿က-႟一-鿿Ѐ-ӿ]{2,}/.test(t)) return "";
   return /^(none|no|n\/a|nothing|null)$/i.test(t) ? "" : t.slice(0, 400);
 };
 
-export function validateBooking(b: Partial<Booking> | null): string | null {
+export function validateBooking(b: Partial<Booking> | null, hoursKnown = true): string | null {
   if (!b || typeof b !== "object") return "missing details";
   for (const k of ["name", "date", "time", "phone"] as const) if (!b[k] || String(b[k]).trim() === "") return `missing ${k}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) return "date format";
   if (!/^\d{2}:\d{2}$/.test(String(b.time))) return "time format";
   const guests = Number(b.guests);
   if (!Number.isInteger(guests) || guests < 1) return "number of guests";
-  if (guests > R.maxOnlineGuests) return `online bookings are for up to ${R.maxOnlineGuests} guests — please call us for larger groups`;
+  if (hoursKnown && guests > R.maxOnlineGuests) return `online bookings are for up to ${R.maxOnlineGuests} guests — please call us for larger groups`;
   const now = bkkNow();
   if (b.date! < now.date || (b.date === now.date && b.time! <= now.time)) return "that time has already passed";
+  if (!hoursKnown) return null; // client preview: opening hours not confirmed, so no hour checks
   const dow = new Date(`${b.date}T00:00:00Z`).getUTCDay();
   const h = hoursFor(dow);
   if (!h.open || !h.close) return `we are closed on ${DAYS[dow]}`;
@@ -121,18 +153,22 @@ async function notifyOwner(env: Env, id: string, b: Booking) {
   });
 }
 
-async function saveBooking(env: Env, raw: Partial<Booking>) {
-  const problem = validateBooking(raw);
+async function saveBooking(env: Env, raw: Partial<Booking>, pink = false) {
+  const problem = validateBooking(raw, !pink);
   if (problem) return { reply: `⚠️ I couldn't save that booking: ${problem}. Could you check the details?` };
   const b: Booking = { name: String(raw.name), date: raw.date!, time: raw.time!, guests: Number(raw.guests), phone: String(raw.phone), notes: cleanNotes(raw.notes) };
-  const id = `SK-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  const id = `${pink ? "PS" : "SK"}-${Date.now().toString(36).slice(-5).toUpperCase()}`;
   await env.BOOKINGS.put(`booking:${b.date}:${id}`, JSON.stringify({ id, ...b, createdAt: new Date().toISOString() }));
   try { await notifyOwner(env, id, b); } catch (e) { console.log("notify failed", e); }
+  if (pink) return { reply: `✅ Request sent: ${b.guests} guests on ${b.date} at ${b.time}. Reference ${id}. The Pink Salmon team will confirm with you.`, booking: { id, date: b.date, time: b.time, guests: b.guests } };
   return { reply: `✅ Booked! ${b.guests} guests on ${b.date} at ${b.time}. Your booking ID is ${id}. See you soon!`, booking: { id, date: b.date, time: b.time, guests: b.guests } };
 }
 
-export async function handleChat(env: Env, body: { messages?: unknown; confirm?: boolean; pending?: Partial<Booking>; taste?: unknown; lang?: unknown }) {
-  if (body.confirm && body.pending) return saveBooking(env, body.pending);
+export async function handleChat(env: Env, body: { messages?: unknown; confirm?: boolean; pending?: Partial<Booking>; taste?: unknown; lang?: unknown; brand?: unknown }) {
+  const pink = body.brand === "pink-salmon";
+  if (body.confirm && body.pending) return pink
+    ? saveBooking(env, { ...body.pending, notes: `[Pink Salmon preview] ${cleanNotes(body.pending.notes)}`.trim() }, true)
+    : saveBooking(env, body.pending);
 
   const history = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
   const clean = history
@@ -147,7 +183,7 @@ export async function handleChat(env: Env, body: { messages?: unknown; confirm?:
     : "";
   const LANG: Record<string, string> = { th: "Thai", zh: "Simplified Chinese", ru: "Russian" };
   const siteLang = typeof body.lang === "string" && LANG[body.lang] ? `\n\nThe guest is viewing the website in ${LANG[body.lang]}: reply in ${LANG[body.lang]} unless they write in another language.` : "";
-  const raw = await runAI(env, [{ role: "system", content: systemPrompt() + guest + siteLang }, ...clean]);
+  const raw = await runAI(env, [{ role: "system", content: (pink ? pinkSalmonPrompt() : systemPrompt()) + guest + siteLang }, ...clean]);
   const match = raw.match(/<booking>([\s\S]*?)<\/booking>/);
   const reply = raw.replace(/<booking>[\s\S]*?<\/booking>/g, "").trim();
   if (!match) return { reply };
@@ -155,7 +191,7 @@ export async function handleChat(env: Env, body: { messages?: unknown; confirm?:
   let b: Partial<Booking> | null = null;
   try { b = JSON.parse(match[1]); } catch { b = null; }
   if (b) b.notes = cleanNotes(b.notes);
-  const problem = validateBooking(b);
+  const problem = validateBooking(b, !pink);
   if (problem) return { reply: `${reply ? reply + "\n\n" : ""}⚠️ Sorry, ${problem}. Could you choose another option?` };
 
   const summary = `📋 ${b!.name} · ${b!.date} ${b!.time} · ${Number(b!.guests)} guests · ${b!.phone}${b!.notes ? ` · ${b!.notes}` : ""}`;
@@ -214,10 +250,12 @@ export async function createOrder(env: Env, body: OrderInput) {
     .map((x) => ({ dish: findItem(String(x?.id)), qty: Math.floor(Number(x?.qty)), opts: cleanOpts(String(x?.id), x?.options) }))
     .filter((x) => x.dish && x.qty >= 1 && x.qty <= 20);
   if (!items.length) return { status: 400, data: { error: "Your cart is empty." } };
-  const problem = validateBooking(body);
+  const pink = (body as { brand?: unknown }).brand === "pink-salmon";
+  if (pink) body = { ...body, notes: `[Pink Salmon preview] ${cleanNotes(body.notes)}`.trim() };
+  const problem = validateBooking(body, !pink);
   if (problem) return { status: 400, data: { error: `Booking problem: ${problem}.` } };
 
-  const id = `SK-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  const id = `${pink ? "PS" : "SK"}-${Date.now().toString(36).slice(-5).toUpperCase()}`;
   const token = crypto.randomUUID();
   const total = items.reduce((s, x) => s + x.qty * x.dish!.price, 0); // priced on the server, never trusted from the browser
   const order = {

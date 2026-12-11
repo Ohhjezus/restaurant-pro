@@ -3,21 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { tasteForChat } from "@/lib/taste";
 import { useLang, useT } from "@/i18n";
+import { useBrand } from "@/components/BrandProvider";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Pending = Record<string, unknown> | null;
 
-const STARTERS = ["Book a table", "Opening hours?", "Vegetarian dishes?", "มีเมนูอะไรแนะนำบ้าง"];
 
 // Any element with data-open-chat="message" opens the chat (and sends the message if given).
 export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
   const t = useT();
   const { lang } = useLang();
+  const brand = useBrand();
+  const brandRef = useRef(brand.id);
+  brandRef.current = brand.id;
   const tRef = useRef(t);
   tRef.current = t;
   const langRef = useRef(lang);
   langRef.current = lang;
-  const starters = lang === "en" ? STARTERS : [...STARTERS.slice(0, 3), "Can you recommend some dishes for me?"];
+  const STARTERS = brand.chat.starters;
+  const starters = lang === "en" || brand.id !== "sunset" ? STARTERS : [...STARTERS.slice(0, 3), "Can you recommend some dishes for me?"];
   const [open, setOpen] = useState(startOpen);
   // The floating button stays hidden on arrival and slides up once the visitor starts scrolling.
   const [revealed, setRevealed] = useState(startOpen);
@@ -29,8 +33,16 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [revealed]);
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: "assistant", content: "Hi! 👋 I can answer questions about our menu and book a table for you — in any language. How can I help?" },
+    { role: "assistant", content: brand.chat.greeting },
   ]);
+  // A different restaurant (e.g. moving between the demo and a client preview) starts a fresh conversation.
+  const firstBrand = useRef(brand.id);
+  useEffect(() => {
+    if (firstBrand.current === brand.id) return;
+    firstBrand.current = brand.id;
+    setMsgs([{ role: "assistant", content: brand.chat.greeting }]);
+    setPending(null);
+  }, [brand]);
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
@@ -59,7 +71,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
 
   async function call(body: unknown): Promise<{ reply: string; pending?: Pending }> {
     try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), taste: tasteForChat(), lang: langRef.current }) });
+      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), taste: tasteForChat(), lang: langRef.current, brand: brandRef.current }) });
       return await r.json();
     } catch {
       return { reply: tRef.current("Connection problem — please try again.") };
@@ -131,9 +143,14 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
           }`}
         >
           <div className="flex items-center gap-3 bg-sea-900 px-5 py-4 text-white">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg">🌅</div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/15 text-lg">
+              {brand.chat.avatar.startsWith("/") ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={brand.chat.avatar} alt="" className="h-7 w-7 object-contain" />
+              ) : brand.chat.avatar}
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-lg leading-tight">Sunset Kitchen</p>
+              <p className="font-display truncate text-lg leading-tight">{brand.chat.name}</p>
               <p className="truncate text-xs text-emerald-300">{t("● Online · replies instantly · any language")}</p>
             </div>
             <button onClick={() => setOpen(false)} aria-label={t("Close chat")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 sm:hidden">✕</button>

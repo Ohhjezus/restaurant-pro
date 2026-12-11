@@ -236,7 +236,7 @@ export function MenuBrowser() {
         <p className="text-xs text-white/60">{t("{n} dishes", { n: list.length })}</p>
         <div role="tablist" aria-label={t("Menu view")} className="flex rounded-full bg-white/10 p-0.5 text-xs">
           {(["photos", "list"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 font-medium transition ${view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 py-2.5 font-medium transition ${view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
               {v === "photos" ? t("Photos") : t("List")}
             </button>
           ))}

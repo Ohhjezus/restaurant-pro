@@ -41,6 +41,36 @@ html.dark {
   --color-accent-text: #f6b48a;
 }
 
+/* ── Pink Salmon Beachhouse: palette from the logo (charcoal + coral) and their photos (evening sea, cream, teak) ── */
+html[data-brand="pink-salmon"] {
+  --color-sea-950: #1b2c33;
+  --color-sea-900: #2a4a55;
+  --color-sea-800: #355a66;
+  --color-sea-100: #e6eef0;
+  --color-sun-600: #a33d2c;
+  --color-sun-500: #b8452f;
+  --color-sun-300: #f6a796;
+  --color-accent-text: #b04232;
+  --color-sand-50: #fbf7f2;
+  --color-sand-100: #f4ece2;
+  --color-sand-200: #e8dccd;
+  --color-ink-900: #2e2a2b;
+  --color-ink-600: #6b6462;
+  --color-card: #ffffff;
+}
+html.dark[data-brand="pink-salmon"] {
+  --color-sand-50: #121b1f;
+  --color-sand-100: #1c2a30;
+  --color-sand-200: #2c3d44;
+  --color-card: #172328;
+  --color-ink-900: #f3ece4;
+  --color-ink-600: #b3aaa3;
+  --color-sea-900: #3f7380;
+  --color-sea-800: #4a8492;
+  --color-sea-100: #1c2a30;
+  --color-accent-text: #f6a796;
+}
+
 html { scroll-behavior: smooth; }
 
 /* Keyboard focus: visible on light, dark and photo backgrounds; mouse clicks stay clean. */

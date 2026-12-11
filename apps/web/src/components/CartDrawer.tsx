@@ -6,21 +6,23 @@ import { dishes, restaurant, type Opts } from "@/data/restaurant";
 import { useCart, type SavedOrder } from "@/components/CartProvider";
 import { recordOrder } from "@/lib/taste";
 import { useLang, useMenuText, useT } from "@/i18n";
+import { useBrand } from "@/components/BrandProvider";
 
 type Step = "cart" | "details" | "payment" | "done";
 
 const bkkToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const LOCALE = { en: "en-GB", th: "th-TH", zh: "zh-CN", ru: "ru-RU" } as const;
 
-function timeSlots(date: string) {
+// hoursKnown=false (client preview): opening hours are not confirmed, so offer a neutral 11:00–22:00 range and mark days as requests.
+function timeSlots(date: string, hoursKnown = true) {
   const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
-  const h = restaurant.hours.find((x) => x.dow === dow);
+  const h = hoursKnown ? restaurant.hours.find((x) => x.dow === dow) : { open: "11:00", close: "23:00" };
   if (!h?.open || !h.close) return [];
   const toM = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
   const out: string[] = [];
   const nowBkk = new Date(Date.now() + 7 * 3600e3);
   const nowM = date === bkkToday() ? nowBkk.getUTCHours() * 60 + nowBkk.getUTCMinutes() + 60 : -1;
-  for (let m = toM(h.open); m <= toM(h.close) - restaurant.lastBookingBeforeCloseMin; m += 30) {
+  for (let m = toM(h.open); m <= toM(h.close) - (hoursKnown ? restaurant.lastBookingBeforeCloseMin : 60); m += 30) {
     if (m > nowM) out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
   }
   return out;
@@ -28,6 +30,8 @@ function timeSlots(date: string) {
 
 export function CartDrawer() {
   const t = useT();
+  const brand = useBrand();
+  const hoursKnown = brand.hoursConfirmed;
   const { lang } = useLang();
   const mt = useMenuText();
   const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(LOCALE[lang], { weekday: "short", day: "numeric", month: "short" });
@@ -50,7 +54,7 @@ export function CartDrawer() {
   const [, tick] = useState(0);
 
   const dates = useMemo(() => Array.from({ length: 14 }, (_, i) => new Date(Date.now() + 7 * 3600e3 + i * 86400e3).toISOString().slice(0, 10)), []);
-  const slots = timeSlots(form.date);
+  const slots = timeSlots(form.date, hoursKnown);
 
   useEffect(() => {
     if (!drawer) return;
@@ -76,7 +80,7 @@ export function CartDrawer() {
       const r = await fetch("/api/order", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, payment, items: items.map((x) => ({ id: x.item.id, qty: x.qty, options: x.opts })) }),
+        body: JSON.stringify({ ...form, brand: brand.id, payment, items: items.map((x) => ({ id: x.item.id, qty: x.qty, options: x.opts })) }),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Could not place the order");
@@ -141,7 +145,7 @@ export function CartDrawer() {
                           {t("Cancel order · free until {time}", { time: fmtTime(o.cancelUntil) })}
                         </button>
                       ) : (
-                        <p className="mt-4 rounded-2xl bg-sand-50 p-3 text-xs text-ink-600">Cancellation closed (less than 30 minutes before your booking). Please call us: {restaurant.phone}</p>
+                        <p className="mt-4 rounded-2xl bg-sand-50 p-3 text-xs text-ink-600">Cancellation closed (less than 30 minutes before your booking). {brand.phone ? `Please call us: ${brand.phone.label}` : "Please message us in the chat."}</p>
                       )
                     )}
                   </div>
@@ -186,11 +190,12 @@ export function CartDrawer() {
           ) : step === "details" ? (
             <div className="space-y-4">
               <h2 className="text-2xl font-semibold">{t("Your table")}</h2>
+              {!hoursKnown && <p className="rounded-2xl bg-sand-100 p-3 text-sm text-ink-600">{t("Preview: opening hours are still being confirmed, so this is a request — the team will confirm your time.")}</p>}
               <div>
                 <p className="mb-2 text-sm font-medium">{t("Date")}</p>
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {dates.map((d) => {
-                    const closed = timeSlots(d).length === 0;
+                    const closed = timeSlots(d, hoursKnown).length === 0;
                     return (
                       <button key={d} disabled={closed} onClick={() => setForm({ ...form, date: d })} className={`shrink-0 rounded-2xl px-3 py-2 text-sm ${form.date === d ? "bg-sea-900 text-white" : "bg-sand-50 ring-1 ring-sand-200"} disabled:opacity-35`}>
                         {fmtDate(d)}{closed ? ` · ${t("Closed")}` : ""}

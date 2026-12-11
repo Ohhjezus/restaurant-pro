@@ -6,6 +6,7 @@ import { CartProvider } from "@/components/CartProvider";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchOverlay } from "@/components/SearchOverlay";
 import { LangProvider } from "@/i18n";
+import { BrandProvider } from "@/components/BrandProvider";
 
 export const metadata: Metadata = {
   title: { default: "Sunset Kitchen Jomtien — Thai food by the beach", template: "%s · Sunset Kitchen" },
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Apply the saved / system theme before the page paints (no white flash). */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sk-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sk-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}if(location.pathname.indexOf("/pink-salmon")===0)document.documentElement.dataset.brand="pink-salmon"` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        <BrandProvider>
         <LangProvider>
         <CartProvider>
           {children}
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SearchOverlay />
         </CartProvider>
         </LangProvider>
+        </BrandProvider>
       </body>
     </html>
   );

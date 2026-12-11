@@ -2,19 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { restaurant } from "@/data/restaurant";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangSwitch, useT } from "@/i18n";
 import { useCart } from "@/components/CartProvider";
+import { useBrand } from "@/components/BrandProvider";
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/menu/", label: "Menu" },
-  { href: "/about/", label: "About" },
-  { href: "/gallery/", label: "Gallery" },
-  { href: "/faq/", label: "FAQ" },
-  { href: "/contact/", label: "Contact" },
-];
+
 
 
 const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: () => void; children: React.ReactNode; badge?: number }) => (
@@ -24,8 +17,10 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
   </button>
 );
 
-export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: boolean; logoSrc?: string; logoAlt?: string }) {
+export function SiteHeader({ announce = false }: { announce?: boolean }) {
   const t = useT();
+  const brand = useBrand();
+  const links = brand.nav;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Thin announcement bar (home only), dismissible and remembered on this device.
@@ -97,16 +92,16 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
             {t(barTitle)}
           </button>
         )}
-        <Link href="/" className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""} ${announce && !scrolled && !open ? "pointer-events-none opacity-0" : ""}`}>
-          {logoSrc ? (
+        <Link href={brand.base + "/"} aria-label={brand.name} className={`font-display text-xl font-semibold transition-all duration-300 ${showTitle && !open ? "max-md:pointer-events-none max-md:-translate-y-2 max-md:opacity-0" : ""} ${announce && !scrolled && !open ? "pointer-events-none opacity-0" : ""}`}>
+          {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoSrc} alt={logoAlt ?? ""} className="h-10 w-auto" />
+            <img src={brand.logo.light} alt={brand.logo.alt} className="h-11 w-auto md:h-12" />
           ) : (
             <>Sunset <span className="text-sun-300">Kitchen</span></>
           )}
         </Link>
         <div className="flex items-center gap-1">
-          <a href="/book/" data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
+          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
           <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
@@ -136,7 +131,7 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-6 pb-10 pt-24">
           <ul className="space-y-1 text-center">
             {links.map((l, i) => (
-              <li key={l.href} style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+              <li key={l.href + l.label} style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }} className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
                 <Link href={l.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="font-display inline-block px-4 py-1.5 text-4xl font-semibold transition hover:text-sun-300 md:text-5xl">
                   {t(l.label)}
                 </Link>
@@ -152,8 +147,8 @@ export function SiteHeader({ announce = false, logoSrc, logoAlt }: { announce?: 
           </ul>
 
           <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
-            <a href="/book/" data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
-            <a href={restaurant.phoneHref} tabIndex={open ? 0 : -1} className="mt-1 block py-3 text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {restaurant.phone}</a>
+            <a href={brand.bookHref} data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
+            {brand.phone && <a href={brand.phone.href} tabIndex={open ? 0 : -1} className="mt-1 block py-3 text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {brand.phone.label}</a>}
             <div className="mt-8 border-t border-white/10 pt-6">
               <LangSwitch />
               <div className="mt-4 flex justify-center"><ThemeToggle variant="pill" /></div>
