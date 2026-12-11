@@ -29,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Apply the saved / system theme before the page paints (no white flash). */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sk-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}if(location.pathname.indexOf("/pink-salmon")===0)document.documentElement.dataset.brand="pink-salmon"` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sk-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}if(location.pathname.indexOf("/pink-salmon")===0){document.documentElement.dataset.brand="pink-salmon"}` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

@@ -6,6 +6,7 @@ import { dishes, drinks, optionsFor, cleanOpts, cartKey, type Dish, type Drink, 
 import { useCart } from "@/components/CartProvider";
 import { ForYou } from "@/components/ForYou";
 import { useMenuText, useT } from "@/i18n";
+import { useBrand } from "@/components/BrandProvider";
 import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 
 const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
@@ -88,6 +89,7 @@ function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: 
 }
 
 export function MenuBrowser() {
+  const pink = useBrand().id === "pink-salmon";
   const t = useT();
   const mt = useMenuText();
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
@@ -174,10 +176,10 @@ export function MenuBrowser() {
   return (
     <>
       {/* Menus as a quiet vertical list of links (Girl & the Goat style) */}
-      <nav aria-label={t("Menu")} className="flex flex-col items-center gap-7 pb-4 pt-6">
+      <nav aria-label={t("Menu")} className={pink ? "flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pb-2 pt-6" : "flex flex-col items-center gap-7 pb-4 pt-6"}>
         {([["food", "food"], ["vegetarian", "vegetarian"], ["gluten", "gluten-friendly"], ["drinks", "drinks"]] as const).map(([key, label]) => (
           <button key={key} onClick={() => { setTab(key); setCat("All"); document.getElementById("menu-start")?.scrollIntoView({ behavior: "smooth" }); }} aria-pressed={tab === key}
-            className={`font-display text-2xl lowercase tracking-[0.28em] transition md:text-3xl ${tab === key ? "text-sun-300 underline decoration-1 underline-offset-[10px]" : "text-sun-300/60 hover:text-sun-300"}`}>
+            className={`font-display lowercase transition ${pink ? "min-h-11 text-2xl tracking-[0.12em]" : "text-2xl tracking-[0.28em] md:text-3xl"} ${tab === key ? "text-sun-300 underline decoration-1 underline-offset-[10px]" : "text-sun-300/60 hover:text-sun-300"}`}>
             {t(label)}
           </button>
         ))}
@@ -219,14 +221,14 @@ export function MenuBrowser() {
       <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
       <div className="sticky top-[60px] z-20 -mx-5 mt-8 flex items-center gap-2 border-y border-white/10 bg-sea-950/90 py-2.5 pl-5 backdrop-blur">
-        <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">{t("✨ Ask AI")}</button>
+        <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 py-2.5 text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">{t("✨ Ask AI")}</button>
         <div ref={chipsRef} onScroll={bubbleChips} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c, i) => (
             <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
           ))}
           <span className="mx-0.5 w-px self-stretch bg-white/15" />
           {([["Veg only", vegOnly, setVegOnly], ["No peanuts", noNuts, setNoNuts], ["No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set], i) => (
-            <button key={label} data-chip style={{ animationDelay: `${(CATEGORIES.length + i) * 45}ms` }} onClick={() => set(!on)} className={`bubble-in rounded-full px-3.5 py-2.5 transition-colors ${on ? "bg-sun-500 text-white" : "bg-white/10 text-white/80"}`}>{t(label)}</button>
+            <button key={label} data-chip style={{ animationDelay: `${(CATEGORIES.length + i) * 45}ms` }} onClick={() => set(!on)} className={`bubble-in rounded-full px-3.5 py-2.5 transition-colors ${on ? "bg-sun-500 text-on-cta" : "bg-white/10 text-white/80"}`}>{t(label)}</button>
           ))}
         </div>
       </div>
@@ -286,7 +288,7 @@ export function MenuBrowser() {
           <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-card text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">฿{d.price}</span>
+              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-price shadow">฿{d.price}</span>
             </div>
             <div className="p-5">
               <h3 className="text-lg font-semibold">{mt(d.id, "name", d.name)}{d.tags.includes("spicy") && <span title="Spicy" className="ml-1.5 text-sm">🌶️</span>}{d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-sm">🌿</span>}</h3>
@@ -303,7 +305,7 @@ export function MenuBrowser() {
       {count > 0 && (
         <button onClick={() => openDrawer("cart")} className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-sea-950 px-5 py-4 text-white shadow-2xl">
           <span className="font-semibold">{t(count > 1 ? "{n} items" : "{n} item", { n: count })} · ฿{total}</span>
-          <span className="rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold">{t("Order →")}</span>
+          <span className="rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-on-cta">{t("Order →")}</span>
         </button>
       )}
 
@@ -332,13 +334,13 @@ export function MenuBrowser() {
                   <span className="w-8 text-center font-semibold">{qty}</span>
                   <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label={t("More")}>+</button>
                 </div>
-                <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">
+                <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-on-cta transition hover:bg-sun-600">
                   {t("Add to pre-order · ฿{p}", { p: open.price * qty })}
                 </button>
               </div>
               {inCart(open.id) > 0 && <p className="mt-2 text-center text-xs text-leaf-600">{t("✓ {n} already in your cart", { n: inCart(open.id) })}</p>}
               <button data-open-chat={`Tell me more about ${open.name}`} onClick={() => setOpen(null)} className="mt-4 w-full text-center text-sm font-medium text-sea-900 dark:text-ink-900 underline-offset-4 hover:underline">{t("Questions about this dish? Ask our assistant")}</button>
-              <p className="mt-3 text-center text-xs text-ink-600">{t("Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.")}</p>
+              <p className="mt-3 text-center text-xs text-ink-600">{pink ? t("Pre-ordered dishes are added to your table request. You can cancel it in My orders.") : t("Pre-ordered dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking.")}</p>
             </div>
           </div>
         </div>
@@ -362,7 +364,7 @@ export function MenuBrowser() {
                 <span className="w-8 text-center font-semibold">{qty}</span>
                 <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-xl" aria-label={t("More")}>+</button>
               </div>
-              <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white transition hover:bg-sun-600">{t("Add to pre-order · ฿{p}", { p: drinkOpen.price * qty })}</button>
+              <button onClick={addToCart} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-on-cta transition hover:bg-sun-600">{t("Add to pre-order · ฿{p}", { p: drinkOpen.price * qty })}</button>
             </div>
             {drinkOpen.section !== "No alcohol" && <p className="mt-3 text-center text-xs text-ink-600">{t("Alcohol is served to guests aged 20 and over.")}</p>}
           </div>

@@ -37,7 +37,7 @@ export function MenuView({ brand = SUNSET }: { brand?: Brand }) {
       <PhotoWindow src={pink ? "/photos/ps-lounge.jpg" : photos.seaTable} alt={pink ? "Sofas on the sand under string lights at dusk" : "Table by the sea"} className="h-[50vh] md:h-[60vh]" shade={0.4}>
         <div>
           <h2 className="font-display text-4xl font-semibold md:text-5xl">{pink ? <T>Request a table</T> : <T>Make a reservation</T>}</h2>
-          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-6 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
+          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-6 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-on-cta shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
         </div>
       </PhotoWindow>
     </div>

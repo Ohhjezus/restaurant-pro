@@ -120,7 +120,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 shadow-sun-600/30 hover:bg-sun-600"}`}
+        className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 text-on-cta shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}
         aria-label={open ? t("Close chat") : t("Open chat")}
       >
@@ -142,7 +142,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
             open ? "pointer-events-auto translate-y-0 opacity-100 [clip-path:circle(150%_at_100%_100%)]" : "pointer-events-none translate-y-4 opacity-0 [clip-path:circle(0%_at_100%_100%)]"
           }`}
         >
-          <div className="flex items-center gap-3 bg-sea-900 px-5 py-4 text-white">
+          <div className={`flex items-center gap-3 px-5 py-4 text-white ${brand.id === "sunset" ? "bg-sea-900" : "bg-sea-950"}`}>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/15 text-lg">
               {brand.chat.avatar.startsWith("/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -151,33 +151,38 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-display truncate text-lg leading-tight">{brand.chat.name}</p>
-              <p className="truncate text-xs text-emerald-300">{t("● Online · replies instantly · any language")}</p>
+              <p className={`truncate text-xs ${brand.id === "sunset" ? "text-emerald-300" : "text-gold"}`}>{brand.id !== "sunset" && <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />}{t(brand.chat.subtitle)}</p>
             </div>
             <button onClick={() => setOpen(false)} aria-label={t("Close chat")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 sm:hidden">✕</button>
           </div>
 
-          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-sand-50 p-4">
+          <div ref={logRef} role="log" aria-live="polite" aria-label={t("Conversation")} className="flex-1 space-y-3 overflow-y-auto bg-sand-50 p-4">
             {msgs.map((m, i) => (
               <p
                 key={i}
                 className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-snug ${
-                  m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-white" : "rounded-bl-sm bg-card text-ink-900 ring-1 ring-sand-200"
+                  m.role === "user" ? "ml-auto rounded-br-sm bg-sun-500 text-on-cta" : "rounded-bl-sm bg-card text-ink-900 ring-1 ring-sand-200"
                 }`}
               >
                 {i === 0 && m.role === "assistant" ? t(m.content) : m.content}
               </p>
             ))}
-            {busy && <p className="w-fit rounded-2xl rounded-bl-sm bg-card px-4 py-2.5 text-sm text-ink-600 ring-1 ring-sand-200">{t("typing…")}</p>}
+            {busy && (
+              <p className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-sm bg-card px-4 py-3.5 ring-1 ring-sand-200">
+                <span className="sr-only">{t("typing…")}</span>
+                {[0, 150, 300].map((d) => <span key={d} aria-hidden style={{ animationDelay: `${d}ms` }} className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600/60" />)}
+              </p>
+            )}
             {pending && !busy && (
               <div className="flex flex-wrap gap-2">
-                <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">{t("✅ Confirm booking")}</button>
+                <button onClick={confirm} className="rounded-full bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">{t(brand.chat.confirm)}</button>
                 <button onClick={() => send("I want to change something")} className="rounded-full bg-card px-4 py-2.5 text-sm ring-1 ring-sand-200">{t("✏️ Change")}</button>
               </div>
             )}
             {msgs.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {starters.map((s) => (
-                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-card px-3.5 py-2.5 text-sm text-sea-900 ring-1 dark:text-ink-900 ring-sand-200 hover:bg-sand-100">{t(s)}</button>
+                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-card px-3.5 py-2.5 text-sm text-ink-900 ring-1 ring-sand-200 transition hover:bg-sand-100">{t(s)}</button>
                 ))}
               </div>
             )}
@@ -194,7 +199,9 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
               placeholder={t("Type a message…")}
               className="min-w-0 flex-1 rounded-full bg-sand-50 px-4 py-3 text-base outline-none ring-1 ring-sand-200 focus:ring-sun-500"
             />
-            <button className="rounded-full bg-sun-500 px-4 text-white hover:bg-sun-600" aria-label={t("Send")}>➤</button>
+            <button className="flex w-12 shrink-0 items-center justify-center rounded-full bg-sun-500 text-on-cta transition hover:bg-sun-600" aria-label={t("Send")}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
           </form>
         </div>
       )}

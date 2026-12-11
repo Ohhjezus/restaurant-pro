@@ -29,13 +29,17 @@ export function HomeView({ variant }: Props) {
       <SiteHeader announce />
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
       <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
-        <img src={pink ? "/photos/pink-salmon-hero.jpg" : photos.hero} alt={pink ? "Pool deck, palm trees and string lights at sunset" : "Tables on a wooden deck overlooking the sea"} className="fixed inset-0 h-[100lvh] w-full object-cover" />
-        <div className={`absolute inset-0 bg-gradient-to-b ${pink ? "from-black/45 via-black/15 to-black/55" : "from-sea-950/70 via-sea-950/40 to-sea-950/85"}`} />
+        <img src={pink ? "/photos/pink-salmon-hero.jpg" : photos.hero} {...(pink ? { srcSet: "/photos/pink-salmon-hero-800.jpg 800w, /photos/pink-salmon-hero.jpg 1440w", sizes: "100vw", fetchPriority: "high" as const } : {})} alt={pink ? "Pool deck, palm trees and string lights at sunset" : "Tables on a wooden deck overlooking the sea"} className="fixed inset-0 h-[100lvh] w-full object-cover" />
+        <div className={`absolute inset-0 bg-gradient-to-b ${pink ? "from-[#142c32]/60 via-[#142c32]/20 to-[#142c32]/75" : "from-sea-950/70 via-sea-950/40 to-sea-950/85"}`} />
         <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col items-center justify-center px-5 pb-10 pt-28 text-center">
           {pink ? (
-            <h1>
-              <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" className="mx-auto w-[min(78vw,420px)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]" />
-            </h1>
+            <>
+              <h1>
+                <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" width={640} height={631} className="mx-auto w-[min(74vw,440px)] drop-shadow lg:w-[500px] 2xl:w-[560px]-[0_4px_24px_rgba(0,0,0,0.45)]" />
+              </h1>
+              <div aria-hidden className="mt-7 h-px w-16 bg-gold/80" />
+              <p className="mt-5 text-balance text-xs font-semibold uppercase tracking-[0.2em] text-white/90 md:text-sm md:tracking-[0.32em]"><T>Beachfront dining · Jomtien Beach</T></p>
+            </>
           ) : (
             <>
               <p className="mb-7 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm backdrop-blur-md">
@@ -52,10 +56,17 @@ export function HomeView({ variant }: Props) {
               </p>
             </>
           )}
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-            <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Book a table</T></a>
-            <Link href={brand.menuHref} className="group py-2.5 text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
-          </div>
+          {pink ? (
+            <div className="mt-9 flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+              <Link href={brand.bookHref} className="rounded-full bg-sun-500 px-8 py-4 text-center text-base font-semibold text-on-cta shadow-lg shadow-black/20 transition hover:bg-sun-600"><T>Reserve a table</T></Link>
+              <Link href={brand.menuHref} className="rounded-full px-8 py-4 text-center text-base font-semibold text-white ring-1 ring-white/60 backdrop-blur-sm transition hover:bg-white/10"><T>View menu</T></Link>
+            </div>
+          ) : (
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+              <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 text-on-cta"><T>Book a table</T></a>
+              <Link href={brand.menuHref} className="group py-2.5 text-lg font-semibold text-white/90 transition hover:text-white"><T>View menu</T> <span className="inline-block transition group-hover:translate-x-1">→</span></Link>
+            </div>
+          )}
         </div>
         {pink && (
           <p className="absolute bottom-5 left-5 right-24 text-left text-xs text-white/75 sm:inset-x-0 sm:px-5 sm:text-center"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
@@ -63,11 +74,11 @@ export function HomeView({ variant }: Props) {
       </section>
 
       {/* What we're about — one quiet line */}
-      <section className="border-b border-sand-200 bg-card">
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-xs font-semibold uppercase tracking-[0.16em] text-ink-600 md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs">
+      <section className={pink ? "bg-sea-950" : "border-b border-sand-200 bg-card"}>
+        <ul className={`mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-6 text-center text-xs font-semibold uppercase tracking-[0.16em] ${pink ? "text-white/80" : "text-ink-600"} md:flex md:items-center md:justify-center md:gap-x-10 md:text-xs`}>
           {brand.strip.map((t, i) => (
             <li key={t} className="flex items-center justify-center gap-10">
-              {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-sun-500 md:block" />}
+              {i > 0 && <span aria-hidden className={`hidden h-1 w-1 rounded-full md:block ${pink ? "bg-gold" : "bg-sun-500"}`} />}
               <T>{t}</T>
             </li>
           ))}
@@ -127,23 +138,36 @@ export function HomeView({ variant }: Props) {
 <>
       <SpacesRow />
 
-      {/* Events — glass panel over the sunset photo */}
-      <section id="events" className="scroll-mt-16 relative overflow-hidden px-5 py-24 text-white [clip-path:inset(0)]">
-        <img src="/photos/pink-salmon-hero.jpg" alt="" aria-hidden loading="lazy" className="fixed inset-0 h-[100lvh] w-full scale-110 object-cover blur-sm" />
-        <div className="absolute inset-0 bg-black/35" />
-        <div className="glass relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] p-6 md:grid-cols-[1.1fr_1fr] md:p-12">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Events</T></p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-5xl"><T>Sunset sessions & private parties</T></h2>
-            <p className="mt-5 text-lg text-white/85"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
-            <ul className="mt-6 flex flex-wrap gap-2 text-sm">
-              {["Birthdays", "Sunset parties", "Company dinners", "Live DJ sets"].map((e) => (
-                <li key={e} className="rounded-full bg-white/12 px-3.5 py-1.5 ring-1 ring-white/25"><T>{e}</T></li>
+      {/* Events — editorial layout over the deep-ocean band */}
+      <section id="events" className="scroll-mt-16 relative overflow-hidden bg-sea-950 px-5 py-24 text-white">
+        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-sun-500/15 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.05fr]">
+          <div className="order-2 md:order-1">
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold"><T>Events</T></p>
+            <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Sunset sessions & private parties</T></h2>
+            <p className="mt-5 max-w-lg text-lg text-white/80"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
+            <ul className="mt-8 grid grid-cols-2 gap-3">
+              {[
+                ["Birthdays", "Cake, candles and the sea"],
+                ["Sunset parties", "Golden hour on the sand"],
+                ["Company dinners", "Long tables for the team"],
+                ["Live DJ sets", "Music on the deck"],
+              ].map(([title, line]) => (
+                <li key={title} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+                  <p className="font-display text-xl font-semibold text-white"><T>{title}</T></p>
+                  <p className="mt-0.5 text-sm text-white/65"><T>{line}</T></p>
+                </li>
               ))}
             </ul>
-            <button data-open-chat="I'd like to plan a private event or party" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600"><T>Plan an event</T></button>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href={`${brand.bookHref}?type=event`} className="rounded-full bg-sun-500 px-7 py-4 text-center font-semibold text-on-cta transition hover:bg-sun-600"><T>Send an event enquiry</T></a>
+              <button data-open-chat="I'd like to plan a private event or party" className="rounded-full px-7 py-4 font-semibold ring-1 ring-white/40 transition hover:bg-white/10"><T>Ask the concierge</T></button>
+            </div>
           </div>
-          <img src="/photos/pink-salmon-dj.jpg" alt="DJ playing a set on the deck" loading="lazy" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-2xl ring-1 ring-white/30" />
+          <figure className="relative order-1 md:order-2">
+            <img src="/photos/pink-salmon-dj.jpg" srcSet="/photos/pink-salmon-dj-800.jpg 800w, /photos/pink-salmon-dj.jpg 1400w" sizes="(min-width: 768px) 50vw, 100vw" alt="DJ playing a set on the deck" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-[2rem] object-cover shadow-2xl" />
+            <img src="/photos/ps-lounge.jpg" alt="Sofas on the sand under string lights at dusk" loading="lazy" className="absolute -bottom-10 -left-10 hidden aspect-[4/3] w-[40%] rounded-3xl object-cover shadow-2xl ring-4 ring-sea-950 md:block" />
+          </figure>
         </div>
       </section>
 
@@ -157,13 +181,13 @@ export function HomeView({ variant }: Props) {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Book your way</T></p>
             <h2 className="mt-2 text-4xl font-semibold md:text-5xl"><T>Ask anything. Any time. Any language.</T></h2>
             <p className="mt-5 text-lg text-white/75"><T>Menu questions, allergies, sea-view tables or a booking for tonight — our AI assistant answers instantly and confirms your table in seconds.</T></p>
-            <button data-open-chat="" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600"><T>Try it now</T></button>
+            <button data-open-chat="" className="mt-8 rounded-full bg-sun-500 px-7 py-4 font-semibold transition hover:bg-sun-600 text-on-cta"><T>Try it now</T></button>
             <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/60"><T>Also on</T> <ChannelButtons size="sm" variant="text" /></p>
           </div>
           <div className="space-y-3 rounded-3xl bg-card p-5 text-[15px] text-ink-900 shadow-2xl">
-            <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-white"><T>Table for 4 on Friday at 7:30pm?</T></p>
+            <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-on-cta"><T>Table for 4 on Friday at 7:30pm?</T></p>
             <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-sand-100 px-4 py-2.5"><T>Of course! Friday 19:30 for 4 people. May I have your name and phone number?</T></p>
-            <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-white">มีเมนูมังสวิรัติไหมครับ</p>
+            <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-sun-500 px-4 py-2.5 text-on-cta">มีเมนูมังสวิรัติไหมครับ</p>
             <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-sand-100 px-4 py-2.5">มีครับ — Vegetable Spring Rolls และ Tofu Pad Krapow 🌿</p>
           </div>
         </div>
@@ -176,7 +200,7 @@ export function HomeView({ variant }: Props) {
         <div>
           <h2 className="font-display text-4xl font-semibold md:text-6xl">{pink ? <T>Your table on the sand</T> : <T>Your table by the sea</T>}</h2>
           <p className="mx-auto mt-3 max-w-md text-white/85">{pink ? <T>Send a table request any time of day — the team will confirm.</T> : <T>Book in seconds with our AI assistant, any time of day.</T>}</p>
-          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-7 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
+          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-7 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-on-cta shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
         </div>
       </PhotoWindow>
 

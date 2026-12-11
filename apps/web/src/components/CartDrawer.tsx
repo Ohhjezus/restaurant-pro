@@ -159,14 +159,14 @@ export function CartDrawer() {
               <h2 className="mt-3 text-3xl font-semibold">{t("Order confirmed!")}</h2>
               <p className="mt-2 text-ink-600"><b>{t("Order {id}", { id: placed.id })}</b> · {t("{date} at {time}", { date: fmtDate(placed.date), time: placed.time })} · {t("{n} guests", { n: placed.guests })}</p>
               <p className="mt-1 font-semibold">Total ฿{placed.total}</p>
-              <p className="mt-4 rounded-2xl bg-sand-50 p-4 text-sm text-ink-600">{t("You can cancel for free until")} <b>{fmtTime(placed.cancelUntil)}</b> (30 minutes before your booking) in “My orders”.</p>
+              <p className="mt-4 rounded-2xl bg-sand-50 p-4 text-sm text-ink-600">{t("You can cancel for free until")} <b>{fmtTime(placed.cancelUntil)}</b>{hoursKnown ? " (30 minutes before your booking)" : ""} in “My orders”.</p>
               <button onClick={() => openDrawer("orders")} className="mt-6 w-full rounded-full bg-sea-900 py-3.5 font-semibold text-white">{t("View my orders")}</button>
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center text-ink-600">
               <p className="text-4xl">🛒</p>
               <p className="mt-3">{t("Your cart is empty.")}</p>
-              <a href="/menu/" onClick={closeDrawer} className="mt-5 inline-block rounded-full bg-sun-500 px-6 py-3 font-semibold text-white">{t("Browse the menu")}</a>
+              <a href="/menu/" onClick={closeDrawer} className="mt-5 inline-block rounded-full bg-sun-500 px-6 py-3 font-semibold text-on-cta">{t("Browse the menu")}</a>
             </div>
           ) : step === "cart" ? (
             <div className="space-y-3">
@@ -185,7 +185,7 @@ export function CartDrawer() {
                   </div>
                 </div>
               ))}
-              <p className="pt-2 text-xs text-ink-600">{t("Your dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking time.")}</p>
+              <p className="pt-2 text-xs text-ink-600">{hoursKnown ? t("Your dishes are prepared for your table booking. Free cancellation until 30 minutes before your booking time.") : t("Pre-ordered dishes are added to your table request. You can cancel it in My orders.")}</p>
             </div>
           ) : step === "details" ? (
             <div className="space-y-4">
@@ -244,7 +244,7 @@ export function CartDrawer() {
               <div className="rounded-2xl bg-sand-50 p-4 text-sm">
                 <p><b>{fmtDate(form.date)} · {form.time}</b> · {t("{n} guests", { n: form.guests })} · {form.name}</p>
                 <p className="mt-1 text-ink-600">{items.map((x) => `${x.qty}× ${mt(x.item.id, "name", x.item.name)}${Object.keys(x.opts).length ? ` (${optsText(x.opts)})` : ""}`).join(", ")}</p>
-                <p className="mt-2 text-xs text-ink-600">Free cancellation until 30 minutes before {form.time}.</p>
+                {hoursKnown && <p className="mt-2 text-xs text-ink-600">Free cancellation until 30 minutes before {form.time}.</p>}
               </div>
               {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             </div>
@@ -257,8 +257,8 @@ export function CartDrawer() {
             <div className="mb-3 flex justify-between text-lg"><span>{t("Total")}</span><b>฿{total}</b></div>
             <div className="flex gap-2">
               {step !== "cart" && <button onClick={() => setStep(step === "payment" ? "details" : "cart")} className="rounded-full px-5 py-3.5 font-semibold ring-1 ring-sand-200">{t("Back")}</button>}
-              {step === "cart" && <button onClick={() => setAllergyCheck(true)} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">{t("Order →")}</button>}
-              {step === "details" && <button disabled={!detailsOk} onClick={() => setStep("payment")} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600 disabled:opacity-40">{t("Continue to payment →")}</button>}
+              {step === "cart" && <button onClick={() => setAllergyCheck(true)} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-on-cta hover:bg-sun-600">{t("Order →")}</button>}
+              {step === "details" && <button disabled={!detailsOk} onClick={() => setStep("payment")} className="flex-1 rounded-full bg-sun-500 py-3.5 font-semibold text-on-cta hover:bg-sun-600 disabled:opacity-40">{t("Continue to payment →")}</button>}
               {step === "payment" && <button disabled={busy} onClick={placeOrder} className="flex-1 rounded-full bg-leaf-600 py-3.5 font-semibold text-white disabled:opacity-50">{busy ? t("Placing order…") : payment === "promptpay" ? t("I've paid · Place order") : t("Place order · ฿{t}", { t: total })}</button>}
             </div>
           </div>
@@ -284,7 +284,7 @@ export function CartDrawer() {
             )}
             <p className="mt-4 text-sm text-ink-600">{t("Our kitchen also handles peanuts, shellfish, fish, egg, soy and gluten, so traces are possible. If you have an allergy, tell us and the kitchen will leave it out or suggest a safe swap.")}</p>
             <div className="mt-6 grid gap-2">
-              <button onClick={() => { setAllergyCheck(false); setStep("details"); }} className="rounded-full bg-sun-500 py-3.5 font-semibold text-white hover:bg-sun-600">{t("✓ I understand — continue")}</button>
+              <button onClick={() => { setAllergyCheck(false); setStep("details"); }} className="rounded-full bg-sun-500 py-3.5 font-semibold text-on-cta hover:bg-sun-600">{t("✓ I understand — continue")}</button>
               <button onClick={() => { setAllergyCheck(false); setForm((f) => ({ ...f, notes: f.notes.startsWith("Allergy:") ? f.notes : `Allergy: ${f.notes}` })); setStep("details"); }} className="rounded-full py-3 font-semibold text-sea-900 dark:text-ink-900 ring-1 ring-sand-200">{t("I have an allergy — add a note")}</button>
               <button onClick={() => setAllergyCheck(false)} className="py-2 text-sm text-ink-600">{t("Back to cart")}</button>
             </div>

@@ -34,7 +34,7 @@ export function VisitBlock({ id, brand = SUNSET, showMap = true }: { id?: string
           <p className="mt-5 text-lg text-white/85">{brand.id === "sunset" ? brand.address : `${brand.name}, ${brand.address}`}</p>
           <div className="mx-auto mt-6 flex max-w-56 flex-col gap-3">
             {showMap && <MapToggle query={brand.mapQuery} />}
-            <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-5 py-3 font-semibold transition hover:bg-sun-600"><T>Reservations</T></a>
+            <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-5 py-3 font-semibold transition hover:bg-sun-600 text-on-cta"><T>Reservations</T></a>
           </div>
         </div>
         <div className="glass rounded-3xl p-7">

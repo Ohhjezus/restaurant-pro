@@ -13,7 +13,7 @@ import { useBrand } from "@/components/BrandProvider";
 const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: () => void; children: React.ReactNode; badge?: number }) => (
   <button onClick={onClick} aria-label={label} className="relative flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/15">
     {children}
-    {badge ? <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-bold">{badge}</span> : null}
+    {badge ? <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-bold text-on-cta">{badge}</span> : null}
   </button>
 );
 
@@ -101,7 +101,7 @@ export function SiteHeader({ announce = false }: { announce?: boolean }) {
           )}
         </Link>
         <div className="flex items-center gap-1">
-          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
+          <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-cta transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
           <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5 5" /></svg>
@@ -147,7 +147,7 @@ export function SiteHeader({ announce = false }: { announce?: boolean }) {
           </ul>
 
           <div style={{ transitionDelay: open ? "500ms" : "0ms" }} className={`mt-10 w-full max-w-sm transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
-            <a href={brand.bookHref} data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-white hover:bg-sun-600">{t("Book a table")}</a>
+            <a href={brand.bookHref} data-open-chat="I would like to book a table" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="block rounded-full bg-sun-500 px-4 py-3.5 text-center font-semibold text-on-cta hover:bg-sun-600">{t("Book a table")}</a>
             {brand.phone && <a href={brand.phone.href} tabIndex={open ? 0 : -1} className="mt-1 block py-3 text-center text-sm font-semibold text-white/80 hover:text-white">{t("Call")} {brand.phone.label}</a>}
             <div className="mt-8 border-t border-white/10 pt-6">
               <LangSwitch />

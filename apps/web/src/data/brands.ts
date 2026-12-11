@@ -21,7 +21,7 @@ export type Brand = {
   tagline: string;
   footerNote: string;
   credits: string;
-  chat: { name: string; avatar: string; greeting: string; starters: string[] };
+  chat: { name: string; avatar: string; greeting: string; starters: string[]; subtitle: string; confirm: string };
   strip: string[];
   themeColor: string;
 };
@@ -53,6 +53,8 @@ export const SUNSET: Brand = {
     avatar: "🌅",
     greeting: "Hi! 👋 I can answer questions about our menu and book a table for you — in any language. How can I help?",
     starters: ["Book a table", "Opening hours?", "Vegetarian dishes?", "มีเมนูอะไรแนะนำบ้าง"],
+    subtitle: "● Online · replies instantly · any language",
+    confirm: "✅ Confirm booking",
   },
   strip: ["Sunset sea view", "Morning-market seafood", "Vegetarian friendly", "Book 24/7 in any language"],
   themeColor: "#12404c",
@@ -85,6 +87,8 @@ export const PINK_SALMON: Brand = {
     avatar: "/photos/pink-salmon-mark.webp",
     greeting: "Hello and welcome to Pink Salmon Beachhouse 🌅 I can help you request a table, plan a party or find your way here — in any language.",
     starters: ["Book a table", "Plan an event", "Where are you?", "Sea-view tables?"],
+    subtitle: "Guest concierge · any language",
+    confirm: "✅ Send request",
   },
   strip: ["Seats on the sand", "Poolside deck", "Shaded terrace", "Air-con room"],
   themeColor: "#1b2c33",

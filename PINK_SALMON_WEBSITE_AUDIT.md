@@ -74,3 +74,32 @@ This is the critical problem. It mixes two identities. It also risks presenting 
 - Full-resolution photos
 
 Until these arrive, the site shows "To be confirmed" and the assistant offers to pass booking requests to staff.
+
+## Round 2: owner's independent audit (11 Dec 2026, afternoon)
+
+**Proposed palette, checked against the logo, the photos and WCAG**
+
+| Colour | Verdict | Use |
+|---|---|---|
+| Deep Ocean `#142C32` | Adopted | Bands, header, footer. Also body text: 13 : 1 on sand |
+| Forest Teal `#263B3D` | Adopted | Secondary buttons: white text 11.8 : 1 |
+| Warm Sand `#F6F1E9` | Adopted | Page background |
+| Salmon Coral `#E9A18C` | Adopted, with changes | Main buttons. White text on it is only 2.1 : 1, so buttons use Deep Ocean text (6.9 : 1). On sand, coral text is 1.9 : 1, so orange text on sand uses a deeper coral, `#9A4A38` (5.5 : 1) |
+| Sunset Gold `#D6B77A` | Adopted for dark backgrounds only | Eyebrows and dividers on Deep Ocean (7.6 : 1). Never as text on sand (1.7 : 1) |
+| White | Adopted | Cards |
+
+**New findings, all addressed in round 2**
+
+| ID | Location | Issue | Fix | Priority |
+|---|---|---|---|---|
+| PS-17 | Typography | Fraunces reads "bistro", not "beach club" | Cormorant Garamond for display text, self-hosted (2 × 23 KB, OFL) and loaded only on Pink Salmon pages | HIGH |
+| PS-18 | Hero | Logo only; weak hierarchy | Gold rule, tagline "Beachfront dining · Jomtien Beach", coral "Reserve a table" plus outline "View menu"; responsive `srcset` | HIGH |
+| PS-19 | Spaces | Four identical cards | Editorial mosaic. Each space has its own number, tint, three photo-verified tags and a "Request this spot" button that opens the concierge with that space pre-filled | HIGH |
+| PS-20 | Events | Text and chips inside a glass panel | Deep Ocean band with event-type cards, a DJ + lounge photo pair, and two paths: event enquiry form or concierge | HIGH |
+| PS-21 | Reservation | Chat-only | New form (table or event, date, time, guests, seating or occasion, name, phone, notes) with inline validation, focus on the first error, and a success panel with reference. Uses the existing booking API. The concierge is offered alongside | CRITICAL |
+| PS-22 | AI assistant | Generic look | Concierge header (Deep Ocean, logo mark, gold subtitle), typing dots, `role=log` live region, "Send request" wording, SVG send button | HIGH |
+| PS-23 | Menu nav | Four stacked links push the dishes below the fold on phones | One wrapped row on Pink Salmon pages | MEDIUM |
+| PS-24 | Policy copy | "Free cancellation until 30 minutes before" is an unconfirmed policy | Hidden on Pink Salmon pages | HIGH |
+| PS-25 | Performance | 1400 px photos sent to phones | 800 px variants with `srcset` / `sizes` for the hero, spaces, events and DJ photos | MEDIUM |
+| PS-26 | Multilingual | New copy | Every new string translated (th / zh / ru). An automated scan finds no English left except proper nouns | HIGH |
+| PS-27 | SEO | — | The preview stays `noindex` on purpose: it is unconfirmed and shared privately. Structured data (JSON-LD) will be added only once real address, hours and phone exist. Share images and titles are set | LOW (documented) |

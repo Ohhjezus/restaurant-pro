@@ -10,6 +10,9 @@
   --color-sun-600: #a8461a; /* CTA hover */
   --color-sun-500: #c2521e; /* CTA — 4.65:1 with white text */
   --color-accent-text: #a8461a; /* orange text on page surfaces (5.6:1) */
+  --color-on-cta: #ffffff; /* text on the primary (sun-500) button */
+  --color-price: #a8461a; /* price on white badges, both themes */
+  --color-gold: #f6b48a;
   --color-sun-300: #f6b48a;
   --color-sand-50: #fdf9f3;
   --color-sand-100: #f8efe2;
@@ -41,35 +44,48 @@ html.dark {
   --color-accent-text: #f6b48a;
 }
 
-/* ── Pink Salmon Beachhouse: palette from the logo (charcoal + coral) and their photos (evening sea, cream, teak) ── */
+/* Cormorant Garamond (SIL Open Font License), self-hosted, latin subset; only requested on Pink Salmon pages. */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600 700; font-display: swap; src: url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+
+/* ── Pink Salmon Beachhouse — "luxury coastal dining / sunset beach club".
+   Deep Ocean #142C32 · Salmon Coral #E9A18C · Warm Sand #F6F1E9 · Sunset Gold #D6B77A · Forest Teal #263B3D.
+   Coral and gold are too light for text on sand (1.9:1 / 1.7:1), so on light surfaces text accents use a
+   deep coral (#9A4A38, 5.5:1) and coral buttons carry Deep Ocean text (6.9:1) instead of white (2.1:1). */
 html[data-brand="pink-salmon"] {
-  --color-sea-950: #1b2c33;
-  --color-sea-900: #2a4a55;
-  --color-sea-800: #355a66;
-  --color-sea-100: #e6eef0;
-  --color-sun-600: #a33d2c;
-  --color-sun-500: #b8452f;
-  --color-sun-300: #f6a796;
-  --color-accent-text: #b04232;
-  --color-sand-50: #fbf7f2;
-  --color-sand-100: #f4ece2;
-  --color-sand-200: #e8dccd;
-  --color-ink-900: #2e2a2b;
-  --color-ink-600: #6b6462;
+  --font-display: "Cormorant Garamond", "Fraunces", Georgia, serif;
+  --color-sea-950: #142c32;
+  --color-sea-900: #263b3d;
+  --color-sea-800: #31494b;
+  --color-sea-100: #e4ecea;
+  --color-sun-500: #e9a18c;
+  --color-sun-600: #f0b7a5;
+  --color-sun-300: #d6b77a;
+  --color-gold: #d6b77a;
+  --color-on-cta: #142c32;
+  --color-accent-text: #9a4a38;
+  --color-price: #9a4a38;
+  --color-sand-50: #f6f1e9;
+  --color-sand-100: #efe7da;
+  --color-sand-200: #e2d6c3;
+  --color-ink-900: #142c32;
+  --color-ink-600: #5e6b6c;
   --color-card: #ffffff;
 }
 html.dark[data-brand="pink-salmon"] {
-  --color-sand-50: #121b1f;
-  --color-sand-100: #1c2a30;
-  --color-sand-200: #2c3d44;
-  --color-card: #172328;
-  --color-ink-900: #f3ece4;
-  --color-ink-600: #b3aaa3;
-  --color-sea-900: #3f7380;
-  --color-sea-800: #4a8492;
-  --color-sea-100: #1c2a30;
-  --color-accent-text: #f6a796;
+  --color-sand-50: #0f2226;
+  --color-sand-100: #18333a;
+  --color-sand-200: #25434a;
+  --color-card: #1b353b;
+  --color-ink-900: #f6f1e9;
+  --color-ink-600: #a9b5b3;
+  --color-sea-900: #2e5257;
+  --color-sea-800: #386166;
+  --color-sea-100: #18333a;
+  --color-accent-text: #e9a18c;
 }
+/* Cormorant has a small x-height: give display headings a touch more weight and size on the Pink Salmon pages. */
+html[data-brand="pink-salmon"] :is(h1, h2, h3, .font-display) { font-weight: 600; letter-spacing: 0; }
 
 html { scroll-behavior: smooth; }
 

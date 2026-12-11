@@ -12,7 +12,7 @@ export function DishCard({ dish }: { dish: Dish }) {
           loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-sun-600 shadow">
+        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-price shadow">
           ฿{dish.price}
         </span>
       </div>

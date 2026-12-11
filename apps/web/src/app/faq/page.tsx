@@ -21,7 +21,7 @@ export default function FaqPage() {
         <div className="mt-14 rounded-3xl bg-sea-950 p-8 text-center text-white">
           <h2 className="font-display text-3xl font-semibold"><T>Still have a question?</T></h2>
           <p className="mt-2 text-white/75"><T>Our assistant replies instantly, any time, in your language.</T></p>
-          <button data-open-chat="Hi! I have a question." className="mt-6 rounded-full bg-sun-500 px-6 py-3 font-semibold transition hover:bg-sun-600"><T>Ask us</T></button>
+          <button data-open-chat="Hi! I have a question." className="mt-6 rounded-full bg-sun-500 px-6 py-3 font-semibold transition hover:bg-sun-600 text-on-cta"><T>Ask us</T></button>
         </div>
       </section>
     </div>
