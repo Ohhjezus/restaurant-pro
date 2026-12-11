@@ -86,7 +86,7 @@ export function HomeView({ variant }: Props) {
       </section>
 
       {/* Signature dishes — side-scrolling row */}
-      <section className="py-24">
+      <section className="pb-8 pt-10 md:pb-12 md:pt-16">
         <div className="mx-auto max-w-6xl px-5">
         <p className="eyebrow">{pink ? <T>Sample menu</T> : <T>{"Chef's picks"}</T>}</p>
         {/* Heading and Full menu button side by side, on phones too */}
@@ -96,7 +96,7 @@ export function HomeView({ variant }: Props) {
         </div>
         {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
         </div>
-        <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
           {signature.map((d) => (
             <div key={d.id} className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]"><DishCard dish={d} /></div>
           ))}
@@ -111,7 +111,7 @@ export function HomeView({ variant }: Props) {
       <section className="relative overflow-hidden text-white [clip-path:inset(0)]">
         <img src={pink ? "/photos/pink-salmon-food.jpg" : photos.chef} alt={pink ? "Thai dishes and drinks on a wooden table" : "Cook stir-frying in a flaming wok"} loading="lazy" className="fixed inset-0 h-[100lvh] w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-sea-950/50 via-sea-950/20 to-transparent" />
-        <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-24">
+        <div className="relative mx-auto flex min-h-[85vh] max-w-6xl items-center px-5 py-16">
           <div className="glass max-w-xl rounded-[2rem] p-7 md:p-10">
             {pink ? (
               <>
@@ -139,7 +139,7 @@ export function HomeView({ variant }: Props) {
 {pink ? (
 <>
       {/* Events — editorial layout over the deep-ocean band */}
-      <section id="events" className="scroll-mt-16 relative overflow-hidden bg-sea-950 px-5 py-24 text-white">
+      <section id="events" className="scroll-mt-16 relative overflow-hidden bg-sea-950 px-5 py-14 text-white md:py-20">
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-sun-500/15 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.05fr]">
           <div className="order-2 md:order-1">
@@ -175,7 +175,7 @@ export function HomeView({ variant }: Props) {
 ) : (
 <>
       {/* AI assistant */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
+      <section className="mx-auto max-w-6xl px-5 py-12 md:py-20">
         <div className="grid items-center gap-12 overflow-hidden rounded-[2rem] bg-sea-900 p-8 text-white md:grid-cols-2 md:p-14 dark:bg-[#12404c]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sun-300"><T>Book your way</T></p>

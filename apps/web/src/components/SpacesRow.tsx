@@ -37,14 +37,14 @@ const SPACES = [
 /** "Spaces": four seating experiences, each with its own photo, mood tint, tags and a request button. */
 export function SpacesRow() {
   return (
-    <section id="spaces" className="scroll-mt-16 px-5 py-24">
+    <section id="spaces" className="scroll-mt-16 px-5 pb-12 pt-6 md:pb-16 md:pt-10">
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
           <p className="eyebrow"><T>Spaces</T></p>
           <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Pick your spot by the sea</T></h2>
           <p className="mt-4 text-lg text-ink-600"><T>Four ways to spend the day — from bare feet in the sand to a cool room on a hot afternoon.</T></p>
         </div>
-        <ul className="mt-12 grid gap-5 md:grid-cols-12">
+        <ul className="mt-8 grid gap-5 md:grid-cols-12">
           {SPACES.map((s) => (
             <li key={s.n} className={`group relative isolate overflow-hidden rounded-[2rem] text-white shadow-sm ${s.span}`}>
               <div className={`relative ${s.ratio}`}>
