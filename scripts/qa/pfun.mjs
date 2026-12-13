@@ -6,7 +6,7 @@ await ctx.route("**/www.google.com/maps**", r => r.fulfill({ contentType:"text/h
 let chatBody=null; await ctx.route("**/api/chat", async r => { chatBody = r.request().postDataJSON(); await r.fulfill({ contentType:"application/json", body: JSON.stringify({ reply: "ok" }) }); });
 const p = await ctx.newPage(); p.on("pageerror",e=>errs.push(e.message));
 await p.goto("http://localhost:4173/pink-salmon/"); await p.waitForTimeout(600);
-ok("theme-color pink", (await p.getAttribute('meta[name="theme-color"]',"content"))==="#1b2c33");
+ok("theme-color pink", (await p.getAttribute('meta[name="theme-color"]',"content"))==="#f6f1e9");
 await p.getByRole("button",{name:"Open menu",exact:true}).click(); await p.waitForTimeout(700);
 const navHrefs = await p.$$eval("div[aria-hidden=false] a", as=>as.map(a=>a.getAttribute("href")));
 ok("burger links stay on pink: "+navHrefs.join(" "), navHrefs.filter(h=>h&&h.startsWith("/")).every(h=>h.startsWith("/pink-salmon")));

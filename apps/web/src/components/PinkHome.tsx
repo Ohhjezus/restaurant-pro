@@ -47,6 +47,7 @@ export function PinkHome() {
               <Link href={brand.bookHref} className={btnCoral}><T>Request a table</T></Link>
               <Link href={brand.menuHref} className={btnLine}><T>View menu</T></Link>
             </div>
+            <p className="mt-8 hidden max-w-sm text-[13px] leading-snug text-ink-600 lg:block"><T>Website preview · opening hours and contact details awaiting confirmation</T></p>
           </div>
           <figure className="relative">
             <div className="overflow-hidden rounded-[1.75rem] lg:rounded-[2.25rem]">
@@ -57,7 +58,7 @@ export function PinkHome() {
               />
             </div>
           </figure>
-          <p className="px-2 text-center text-[13px] leading-snug text-ink-600 lg:col-span-2 lg:-mt-10 lg:text-left xl:pl-14"><T>Website preview · opening hours and contact details awaiting confirmation</T></p>
+          <p className="px-2 text-center text-[13px] leading-snug text-ink-600 lg:hidden"><T>Website preview · opening hours and contact details awaiting confirmation</T></p>
         </div>
       </section>
 
@@ -66,7 +67,7 @@ export function PinkHome() {
         <div className="mx-auto max-w-6xl px-5">
           <div className="md:flex md:items-end md:justify-between md:gap-10">
             <div>
-              <h2 className="text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>From the kitchen</T></h2>
+              <h2 className="text-balance text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>From the kitchen</T></h2>
               <p className="mt-3 max-w-md text-ink-600"><T>{"Chef's recommendations from Pink Salmon's menu."}</T> <T>Prices in THB · +10% service charge.</T></p>
             </div>
             <Link href={brand.menuHref} className={`${btnLine} mt-6 hidden md:inline-flex`}><T>Browse the full menu</T></Link>
@@ -123,7 +124,7 @@ export function PinkHome() {
             <img src="/photos/pink-salmon-dj-800.jpg" alt="DJ playing a set on the deck" loading="lazy" decoding="async" className="absolute -bottom-0 -right-6 hidden aspect-[4/5] w-[44%] rounded-[1.25rem] object-cover ring-[10px] ring-white md:block lg:-right-10" />
           </figure>
           <div>
-            <h2 className="text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>Make it a sunset to remember.</T></h2>
+            <h2 className="text-balance text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>Make it a sunset to remember.</T></h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-ink-600"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
             <ul className="mt-8 grid grid-cols-2 border-t border-sand-200">
               {OCCASIONS.map(([title, line], i) => (
@@ -145,7 +146,7 @@ export function PinkHome() {
       <section id="visit" className="scroll-mt-16 bg-sand-50 py-16 md:py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-[1fr_1.1fr] md:gap-16">
           <div>
-            <h2 className="text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>Find us on Jomtien Beach</T></h2>
+            <h2 className="text-balance text-[2.5rem] font-medium leading-tight text-sea-950 md:text-6xl"><T>Find us on Jomtien Beach</T></h2>
             <dl className="mt-8 divide-y divide-sand-200 border-y border-sand-200">
               {[
                 ["Address", `${brand.name}, ${brand.address}`],

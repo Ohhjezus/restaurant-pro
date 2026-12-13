@@ -20,7 +20,7 @@ export function PinkFooter() {
           <p className="font-display text-2xl font-semibold"><T>Explore</T></p>
           <ul className="mt-2 grid grid-cols-2 gap-x-4">
             {links.map((l) => (
-              <li key={l.href + l.label}><Link href={l.href} className="inline-flex min-h-11 items-center text-ink-600 underline-offset-4 transition hover:text-sea-950 hover:underline"><T>{l.label}</T></Link></li>
+              <li key={l.href + l.label}><Link href={l.href} className="inline-flex min-h-11 min-w-11 items-center text-ink-600 underline-offset-4 transition hover:text-sea-950 hover:underline"><T>{l.label}</T></Link></li>
             ))}
           </ul>
         </div>

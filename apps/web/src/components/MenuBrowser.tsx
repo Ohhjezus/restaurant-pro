@@ -52,14 +52,13 @@ function LevelSlider({ label, values, value, onChange, icons }: { label: string;
 /** Round select box. Ticked = in the cart. */
 function Tick({ on, label, onToggle, dark = true, light = false }: { on: boolean; label: string; onToggle: () => void; dark?: boolean; light?: boolean }) {
   const t = useT();
-  return (
-    <button type="button" role="checkbox" aria-checked={on} aria-label={t("Select {name}", { name: label })} onClick={(e) => { e.stopPropagation(); onToggle(); }}
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-200 active:scale-90 ${
-        on ? "scale-105 border-leaf-600 bg-leaf-600 text-white" : light && dark ? "border-ink-600/45 text-transparent hover:border-sea-950" : dark ? "border-white/25 text-transparent hover:border-white/70" : "border-white bg-black/25 text-transparent backdrop-blur"
-      }`}>
-      ✓
-    </button>
-  );
+  const circle = `flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-200 active:scale-90 ${
+    on ? "scale-105 border-leaf-600 bg-leaf-600 text-white" : light && dark ? "border-ink-600/45 text-transparent hover:border-sea-950" : dark ? "border-white/25 text-transparent hover:border-white/70" : "border-white bg-black/25 text-transparent backdrop-blur"
+  }`;
+  const props = { type: "button" as const, role: "checkbox", "aria-checked": on, "aria-label": t("Select {name}", { name: label }), onClick: (e: React.MouseEvent) => { e.stopPropagation(); onToggle(); } };
+  // Pink Salmon: same 28px circle inside a 44px tap area.
+  if (light) return <button {...props} className="group/tick -m-2 flex h-11 w-11 shrink-0 items-center justify-center"><span aria-hidden className={circle}>✓</span></button>;
+  return <button {...props} className={circle}>✓</button>;
 }
 
 /** Spice / sugar as sliders, ice as buttons. */
@@ -237,7 +236,7 @@ export function MenuBrowser() {
       {!pink && <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />}
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
       <div className={`sticky z-20 -mx-5 mt-8 flex items-center gap-2 border-y py-2.5 pl-5 backdrop-blur ${pink ? "top-16 border-sand-200 bg-white/95" : "top-[60px] border-white/10 bg-sea-950/90"}`}>
-        <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 py-2.5 text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">{t("✨ Ask AI")}</button>
+        <button data-open-chat="Can you recommend some dishes for me?" className={`relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 ${pink ? "min-h-11" : "py-2.5"} text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95`}>{t("✨ Ask AI")}</button>
         <div ref={chipsRef} onScroll={bubbleChips} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((c, i) => (
             <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${pink ? (cat === c ? "bg-sea-950 text-white" : "bg-sand-50 text-sea-950 ring-1 ring-inset ring-sand-200 hover:bg-sand-100") : cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
@@ -254,7 +253,7 @@ export function MenuBrowser() {
         <p className={`text-xs ${L.soft}`}>{t("{n} dishes", { n: list.length })}</p>
         <div role="tablist" aria-label={t("Menu view")} className={`flex rounded-full p-0.5 text-xs ${pink ? "bg-sand-50 ring-1 ring-sand-200" : "bg-white/10"}`}>
           {(["photos", "list"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 py-2.5 font-medium transition ${pink ? (view === v ? "bg-sea-950 text-white" : "text-ink-600 hover:text-sea-950") : view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-full px-4 font-medium transition ${pink ? "min-h-11" : "py-2.5"} ${pink ? (view === v ? "bg-sea-950 text-white" : "text-ink-600 hover:text-sea-950") : view === v ? "bg-white text-sea-950" : "text-white/70 hover:text-white"}`}>
               {v === "photos" ? t("Photos") : t("List")}
             </button>
           ))}
