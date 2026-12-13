@@ -28,6 +28,12 @@ export function VisitBlock({ id, brand = SUNSET, showMap = true }: { id?: string
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={brand.id === "sunset" ? photos.seaTable : "/photos/ps-lounge.jpg"} alt="" aria-hidden loading="lazy" className="fixed inset-0 h-[100lvh] w-full scale-110 object-cover blur-md" />
       <div className="absolute inset-0 bg-sea-950/55" />
+      {brand.id !== "sunset" && (
+        <div className="relative mx-auto mb-10 max-w-5xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold">04 / <T>Visit us</T></p>
+          <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Your beachfront escape awaits.</T></h2>
+        </div>
+      )}
       <div className="relative mx-auto grid max-w-5xl gap-5 text-center md:grid-cols-3">
         <div className="glass rounded-3xl p-7">
           <h2 className="font-display text-3xl font-semibold"><T>Address</T></h2>

@@ -101,6 +101,9 @@ export function SiteHeader({ announce = false }: { announce?: boolean }) {
           )}
         </Link>
         <div className="flex items-center gap-1">
+          {brand.id !== "sunset" && (
+            <a href={brand.bookHref} className={`mr-1 inline-flex min-h-10 items-center rounded-full bg-sun-500 px-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-on-cta transition-all duration-300 hover:bg-sun-600 md:hidden ${announce && !scrolled && !open ? "pointer-events-none opacity-0" : ""}`}>{t("Reserve")}</a>
+          )}
           <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mr-2 hidden rounded-full bg-sun-500 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-cta transition hover:bg-sun-600 md:inline-block">{t("Book a table")}</a>
           <span className="hidden md:block"><ThemeToggle /></span>
           <IconBtn label={t("Search the menu")} onClick={() => setSearchOpen(true)}>

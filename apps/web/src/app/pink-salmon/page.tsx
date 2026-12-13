@@ -14,6 +14,22 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Structured data with confirmed facts only (no phone, hours or prices until the restaurant confirms them).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: "Pink Salmon Beachhouse",
+  url: "https://demo.burmadigital.com/pink-salmon/",
+  image: "https://demo.burmadigital.com/og-pink-salmon.jpg",
+  logo: "https://demo.burmadigital.com/photos/pink-salmon-logo.webp",
+  address: { "@type": "PostalAddress", addressLocality: "Jomtien Beach, Pattaya", addressCountry: "TH" },
+};
+
 export default function PinkSalmonPreview() {
-  return <HomeView variant="pink-salmon" />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <HomeView variant="pink-salmon" />
+    </>
+  );
 }

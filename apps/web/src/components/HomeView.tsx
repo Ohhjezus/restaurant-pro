@@ -35,10 +35,11 @@ export function HomeView({ variant }: Props) {
           {pink ? (
             <>
               <h1>
-                <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" width={640} height={631} className="mx-auto w-[min(74vw,440px)] drop-shadow lg:w-[500px] 2xl:w-[560px]-[0_4px_24px_rgba(0,0,0,0.45)]" />
+                <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" width={640} height={631} className="mx-auto w-[min(64vw,380px)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] lg:w-[440px] 2xl:w-[500px]" />
               </h1>
-              <div aria-hidden className="mt-7 h-px w-16 bg-gold/80" />
-              <p className="mt-5 text-balance text-xs font-semibold uppercase tracking-[0.2em] text-white/90 md:text-sm md:tracking-[0.32em]"><T>Beachfront dining · Jomtien Beach</T></p>
+              <div aria-hidden className="mt-6 h-px w-16 bg-gold/80" />
+              <p className="font-display mt-5 text-balance text-4xl font-semibold leading-tight [text-shadow:0_2px_20px_rgb(0_0_0/0.35)] md:text-6xl"><T>Where the sea meets the table.</T></p>
+              <p className="mt-3 text-balance text-xs font-semibold uppercase tracking-[0.2em] text-white/85 md:text-sm md:tracking-[0.3em]"><T>Beachfront dining · Jomtien Beach, Pattaya</T></p>
             </>
           ) : (
             <>
@@ -59,7 +60,7 @@ export function HomeView({ variant }: Props) {
           {pink ? (
             <div className="mt-9 flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
               <Link href={brand.bookHref} className="rounded-full bg-sun-500 px-8 py-4 text-center text-base font-semibold text-on-cta shadow-lg shadow-black/20 transition hover:bg-sun-600"><T>Reserve a table</T></Link>
-              <Link href={brand.menuHref} className="rounded-full px-8 py-4 text-center text-base font-semibold text-white ring-1 ring-white/60 backdrop-blur-sm transition hover:bg-white/10"><T>View menu</T></Link>
+              <Link href={brand.menuHref} className="rounded-full px-8 py-4 text-center text-base font-semibold text-white ring-1 ring-white/60 backdrop-blur-sm transition hover:bg-white/10"><T>Explore the menu</T></Link>
             </div>
           ) : (
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
@@ -88,13 +89,13 @@ export function HomeView({ variant }: Props) {
       {/* Signature dishes — side-scrolling row */}
       <section className="pb-8 pt-10 md:pb-12 md:pt-16">
         <div className="mx-auto max-w-6xl px-5">
-        <p className="eyebrow">{pink ? <T>Sample menu</T> : <T>{"Chef's picks"}</T>}</p>
+        <p className="eyebrow">{pink ? <>01 / <T>Signature</T></> : <T>{"Chef's picks"}</T>}</p>
         {/* Heading and Full menu button side by side, on phones too */}
         <div className="mt-2 flex items-center justify-between gap-4">
           <h2 className="text-[1.9rem] font-semibold leading-tight sm:text-4xl md:text-6xl"><T>Signature dishes</T></h2>
           <Link href={brand.menuHref} className="shrink-0 whitespace-nowrap rounded-full bg-sea-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sea-800 md:px-6 md:py-3 md:text-base"><T>Full menu →</T></Link>
         </div>
-        {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
+        {pink && <p className="mt-3 max-w-lg text-ink-600"><span className="mr-2 inline-block rounded-full bg-sand-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-accent-text ring-1 ring-sand-200"><T>Sample</T></span><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
         </div>
         <div className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
           {signature.map((d) => (
@@ -143,8 +144,8 @@ export function HomeView({ variant }: Props) {
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-sun-500/15 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.05fr]">
           <div className="order-2 md:order-1">
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold"><T>Events</T></p>
-            <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Sunset sessions & private parties</T></h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold">03 / <T>Celebrate</T></p>
+            <h2 className="mt-2 text-4xl font-semibold md:text-6xl"><T>Make it a sunset to remember.</T></h2>
             <p className="mt-5 max-w-lg text-lg text-white/80"><T>{"Live DJ sets as the sun goes down, birthdays, company dinners and beach parties. Tell us your date and group size and we'll plan it with you."}</T></p>
             <ul className="mt-8 grid grid-cols-2 gap-3">
               {[
