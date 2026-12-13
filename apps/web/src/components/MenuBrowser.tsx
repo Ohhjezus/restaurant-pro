@@ -292,7 +292,7 @@ export function MenuBrowser() {
             const rows = list.filter((d) => d.category === c);
             if (!rows.length) return null;
             return (
-              <section key={c} className={`mt-16 first-of-type:mt-10 ${pink ? "max-lg:mt-12 max-lg:first-of-type:mt-6" : ""}`}>
+              <section key={c} id={pink ? `list-${c.toLowerCase().replace(/[^a-z]+/g, "-")}` : undefined} className={`mt-16 first-of-type:mt-10 scroll-mt-32 ${pink ? "max-lg:mt-12 max-lg:first-of-type:mt-6" : ""}`}>
                 <h3 className={pink ? "font-display border-b border-sand-200 pb-3 text-3xl font-semibold text-sea-950" : "font-display text-center text-lg font-semibold uppercase tracking-[0.3em] text-sun-300"}>{t(c)}</h3>
                 <div className="mt-6">
                   {rows.map((d) => (
@@ -332,8 +332,59 @@ export function MenuBrowser() {
         </div>
       )}
 
+      {/* Pink Salmon photos view: only dishes with a photo, per category; the rest are a tap away in the list */}
+      {pink && view === "photos" && (
+        <div data-testid="menu-photos" className="pb-24">
+          {CATEGORIES.filter((c) => c !== "All").map((c) => {
+            const rows = list.filter((d) => d.category === c);
+            if (!rows.length) return null;
+            const withPhoto = rows.filter((d) => d.photo);
+            const rest = rows.length - withPhoto.length;
+            return (
+              <section key={c} className="mt-12 first-of-type:mt-6">
+                <h3 className="font-display border-b border-sand-200 pb-3 text-3xl font-semibold text-sea-950">{t(c)}</h3>
+                {withPhoto.length ? (
+                  <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 lg:grid-cols-3 lg:gap-6">
+                    {withPhoto.map((d) => (
+                      <div key={d.id} className="relative">
+                        <span className="absolute right-2 top-2 z-10 lg:right-3 lg:top-3"><PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} onPhoto /></span>
+                        <button onClick={() => setOpen(d)} className="group block w-full text-left">
+                          <img src={cleanPhoto(d.photo)} alt={d.name} loading="lazy" className={`aspect-[4/3] w-full rounded-2xl ring-1 ring-sand-200 transition active:scale-[0.98] ${hasCleanPhoto(d.photo) ? "object-cover" : "bg-white object-contain"}`} />
+                          <span className="mt-2 block text-[1.1rem] font-display font-semibold leading-tight text-sea-950 lg:text-xl">{mt(d.id, "name", d.name)}</span>
+                          <span className="mt-0.5 block text-[15px] font-medium tabular-nums text-accent-text">฿{d.price}</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    {rows.map((d) => (
+                      <div key={d.id} className="flex items-center gap-3 border-b border-sand-200/70 py-3 last:border-0">
+                        <button onClick={() => setOpen(d)} className="min-w-0 flex-1 py-1 text-left">
+                          <span className="font-display block text-lg font-semibold leading-snug text-sea-950">{mt(d.id, "name", d.name)}</span>
+                          <span className="block text-sm text-ink-600">{d.line}</span>
+                        </button>
+                        <span className="text-base font-medium tabular-nums text-accent-text">{d.price}</span>
+                        <PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {withPhoto.length > 0 && rest > 0 && (
+                  <button onClick={() => { setView("list"); setTimeout(() => document.getElementById(`list-${c.toLowerCase().replace(/[^a-z]+/g, "-")}`)?.scrollIntoView({ behavior: "smooth" }), 60); }}
+                    className="mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold text-accent-text underline decoration-accent-text/40 underline-offset-[6px]">
+                    {t(rest === 1 ? "+ 1 more dish in List view" : "+ {n} more dishes in List view", { n: rest })}
+                  </button>
+                )}
+              </section>
+            );
+          })}
+          {list.length === 0 && <p className="py-16 text-center text-ink-600">{t("No dishes match these filters.")}</p>}
+        </div>
+      )}
+
       {/* Grid */}
-      <div className={`mt-6 grid gap-6 pb-24 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
+      <div className={`mt-6 grid gap-6 pb-24 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" || pink ? "hidden" : ""}`}>
         {list.map((d) => (
           <div key={d.id} className="relative h-full">
           <span className="absolute right-3 top-3 z-10">{pink ? <PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} onPhoto /> : <Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} />}</span>
@@ -359,7 +410,7 @@ export function MenuBrowser() {
 
       {/* Cart bar */}
       {count > 0 && (
-        <button onClick={() => openDrawer("cart")} className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-sea-950 px-5 py-4 text-white shadow-2xl">
+        <button onClick={() => openDrawer("cart")} className={`${pink ? "max-lg:hidden" : ""} fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-sea-950 px-5 py-4 text-white shadow-2xl`}>
           <span className="font-semibold">{t(count > 1 ? "{n} items" : "{n} item", { n: count })} · ฿{total}</span>
           <span className="rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-on-cta">{t("Order →")}</span>
         </button>

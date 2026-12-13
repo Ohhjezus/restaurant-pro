@@ -22,7 +22,7 @@ export function PinkHeader({ quietTop = false }: { quietTop?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { count, openDrawer, setSearchOpen, orders } = useCart();
+  const { count, total, openDrawer, setSearchOpen, orders } = useCart();
   const links = brand.nav.filter((l) => l.label !== "Home");
 
   useEffect(() => {
@@ -120,7 +120,14 @@ export function PinkHeader({ quietTop = false }: { quietTop?: boolean }) {
           className={`fixed inset-x-0 bottom-0 z-50 border-t border-sand-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl transition-transform duration-300 lg:hidden ${showMark && !open ? "translate-y-0" : "translate-y-full"}`}
         >
           <div className="mx-auto flex max-w-xl items-center gap-3">
-            <Link href={brand.bookHref} className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-sun-500 font-semibold text-on-cta transition hover:bg-sun-600">{t("Request a table")}</Link>
+            {count > 0 ? (
+              <button onClick={() => openDrawer("cart")} className="flex min-h-12 flex-1 items-center justify-between rounded-full bg-sea-950 pl-5 pr-1.5 text-white transition active:scale-[0.99]">
+                <span className="font-semibold tabular-nums">{t(count > 1 ? "{n} items" : "{n} item", { n: count })} · ฿{total}</span>
+                <span className="rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-on-cta">{t("Order →")}</span>
+              </button>
+            ) : (
+              <Link href={brand.bookHref} className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-sun-500 font-semibold text-on-cta transition hover:bg-sun-600 active:scale-[0.99]">{t("Request a table")}</Link>
+            )}
             <button data-open-chat="" aria-label={t("Chat with the concierge")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sea-950 ring-1 ring-sea-950/20 transition hover:bg-sea-950/[0.05]">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 18.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H8.5L4 19.5Z" /></svg>
             </button>
