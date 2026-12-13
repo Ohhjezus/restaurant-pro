@@ -7,6 +7,7 @@ import { MapToggle } from "@/components/MapToggle";
 import { MenuText, T } from "@/i18n";
 import { PINK_SALMON as brand } from "@/data/brands";
 import { psDishes, psDrinks } from "@/data/pinkMenu";
+import { cleanPhoto } from "@/data/pinkPhotos";
 
 // Chef's recommendations from their printed menu (all have photos).
 const picks = psDishes.filter((d) => d.tags.includes("signature") && d.photo).slice(0, 8);
@@ -27,8 +28,8 @@ const OCCASIONS = [
 ];
 
 const shadow = "shadow-[0_18px_44px_-22px_rgb(20_44_50/0.4)]";
-const btnCoral = "inline-flex min-h-[52px] items-center justify-center rounded-full bg-sun-500 px-6 text-center font-semibold text-on-cta transition hover:bg-sun-600";
-const btnLine = "inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-center font-semibold text-sea-950 ring-1 ring-sea-950/25 transition hover:bg-sea-950/[0.04] hover:ring-sea-950/50";
+const btnCoral = "active:scale-[0.98] inline-flex min-h-[52px] items-center justify-center rounded-full bg-sun-500 px-6 text-center font-semibold text-on-cta transition hover:bg-sun-600";
+const btnLine = "active:scale-[0.98] inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-center font-semibold text-sea-950 ring-1 ring-sea-950/25 transition hover:bg-sea-950/[0.04] hover:ring-sea-950/50";
 
 export function PinkHome() {
   const note = <T>Website preview · opening hours and contact details awaiting confirmation</T>;
@@ -42,7 +43,7 @@ export function PinkHome() {
         <div className="lg:hidden">
           <div className="relative h-[62svh] min-h-[420px] overflow-hidden md:h-[58svh]">
             <img src="/photos/ps-sand.jpg" srcSet="/photos/ps-sand-800.jpg 800w, /photos/ps-sand.jpg 1400w" sizes="(min-width: 1024px) 58vw, 100vw" alt="Bean bags and woven parasols on the beach under a blue sky" fetchPriority="high" className="ps-settle absolute inset-0 h-full w-full object-cover object-[62%_50%]" />
-            <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/30 to-transparent" />
+            <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#142c32]/55 via-[#142c32]/20 to-transparent" />
           </div>
           <div className={`relative z-10 mx-4 -mt-24 max-w-lg rounded-[1.75rem] bg-white px-6 pb-6 pt-5 text-center ${shadow} sm:mx-auto`}>
             <h1><img src="/photos/pink-salmon-logo.webp" alt="Pink Salmon Beachhouse" width={640} height={631} className="mx-auto w-[104px]" /></h1>
@@ -52,8 +53,8 @@ export function PinkHome() {
               <Link href={brand.bookHref} className={`${btnCoral} !min-h-12 !px-3 text-[15px]`}><T>Request a table</T></Link>
               <Link href={brand.menuHref} className={`${btnLine} !min-h-12 !px-3 text-[15px]`}><T>View menu</T></Link>
             </div>
+            <p className="mx-auto mt-4 max-w-[30ch] text-[12px] leading-snug text-ink-600">{note}</p>
           </div>
-          <p className="mx-auto max-w-sm px-6 pb-2 pt-4 text-center text-[13px] leading-snug text-ink-600">{note}</p>
         </div>
         <div className="mx-auto grid max-lg:hidden max-w-[88rem] gap-8 px-3 pb-4 pt-20 sm:px-5 lg:min-h-[100svh] lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-14 lg:pb-5 lg:pt-20">
           <div className="px-2 text-center sm:px-0 lg:pl-8 lg:text-left xl:pl-14">
@@ -83,7 +84,7 @@ export function PinkHome() {
       {/* From the kitchen: dish photos sit straight on white, like the printed menu */}
       <section className="bg-sand-50 lg:bg-white lg:py-24">
         {/* Phones & tablets: a side-scrolling row of dishes */}
-        <div className="py-14 lg:hidden">
+        <div className="pb-14 pt-16 lg:hidden">
           <div className="flex items-end justify-between gap-4 px-5">
             <h2 className="text-[2.25rem] font-medium leading-[1.05] text-sea-950"><T>From the kitchen</T></h2>
             <Link href={brand.menuHref} className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-accent-text underline decoration-accent-text/40 underline-offset-[6px]"><T>See all</T></Link>
@@ -92,8 +93,8 @@ export function PinkHome() {
           <ul className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {picks.map((d) => (
               <li key={d.id} className="w-[58vw] max-w-[250px] shrink-0 snap-start">
-                <a href={`${brand.menuHref}?dish=${d.id}`} className="block h-full rounded-[1.25rem] bg-white p-3 ring-1 ring-sand-200">
-                  <img src={d.photo} alt={d.name} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-contain" />
+                <a href={`${brand.menuHref}?dish=${d.id}`} className="block h-full rounded-[1.25rem] bg-white p-2.5 ring-1 ring-sand-200 transition active:scale-[0.98]">
+                  <img src={cleanPhoto(d.photo)} alt={d.name} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
                   <h3 className="mt-2 line-clamp-2 min-h-[2.5em] px-1 text-[1.15rem] font-semibold leading-[1.25] text-sea-950"><MenuText id={d.id} field="name">{d.name}</MenuText></h3>
                   <p className="mt-1 px-1 text-[15px] font-medium tabular-nums text-accent-text">฿{d.price}</p>
                 </a>
@@ -120,7 +121,7 @@ export function PinkHome() {
               <li key={d.id} className={i >= 6 ? "max-md:hidden" : ""}>
                 <a href={`${brand.menuHref}?dish=${d.id}`} className="group block">
                   <div className="overflow-hidden rounded-2xl bg-white">
-                    <img src={d.photo} alt={d.name} loading="lazy" className="aspect-[4/3] w-full object-contain transition duration-500 group-hover:scale-[1.04]" />
+                    <img src={cleanPhoto(d.photo)} alt={d.name} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                   </div>
                   <h3 className="mt-3 text-[1.2rem] font-semibold leading-[1.2] text-sea-950 md:text-2xl"><MenuText id={d.id} field="name">{d.name}</MenuText></h3>
                   <p className="mt-1 text-[15px] font-medium tabular-nums text-accent-text">฿{d.price}</p>
@@ -138,7 +139,7 @@ export function PinkHome() {
       {/* Spaces: four big photos, one per seating area */}
       <section id="spaces" className="scroll-mt-14 bg-white lg:scroll-mt-16 lg:bg-sand-50 lg:py-24">
         {/* Phones & tablets: swipeable photo cards with overlapping captions */}
-        <div className="pb-14 pt-14 lg:hidden">
+        <div className="pb-10 pt-14 lg:hidden">
           <h2 className="max-w-md text-balance px-5 text-[2.25rem] font-medium leading-[1.05] text-sea-950"><T>Pick your spot by the sea</T></h2>
           <p className="mt-2 max-w-md px-5 text-[15px] text-ink-600"><T>Four ways to spend the day — from bare feet in the sand to a cool room on a hot afternoon.</T></p>
           <ul className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

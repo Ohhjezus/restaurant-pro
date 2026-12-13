@@ -8,6 +8,7 @@ import { ForYou } from "@/components/ForYou";
 import { useMenuText, useT } from "@/i18n";
 import { useBrand } from "@/components/BrandProvider";
 import { psDishes, psDrinks, PS_CATEGORIES, PS_DRINK_SECTIONS } from "@/data/pinkMenu";
+import { cleanPhoto, hasCleanPhoto } from "@/data/pinkPhotos";
 import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 
 const SK_CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
@@ -237,7 +238,7 @@ export function MenuBrowser() {
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
       <div className={`sticky z-20 -mx-5 mt-8 flex items-center gap-2 border-y py-2.5 pl-5 backdrop-blur ${pink ? "top-14 lg:top-16 border-sand-200 bg-white/95" : "top-[60px] border-white/10 bg-sea-950/90"}`}>
         <button data-open-chat="Can you recommend some dishes for me?" className={`relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 ${pink ? "min-h-11 max-lg:!shadow-none" : "py-2.5"} text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95`}>{t("✨ Ask AI")}</button>
-        <div ref={chipsRef} onScroll={bubbleChips} className={`${pink ? "max-lg:pl-4" : ""} flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden`}>
+        <div ref={chipsRef} onScroll={bubbleChips} className={`${pink ? "max-lg:pl-0 max-lg:[mask-image:none]" : ""} flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden`}>
           {CATEGORIES.map((c, i) => (
             <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${pink ? (cat === c ? "bg-sea-950 text-white" : "bg-sand-50 text-sea-950 ring-1 ring-inset ring-sand-200 hover:bg-sand-100 max-lg:bg-white") : cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
           ))}
@@ -266,13 +267,17 @@ export function MenuBrowser() {
             const rows = list.filter((d) => d.category === c);
             if (!rows.length) return null;
             return (
-              <section key={c} className="mt-16 first-of-type:mt-10">
+              <section key={c} className={`mt-16 first-of-type:mt-10 ${pink ? "max-lg:mt-12 max-lg:first-of-type:mt-6" : ""}`}>
                 <h3 className={pink ? "font-display border-b border-sand-200 pb-3 text-3xl font-semibold text-sea-950" : "font-display text-center text-lg font-semibold uppercase tracking-[0.3em] text-sun-300"}>{t(c)}</h3>
                 <div className="mt-6">
                   {rows.map((d) => (
-                    <div key={d.id} className="flex items-start gap-3 py-5">
+                    <div key={d.id} className={`flex items-start gap-3 py-5 ${pink ? "max-lg:py-4" : ""}`}>
                     <span className="pt-1"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} light={pink} /></span>
-                    <button onClick={() => setOpen(d)} className="group min-w-0 flex-1 text-left">
+                    <button onClick={() => setOpen(d)} className="group flex min-w-0 flex-1 gap-3 text-left">
+                      {pink && (d.photo
+                        ? <img src={cleanPhoto(d.photo)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-white object-cover ring-1 ring-sand-200 lg:hidden" />
+                        : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sand-50 ring-1 ring-sand-200 lg:hidden"><img src="/photos/pink-salmon-mark.webp" alt="" className="h-7 w-7 opacity-50" /></span>)}
+                      <span className="block min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-4">
                         <span className={`font-display text-xl font-semibold transition ${L.hover} ${pink ? "" : "lowercase"}`}>
                           {mt(d.id, "name", d.name)}
@@ -284,6 +289,7 @@ export function MenuBrowser() {
                       </span>
                       <span className={`mt-2 block text-[15px] ${L.soft} ${pink ? "" : "lowercase"}`}>{pink ? [d.line, d.description !== d.line ? d.description : ""].filter(Boolean).join(" · ") : mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</span>
                       {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
+                      </span>
                     </button>
                     </div>
                   ))}
@@ -303,7 +309,7 @@ export function MenuBrowser() {
           <button onClick={() => setOpen(d)} className={`group h-full w-full overflow-hidden rounded-3xl bg-card text-left text-ink-900 ring-1 ring-sand-200 transition ${pink ? "hover:ring-sea-950/30" : "shadow-sm hover:-translate-y-1 hover:shadow-xl"}`}>
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               {d.photo ? (
-                <img src={d.photo} alt={d.name} loading="lazy" className={`h-full w-full transition duration-500 group-hover:scale-105 ${pink ? "bg-white object-contain" : "object-cover"}`} />
+                <img src={pink ? cleanPhoto(d.photo) : d.photo} alt={d.name} loading="lazy" className={`h-full w-full transition duration-500 group-hover:scale-105 ${pink && !hasCleanPhoto(d.photo) ? "bg-white object-contain" : "object-cover"}`} />
               ) : (
                 <span aria-hidden className="flex h-full w-full items-center justify-center bg-sand-100 text-5xl opacity-60">🍽️</span>
               )}
@@ -333,7 +339,7 @@ export function MenuBrowser() {
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={open.name}>
           <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-card text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
-              {open.photo ? <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className={`aspect-[4/3] w-full ${pink ? "bg-white object-contain" : "object-cover"}`} /> : <div className="h-16" />}
+              {open.photo ? <img src={pink ? cleanPhoto(open.photo) : open.photo.replace("w=900", "w=1400")} alt={open.name} className={`aspect-[4/3] w-full ${pink && !hasCleanPhoto(open.photo) ? "bg-white object-contain" : "object-cover"}`} /> : <div className="h-16" />}
               <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label={t("Close")}>✕</button>
             </div>
             <div className="p-6">

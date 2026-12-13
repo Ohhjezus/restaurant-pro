@@ -49,7 +49,7 @@ export function PinkHeader({ quietTop = false }: { quietTop?: boolean }) {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-[56] transition-[background-color,box-shadow] duration-300 ${scrolled || open ? "bg-white/90 shadow-[0_1px_0_rgb(20_44_50/0.08)] backdrop-blur-xl" : "bg-transparent"}`}>
+      <header className={`fixed inset-x-0 top-0 z-[56] transition-[background-color,box-shadow] duration-300 ${scrolled || open ? "bg-white/90 shadow-[0_1px_0_rgb(20_44_50/0.08)] backdrop-blur-xl max-lg:bg-white max-lg:backdrop-blur-none" : "bg-transparent"}`}>
         <nav className="mx-auto flex h-14 lg:h-16 max-w-[88rem] items-center justify-between gap-2 pl-5 pr-3 md:pr-5">
           <Link href="/pink-salmon/" aria-label={brand.name} tabIndex={showMark ? 0 : -1} className={`flex min-h-11 items-center transition-opacity duration-300 ${showMark ? "opacity-100" : "pointer-events-none opacity-0"}`}>
             <img src="/photos/pink-salmon-wordmark.webp" alt={brand.name} width={628} height={116} className="h-[22px] w-auto sm:h-7 md:h-8" />

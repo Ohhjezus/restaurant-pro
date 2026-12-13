@@ -48,16 +48,16 @@ function PinkMenuView() {
   return (
     <div className="bg-white text-sea-950">
       <SiteHeader />
-      <section className="bg-white px-5 pb-6 pt-20 lg:bg-sand-50 lg:pb-16 lg:pt-32">
-        <div className="mx-auto grid max-w-6xl items-end gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+      <section className="bg-white px-5 pb-2 pt-[4.75rem] lg:bg-sand-50 lg:pb-16 lg:pt-32">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_6rem] items-start gap-4 sm:grid-cols-[1fr_9rem] lg:grid-cols-[1fr_1.15fr] lg:items-end lg:gap-14">
           <div>
-            <h1 className="text-[3rem] font-medium leading-none lg:text-8xl"><T>Menu</T></h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-600 lg:mt-5 lg:text-[17px]">
+            <h1 className="text-[2.6rem] font-medium leading-none lg:text-8xl"><T>Menu</T></h1>
+            <p className="mt-3 max-w-md text-[13px] leading-relaxed text-ink-600 lg:mt-5 lg:text-[17px]">
               <T>{"Dishes and prices from Pink Salmon's printed menu. All prices in THB, plus 10% service charge. Please tell us about any food allergy before ordering."}</T>
             </p>
-            <p className="mt-4 text-sm text-ink-600"><T vars={{ dishes: PS_DISH_COUNT, drinks: PS_DRINK_COUNT }}>{"{dishes} dishes and {drinks} drinks. Tick a dish to add it to a pre-order with your table request."}</T></p>
+            <p className="mt-4 text-sm text-ink-600 max-lg:hidden"><T vars={{ dishes: PS_DISH_COUNT, drinks: PS_DRINK_COUNT }}>{"{dishes} dishes and {drinks} drinks. Tick a dish to add it to a pre-order with your table request."}</T></p>
           </div>
-          <img src="/photos/pink-salmon-food.jpg" srcSet="/photos/pink-salmon-food-800.jpg 800w, /photos/pink-salmon-food.jpg 1440w" sizes="(min-width: 768px) 55vw, 100vw" alt="Thai dishes and drinks on a wooden table" fetchPriority="high" className="aspect-[3/2] w-full rounded-[1.5rem] object-cover" />
+          <img src="/photos/pink-salmon-food.jpg" srcSet="/photos/pink-salmon-food-800.jpg 800w, /photos/pink-salmon-food.jpg 1440w" sizes="(min-width: 768px) 55vw, 100vw" alt="Thai dishes and drinks on a wooden table" fetchPriority="high" className="aspect-[3/2] w-full rounded-[1.5rem] object-cover max-lg:mt-1 max-lg:aspect-square max-lg:rounded-2xl" />
         </div>
       </section>
 

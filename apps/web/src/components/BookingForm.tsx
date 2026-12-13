@@ -71,7 +71,10 @@ export function BookingForm() {
   }
 
   const field = "mt-1.5 w-full rounded-2xl bg-card px-4 py-3 text-base text-ink-900 ring-1 ring-sand-200 outline-none transition focus:ring-2 focus:ring-sun-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600";
-  const label = "block text-sm font-medium text-ink-900";
+  const label = "block text-sm font-medium text-ink-900 max-lg:relative";
+  // Phones/tablets: one flat look for every select (iOS draws its own bubbly control otherwise).
+  const sel = "max-lg:min-h-[3.125rem] max-lg:appearance-none max-lg:pr-10";
+  const chevron = <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute right-4 top-[2.75rem] text-ink-600 lg:hidden"><path d="M3 5l4 4 4-4" /></svg>;
   const err = (k: keyof Errors) => errors[k] ? <p id={`${uid}-${k}-err`} className="mt-1.5 text-sm text-red-700 dark:text-red-300">{errors[k]}</p> : null;
   const a11y = (k: keyof Errors) => ({ id: `${uid}-${k}`, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined });
 
@@ -100,13 +103,13 @@ export function BookingForm() {
 
       <div className="mt-6 grid grid-cols-2 gap-4">
         <label className={`${label} col-span-2 sm:col-span-1`}>{t("Date")}
-          <input type="date" min={bkkToday()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={field} {...a11y("date")} />
+          <input type="date" min={bkkToday()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={`${field} max-lg:min-h-[3.125rem] [&::-webkit-date-and-time-value]:text-left`} {...a11y("date")} />
           {err("date")}
         </label>
         <label className={label}>{t("Time")}
-          <select value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} className={field} {...a11y("time")}>
+          <select value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} className={`${field} ${sel}`} {...a11y("time")}>
             {times().map((x) => <option key={x}>{x}</option>)}
-          </select>
+          </select>{chevron}
           {err("time")}
         </label>
         <label className={label}>{t("Guests")}
@@ -115,15 +118,15 @@ export function BookingForm() {
         </label>
         {kind === "event" ? (
           <label className={`${label} col-span-2 sm:col-span-1`}>{t("Occasion")}
-            <select value={f.event} onChange={(e) => setF({ ...f, event: e.target.value })} className={field}>
+            <select value={f.event} onChange={(e) => setF({ ...f, event: e.target.value })} className={`${field} ${sel}`}>
               {EVENTS.map((x) => <option key={x} value={x}>{t(x)}</option>)}
-            </select>
+            </select>{chevron}
           </label>
         ) : (
           <label className={`${label} col-span-2 sm:col-span-1`}>{t("Seating preference")}
-            <select value={f.seating} onChange={(e) => setF({ ...f, seating: e.target.value })} className={field}>
+            <select value={f.seating} onChange={(e) => setF({ ...f, seating: e.target.value })} className={`${field} ${sel}`}>
               {SEATING.map((x) => <option key={x} value={x}>{t(x)}</option>)}
-            </select>
+            </select>{chevron}
           </label>
         )}
         <label className={`${label} col-span-2`}>{t("Your name")}
