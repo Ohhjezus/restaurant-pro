@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangSwitch, useT } from "@/i18n";
 import { useCart } from "@/components/CartProvider";
 import { useBrand } from "@/components/BrandProvider";
+import { PinkHeader } from "@/components/PinkHeader";
 
 
 
@@ -17,7 +18,13 @@ const IconBtn = ({ label, onClick, children, badge }: { label: string; onClick: 
   </button>
 );
 
+/** Picks the header for the current restaurant: Pink Salmon has its own light header. */
 export function SiteHeader({ announce = false }: { announce?: boolean }) {
+  const brand = useBrand();
+  return brand.id === "pink-salmon" ? <PinkHeader quietTop={announce} /> : <SunsetHeader announce={announce} />;
+}
+
+function SunsetHeader({ announce = false }: { announce?: boolean }) {
   const t = useT();
   const brand = useBrand();
   const links = brand.nav;

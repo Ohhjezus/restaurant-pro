@@ -91,7 +91,7 @@ export const PINK_SALMON: Brand = {
     confirm: "✅ Send request",
   },
   strip: ["Seats on the sand", "Poolside deck", "Shaded terrace", "Air-con room"],
-  themeColor: "#1b2c33",
+  themeColor: "#f6f1e9",
 };
 
 export const BRANDS = { sunset: SUNSET, "pink-salmon": PINK_SALMON } as const;

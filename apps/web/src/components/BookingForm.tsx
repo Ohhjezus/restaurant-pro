@@ -20,6 +20,7 @@ type Errors = Partial<Record<"date" | "time" | "guests" | "name" | "phone", stri
 export function BookingForm() {
   const t = useT();
   const brand = useBrand();
+  const soft = brand.id === "pink-salmon"; // bright & airy: a faint shadow instead of a heavy one
   const uid = useId();
   const [kind, setKind] = useState<"table" | "event">("table");
   useEffect(() => { if (new URLSearchParams(location.search).get("type") === "event") setKind("event"); }, []);
@@ -76,7 +77,7 @@ export function BookingForm() {
 
   if (state === "done") {
     return (
-      <div id={`${uid}-done`} role="status" className="scroll-mt-24 rounded-[2rem] bg-card p-7 text-ink-900 shadow-2xl ring-1 ring-sand-200 md:p-9">
+      <div id={`${uid}-done`} role="status" className={`scroll-mt-24 rounded-[2rem] bg-card p-7 text-ink-900 ring-1 ring-sand-200 md:p-9 ${soft ? "" : "shadow-2xl"}`}>
         <p className="eyebrow">{kind === "event" ? t("Enquiry sent") : t("Request sent")}</p>
         <h2 className="mt-2 text-3xl font-semibold md:text-4xl">{t("Thank you, {name}.", { name: f.name.trim().split(" ")[0] })}</h2>
         <p className="mt-4 text-ink-600">{t("{guests} guests · {date} at {time}", { guests: f.guests, date: f.date, time: f.time })}</p>
@@ -88,7 +89,7 @@ export function BookingForm() {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="rounded-[2rem] bg-card p-6 text-ink-900 shadow-2xl ring-1 ring-sand-200 md:p-8">
+    <form noValidate onSubmit={submit} className={`rounded-[2rem] bg-card p-6 text-ink-900 ring-1 ring-sand-200 md:p-8 ${soft ? "shadow-[0_24px_60px_-30px_rgb(20_44_50/0.25)]" : "shadow-2xl"}`}>
       <div role="group" aria-label={t("Request type")} className="grid grid-cols-2 rounded-full bg-sand-100 p-1 text-sm font-semibold">
         {(["table", "event"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`min-h-11 rounded-full transition ${kind === k ? "bg-sea-950 text-white shadow" : "text-ink-600 hover:text-ink-900"}`}>

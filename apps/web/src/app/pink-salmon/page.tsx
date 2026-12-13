@@ -23,6 +23,7 @@ const jsonLd = {
   image: "https://demo.burmadigital.com/og-pink-salmon.jpg",
   logo: "https://demo.burmadigital.com/photos/pink-salmon-logo.webp",
   address: { "@type": "PostalAddress", addressLocality: "Jomtien Beach, Pattaya", addressCountry: "TH" },
+  hasMenu: "https://demo.burmadigital.com/pink-salmon/menu/",
 };
 
 export default function PinkSalmonPreview() {

@@ -70,13 +70,13 @@ export function MenuText({ id, field, children }: { id: string; field: "name" | 
 }
 
 /** Language switch (pills), used in the burger menu. */
-export function LangSwitch({ className = "" }: { className?: string }) {
+export function LangSwitch({ className = "", tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   const { lang, setLang } = useLang();
   return (
     <div role="radiogroup" aria-label="Language" className={`flex flex-wrap justify-center gap-2 ${className}`}>
       {LANGS.map((l) => (
         <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)}
-          className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition ${lang === l.code ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>
+          className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition ${tone === "light" ? (lang === l.code ? "bg-sea-950 text-white" : "bg-sand-50 text-sea-950 ring-1 ring-sand-200 hover:bg-sand-100") : lang === l.code ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>
           {l.label}
         </button>
       ))}

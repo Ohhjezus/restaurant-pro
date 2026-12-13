@@ -3,12 +3,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MenuBrowser } from "@/components/MenuBrowser";
 import { PhotoWindow } from "@/components/PhotoWindow";
 import { photos } from "@/data/restaurant";
-import { SUNSET, type Brand } from "@/data/brands";
+import { PINK_SALMON, SUNSET, type Brand } from "@/data/brands";
+import { psDishes, psDrinks } from "@/data/pinkMenu";
+import Link from "next/link";
+
+const PS_DISH_COUNT = psDishes.length;
+const PS_DRINK_COUNT = psDrinks.length;
 import { T } from "@/i18n";
 
 /** Menu page body, shared by /menu/ (demo) and /pink-salmon/menu/ (client preview). */
 export function MenuView({ brand = SUNSET }: { brand?: Brand }) {
-  const pink = brand.id === "pink-salmon";
+  if (brand.id === "pink-salmon") return <PinkMenuView />;
   return (
     <div className="bg-sea-950 text-white">
       <SiteHeader />
@@ -17,16 +22,10 @@ export function MenuView({ brand = SUNSET }: { brand?: Brand }) {
       <section className="mx-auto max-w-3xl px-5 pb-6 pt-28 md:pt-36">
         <h1 data-bar-title="Menu" className="font-display text-center text-5xl font-semibold lowercase tracking-[0.12em] text-sun-300 md:text-6xl"><T>Menu</T></h1>
         <div className="relative mt-12 pb-[10%]">
-          <img src={pink ? "/photos/pink-salmon-food.jpg" : photos.spread} alt={pink ? "Thai dishes and drinks on a wooden table" : "A spread of Thai dishes"} className="aspect-[3/2] w-[68%] object-cover shadow-2xl" />
-          <img src={pink ? "/photos/ps-deck.jpg" : photos.sunset} alt={pink ? "Poolside deck with sofas" : "Sunset over the beach"} className="absolute right-0 top-[14%] aspect-[3/2] w-[44%] object-cover shadow-2xl" />
+          <img src={photos.spread} alt="A spread of Thai dishes" className="aspect-[3/2] w-[68%] object-cover shadow-2xl" />
+          <img src={photos.sunset} alt="Sunset over the beach" className="absolute right-0 top-[14%] aspect-[3/2] w-[44%] object-cover shadow-2xl" />
         </div>
-        {pink ? (
-          <p className="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 p-4 text-center text-sm text-white/80 ring-1 ring-white/15">
-            <T>{"Dishes and prices from Pink Salmon's printed menu. All prices in THB, plus 10% service charge. Please tell us about any food allergy before ordering."}</T>
-          </p>
-        ) : (
-          <p className="mx-auto mt-6 max-w-md text-center text-white/60"><T>Tap any dish for photos, details and allergens — and pre-order it with your table.</T></p>
-        )}
+        <p className="mx-auto mt-6 max-w-md text-center text-white/60"><T>Tap any dish for photos, details and allergens — and pre-order it with your table.</T></p>
       </section>
 
       <section className="mx-auto max-w-6xl px-5">
@@ -34,12 +33,43 @@ export function MenuView({ brand = SUNSET }: { brand?: Brand }) {
       </section>
 
       {/* Make a reservation */}
-      <PhotoWindow src={pink ? "/photos/ps-lounge.jpg" : photos.seaTable} alt={pink ? "Sofas on the sand under string lights at dusk" : "Table by the sea"} className="h-[50vh] md:h-[60vh]" shade={0.4}>
+      <PhotoWindow src={photos.seaTable} alt="Table by the sea" className="h-[50vh] md:h-[60vh]" shade={0.4}>
         <div>
-          <h2 className="font-display text-4xl font-semibold md:text-5xl">{pink ? <T>Request a table</T> : <T>Make a reservation</T>}</h2>
+          <h2 className="font-display text-4xl font-semibold md:text-5xl"><T>Make a reservation</T></h2>
           <a href={brand.bookHref} data-open-chat="I would like to book a table" className="mt-6 inline-block rounded-full bg-sun-500 px-7 py-3.5 font-semibold text-on-cta shadow-lg transition hover:bg-sun-600"><T>Find a table</T></a>
         </div>
       </PhotoWindow>
+    </div>
+  );
+}
+
+/** Pink Salmon menu: light page, the real menu on white, a quiet request block at the end. */
+function PinkMenuView() {
+  return (
+    <div className="bg-white text-sea-950">
+      <SiteHeader />
+      <section className="bg-sand-50 px-5 pb-12 pt-24 md:pb-16 md:pt-32">
+        <div className="mx-auto grid max-w-6xl items-end gap-8 md:grid-cols-[1fr_1.15fr] md:gap-14">
+          <div>
+            <h1 className="text-[3.5rem] font-medium leading-none md:text-8xl"><T>Menu</T></h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-600">
+              <T>{"Dishes and prices from Pink Salmon's printed menu. All prices in THB, plus 10% service charge. Please tell us about any food allergy before ordering."}</T>
+            </p>
+            <p className="mt-4 text-sm text-ink-600"><T vars={{ dishes: PS_DISH_COUNT, drinks: PS_DRINK_COUNT }}>{"{dishes} dishes and {drinks} drinks. Tick a dish to add it to a pre-order with your table request."}</T></p>
+          </div>
+          <img src="/photos/pink-salmon-food.jpg" srcSet="/photos/pink-salmon-food-800.jpg 800w, /photos/pink-salmon-food.jpg 1440w" sizes="(min-width: 768px) 55vw, 100vw" alt="Thai dishes and drinks on a wooden table" fetchPriority="high" className="aspect-[3/2] w-full rounded-[1.5rem] object-cover" />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5">
+        <MenuBrowser />
+      </section>
+
+      <section className="bg-sand-50 px-5 py-16 text-center md:py-24">
+        <h2 className="mx-auto max-w-lg text-[2.5rem] font-medium leading-tight md:text-6xl"><T>Your table on the sand</T></h2>
+        <p className="mx-auto mt-3 max-w-md text-ink-600"><T>Send a table request any time of day — the team will confirm.</T></p>
+        <Link href={PINK_SALMON.bookHref} className="mt-8 inline-flex min-h-[52px] items-center justify-center rounded-full bg-sun-500 px-8 font-semibold text-on-cta transition hover:bg-sun-600"><T>Request a table</T></Link>
+      </section>
     </div>
   );
 }

@@ -157,3 +157,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     box-shadow: 0 10px 40px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.25);
   }
 }
+
+/* Pink Salmon hero photo: one slow settle on load (the page's only ambient motion). */
+@keyframes ps-settle { from { transform: scale(1.06); } to { transform: none; } }
+.ps-settle { animation: ps-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .ps-settle { animation: none; } }

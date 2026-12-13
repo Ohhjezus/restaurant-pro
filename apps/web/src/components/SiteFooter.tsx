@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useBrand } from "@/components/BrandProvider";
 import { T } from "@/i18n";
+import { PinkFooter } from "@/components/PinkFooter";
 
 export function SiteFooter() {
   const brand = useBrand();
+  if (brand.id === "pink-salmon") return <PinkFooter />;
   const links = [...brand.nav.filter((l) => l.label !== "Home"), { href: brand.bookHref, label: "Book" }];
   return (
     <footer className="bg-sea-950 text-white/80">
