@@ -2,12 +2,14 @@
 // Shared by the website (src/) and the AI assistant (worker/).
 // Photos: Unsplash (free to use under the Unsplash License).
 
+import { psDishes, psDrinks } from "./pinkMenu";
+
 export type Dish = {
   id: string;
   name: string;
   description: string;
   price: number; // THB
-  category: "Starters" | "Mains" | "Seafood" | "Vegetarian" | "Sides" | "Desserts";
+  category: string; // demo: Starters | Mains | Seafood | Vegetarian | Sides | Desserts
   tags: ("vegetarian" | "spicy" | "signature")[];
   allergens: string[];
   line: string; // short ingredient line for the list menu, " · " separated
@@ -94,7 +96,7 @@ export const dishes: Dish[] = [
 ];
 
 // Drinks — list only (ordered at the table). Demo menu.
-export type Drink = { id: string; name: string; line: string; price: number; section: "Signature cocktails" | "No alcohol" | "Beer & wine"; tags?: ("signature" | "alcohol-free")[] };
+export type Drink = { id: string; name: string; line: string; price: number; section: string; tags?: ("signature" | "alcohol-free")[] };
 export const drinks: Drink[] = [
   { id: "jomtien-sunset", name: "Jomtien Sunset", line: "white rum · passion fruit · lime · chilli salt rim", price: 260, section: "Signature cocktails", tags: ["signature"] },
   { id: "lemongrass-mojito", name: "Lemongrass Mojito", line: "rum · lemongrass · mint · lime · soda", price: 240, section: "Signature cocktails" },
@@ -117,15 +119,26 @@ export type Opts = Record<string, string>;
 export type OrderItem = { id: string; name: string; price: number; photo?: string; kind: "dish" | "drink"; spicy?: boolean };
 
 export function findItem(id: string): OrderItem | undefined {
-  const d = dishes.find((x) => x.id === id);
+  const d = dishes.find((x) => x.id === id) || psDishes.find((x) => x.id === id);
   if (d) return { id: d.id, name: d.name, price: d.price, photo: d.photo, kind: "dish", spicy: d.tags.includes("spicy") };
-  const k = drinks.find((x) => x.id === id);
+  const k = drinks.find((x) => x.id === id) || psDrinks.find((x) => x.id === id);
   if (k) return { id: k.id, name: k.name, price: k.price, kind: "drink" };
   return undefined;
 }
 
 /** Which choices an item offers. Savoury dishes: spice level. Soft drinks: sugar + ice. */
 export function optionsFor(id: string): { key: string; label: string; values: readonly string[]; def: string }[] {
+  if (id.startsWith("ps-")) {
+    // Pink Salmon: spice level only for dishes the menu calls spicy; sugar & ice only for fruit shakes.
+    const pd = psDishes.find((x) => x.id === id);
+    if (pd) return pd.tags.includes("spicy") ? [{ key: "spice", label: "Spice level", values: SPICE_LEVELS, def: "Medium" }] : [];
+    const pk = psDrinks.find((x) => x.id === id);
+    if (pk?.section === "Fruit shakes") return [
+      { key: "sugar", label: "Sugar level", values: SUGAR_LEVELS, def: "50%" },
+      { key: "ice", label: "Ice", values: ICE_LEVELS, def: "Normal ice" },
+    ];
+    return [];
+  }
   const d = dishes.find((x) => x.id === id);
   if (d) return d.category === "Desserts" || d.category === "Sides" ? [] : [{ key: "spice", label: "Spice level", values: SPICE_LEVELS, def: d.tags.includes("spicy") ? "Medium" : "Not spicy" }];
   const k = drinks.find((x) => x.id === id);

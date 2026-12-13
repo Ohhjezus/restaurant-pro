@@ -7,9 +7,11 @@ import { useCart } from "@/components/CartProvider";
 import { ForYou } from "@/components/ForYou";
 import { useMenuText, useT } from "@/i18n";
 import { useBrand } from "@/components/BrandProvider";
+import { psDishes, psDrinks, PS_CATEGORIES, PS_DRINK_SECTIONS } from "@/data/pinkMenu";
 import { recordAdd, recordView, usualSpice, usualSugar } from "@/lib/taste";
 
-const CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
+const SK_CATEGORIES = ["All", "Starters", "Mains", "Seafood", "Vegetarian", "Sides", "Desserts"] as const;
+const SK_DRINK_SECTIONS = ["Signature cocktails", "No alcohol", "Beer & wine"] as const;
 
 
 const SPICE_ICON: Record<string, string> = { "Not spicy": "🙂", Mild: "🌶️", Medium: "🌶️🌶️", "Thai hot": "🌶️🌶️🌶️" };
@@ -90,6 +92,11 @@ function OptionPicker({ id, opts, setOpts }: { id: string; opts: Opts; setOpts: 
 
 export function MenuBrowser() {
   const pink = useBrand().id === "pink-salmon";
+  // The menu shown: the demo's or the client preview's.
+  const DISHES = pink ? psDishes : dishes;
+  const DRINKS = pink ? psDrinks : drinks;
+  const CATEGORIES: readonly string[] = pink ? PS_CATEGORIES : SK_CATEGORIES;
+  const DRINK_SECTIONS: readonly string[] = pink ? PS_DRINK_SECTIONS : SK_DRINK_SECTIONS;
   const t = useT();
   const mt = useMenuText();
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
@@ -123,9 +130,9 @@ export function MenuBrowser() {
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("dish");
-    const d = dishes.find((x) => x.id === id);
+    const d = DISHES.find((x) => x.id === id);
     if (d) setOpen(d);
-  }, []);
+  }, [DISHES]);
 
   // Lock page scroll while the pop-up is open; the page stays exactly where it was.
   useEffect(() => {
@@ -144,7 +151,7 @@ export function MenuBrowser() {
 
   const list = useMemo(
     () =>
-      dishes.filter((d) =>
+      DISHES.filter((d) =>
         (tab !== "vegetarian" || d.tags.includes("vegetarian")) &&
         (tab !== "gluten" || !d.allergens.includes("gluten")) &&
         (cat === "All" || d.category === cat || (cat === "Vegetarian" && d.tags.includes("vegetarian"))) &&
@@ -152,7 +159,7 @@ export function MenuBrowser() {
         (!noNuts || !d.allergens.includes("peanuts")) &&
         (!noShellfish || !d.allergens.includes("shellfish")),
       ),
-    [tab, cat, vegOnly, noNuts, noShellfish],
+    [DISHES, tab, cat, vegOnly, noNuts, noShellfish],
   );
 
   // Tick box: tick adds one with the guest's usual spice/sugar; untick removes every line of that item.
@@ -177,7 +184,7 @@ export function MenuBrowser() {
     <>
       {/* Menus as a quiet vertical list of links (Girl & the Goat style) */}
       <nav aria-label={t("Menu")} className={pink ? "flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pb-2 pt-6" : "flex flex-col items-center gap-7 pb-4 pt-6"}>
-        {([["food", "food"], ["vegetarian", "vegetarian"], ["gluten", "gluten-friendly"], ["drinks", "drinks"]] as const).map(([key, label]) => (
+        {(pink ? ([["food", "food"], ["drinks", "drinks"]] as const) : ([["food", "food"], ["vegetarian", "vegetarian"], ["gluten", "gluten-friendly"], ["drinks", "drinks"]] as const)).map(([key, label]) => (
           <button key={key} onClick={() => { setTab(key); setCat("All"); document.getElementById("menu-start")?.scrollIntoView({ behavior: "smooth" }); }} aria-pressed={tab === key}
             className={`font-display lowercase transition ${pink ? "min-h-11 text-2xl tracking-[0.12em]" : "text-2xl tracking-[0.28em] md:text-3xl"} ${tab === key ? "text-sun-300 underline decoration-1 underline-offset-[10px]" : "text-sun-300/60 hover:text-sun-300"}`}>
             {t(label)}
@@ -188,24 +195,24 @@ export function MenuBrowser() {
       <div id="menu-start" className="scroll-mt-20 pt-16 text-center">
         <h2 className="font-display text-4xl font-semibold lowercase tracking-[0.18em] text-sun-300 md:text-5xl">{t(tab === "food" ? "food menu" : tab === "vegetarian" ? "vegetarian menu" : tab === "gluten" ? "gluten-friendly menu" : "drinks menu")}</h2>
         {tab === "gluten" && <p className="mx-auto mt-4 max-w-md text-sm text-white/60">{t("Dishes without gluten ingredients. Soy sauce and shared fryers can carry traces, so tell us if you are coeliac.")}</p>}
-        {tab !== "drinks" && tab !== "gluten" && <p className="mt-4 text-xs uppercase tracking-[0.3em] text-white/50">{t("Made to share · family style")}</p>}
+        {tab !== "drinks" && tab !== "gluten" && !pink && <p className="mt-4 text-xs uppercase tracking-[0.3em] text-white/50">{t("Made to share · family style")}</p>}
       </div>
 
       {tab === "drinks" && (
         <div data-testid="drinks-list" className="mx-auto max-w-2xl pb-24 pt-2">
-          {(["Signature cocktails", "No alcohol", "Beer & wine"] as const).map((sec) => (
+          {DRINK_SECTIONS.map((sec) => (
             <section key={sec} className="mt-12">
               <h3 className="font-display text-center text-lg font-semibold uppercase tracking-[0.3em] text-sun-300">{t(sec)}</h3>
               <div className="mt-6">
-                {drinks.filter((d) => d.section === sec).map((d) => (
+                {DRINKS.filter((d) => d.section === sec).map((d) => (
                   <div key={d.id} className="flex items-start gap-3 py-5">
                   <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
                   <button onClick={() => setDrinkOpen(d)} className="group block min-w-0 flex-1 text-left">
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className="font-display text-xl font-semibold lowercase transition group-hover:text-sun-300">{mt(d.id, "name", d.name)}</span>
+                      <span className={`font-display text-xl font-semibold transition group-hover:text-sun-300 ${pink ? "" : "lowercase"}`}>{mt(d.id, "name", d.name)}</span>
                       <span className="font-display text-xl font-semibold tabular-nums">{d.price}</span>
                     </p>
-                    <p className="mt-2 text-[15px] lowercase text-white/60">{mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</p>
+                    <p className={`mt-2 text-[15px] text-white/60 ${pink ? "" : "lowercase"}`}>{pink ? d.line : mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</p>
                     {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                   </button>
                   </div>
@@ -213,12 +220,12 @@ export function MenuBrowser() {
               </div>
             </section>
           ))}
-          <p className="mt-10 text-center text-xs text-white/50">{t("Prices in THB · tap a drink to choose sugar & ice and add it to your pre-order · please drink responsibly")}</p>
+          <p className="mt-10 text-center text-xs text-white/50">{pink ? t("Prices in THB, from the restaurant's menu · wines priced per bottle · +10% service charge") : t("Prices in THB · tap a drink to choose sugar & ice and add it to your pre-order · please drink responsibly")}</p>
         </div>
       )}
 
       <div className={tab === "drinks" ? "hidden" : ""}>
-      <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />
+      {!pink && <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />}
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
       <div className="sticky top-[60px] z-20 -mx-5 mt-8 flex items-center gap-2 border-y border-white/10 bg-sea-950/90 py-2.5 pl-5 backdrop-blur">
         <button data-open-chat="Can you recommend some dishes for me?" className="relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 py-2.5 text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95">{t("✨ Ask AI")}</button>
@@ -226,8 +233,8 @@ export function MenuBrowser() {
           {CATEGORIES.map((c, i) => (
             <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
           ))}
-          <span className="mx-0.5 w-px self-stretch bg-white/15" />
-          {([["Veg only", vegOnly, setVegOnly], ["No peanuts", noNuts, setNoNuts], ["No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set], i) => (
+          {!pink && <span className="mx-0.5 w-px self-stretch bg-white/15" />}
+          {!pink && ([["Veg only", vegOnly, setVegOnly], ["No peanuts", noNuts, setNoNuts], ["No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set], i) => (
             <button key={label} data-chip style={{ animationDelay: `${(CATEGORIES.length + i) * 45}ms` }} onClick={() => set(!on)} className={`bubble-in rounded-full px-3.5 py-2.5 transition-colors ${on ? "bg-sun-500 text-on-cta" : "bg-white/10 text-white/80"}`}>{t(label)}</button>
           ))}
         </div>
@@ -259,7 +266,7 @@ export function MenuBrowser() {
                     <span className="pt-1"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>
                     <button onClick={() => setOpen(d)} className="group min-w-0 flex-1 text-left">
                       <span className="flex items-baseline justify-between gap-4">
-                        <span className="font-display text-xl font-semibold lowercase transition group-hover:text-sun-300">
+                        <span className={`font-display text-xl font-semibold transition group-hover:text-sun-300 ${pink ? "" : "lowercase"}`}>
                           {mt(d.id, "name", d.name)}
                           {d.tags.includes("spicy") && <span title="Spicy" className="ml-1.5 text-xs">🌶️</span>}
                           {d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-xs">🌿</span>}
@@ -267,7 +274,7 @@ export function MenuBrowser() {
                         </span>
                         <span className="font-display shrink-0 text-xl font-semibold tabular-nums">{d.price}</span>
                       </span>
-                      <span className="mt-2 block text-[15px] lowercase text-white/60">{mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</span>
+                      <span className={`mt-2 block text-[15px] text-white/60 ${pink ? "" : "lowercase"}`}>{pink ? [d.line, d.description !== d.line ? d.description : ""].filter(Boolean).join(" · ") : mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</span>
                       {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                     </button>
                     </div>
@@ -276,7 +283,7 @@ export function MenuBrowser() {
               </section>
             );
           })}
-          <p className="mt-10 text-center text-xs text-white/50">{t("Prices in THB · 🌶️ spicy · 🌿 vegetarian · ★ signature · tap a dish to pre-order")}</p>
+          <p className="mt-10 text-center text-xs text-white/50">{pink ? t("Prices in THB, from the restaurant's menu · +10% service charge · ★ chef's recommendation · please tell us about food allergies") : t("Prices in THB · 🌶️ spicy · 🌿 vegetarian · ★ signature · tap a dish to pre-order")}</p>
         </div>
       )}
 
@@ -287,7 +294,11 @@ export function MenuBrowser() {
           <span className="absolute right-3 top-3 z-10"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} /></span>
           <button onClick={() => setOpen(d)} className="group h-full w-full overflow-hidden rounded-3xl bg-card text-left text-ink-900 shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
-              <img src={d.photo} alt={d.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              {d.photo ? (
+                <img src={d.photo} alt={d.name} loading="lazy" className={`h-full w-full transition duration-500 group-hover:scale-105 ${pink ? "bg-white object-contain" : "object-cover"}`} />
+              ) : (
+                <span aria-hidden className="flex h-full w-full items-center justify-center bg-sand-100 text-5xl opacity-60">🍽️</span>
+              )}
               <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-price shadow">฿{d.price}</span>
             </div>
             <div className="p-5">
@@ -314,7 +325,7 @@ export function MenuBrowser() {
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={open.name}>
           <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] bg-card text-ink-900 sm:rounded-[2rem]" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
-              <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className="aspect-[4/3] w-full object-cover" />
+              {open.photo ? <img src={open.photo.replace("w=900", "w=1400")} alt={open.name} className={`aspect-[4/3] w-full ${pink ? "bg-white object-contain" : "object-cover"}`} /> : <div className="h-16" />}
               <button onClick={() => setOpen(null)} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow" aria-label={t("Close")}>✕</button>
             </div>
             <div className="p-6">
@@ -323,8 +334,18 @@ export function MenuBrowser() {
                 <span className="font-display text-2xl font-semibold text-accent-text">฿{open.price}</span>
               </div>
               <p className="mt-1 text-sm uppercase tracking-wide text-ink-600">{t(open.category)}</p>
-              <p className="mt-4 text-ink-900">{mt(open.id, "description", open.description)}</p>
-              <p className="mt-4 text-sm text-ink-600"><span className="font-semibold text-ink-900">{t("Ingredients")}:</span> {mt(open.id, "line", open.line)}</p>
+              {pink ? (
+                <>
+                  <p className="mt-4 text-lg text-ink-900" lang="th">{open.line}</p>
+                  {open.description !== open.line && <p className="mt-1 text-sm text-ink-600">{open.description}</p>}
+                  <p className="mt-4 text-sm text-ink-600">{t("Allergen details are not listed on this menu — please tell us about any food allergy before ordering.")}</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 text-ink-900">{mt(open.id, "description", open.description)}</p>
+                  <p className="mt-4 text-sm text-ink-600"><span className="font-semibold text-ink-900">{t("Ingredients")}:</span> {mt(open.id, "line", open.line)}</p>
+                </>
+              )}
 
               <OptionPicker id={open.id} opts={opts} setOpts={setOpts} />
 

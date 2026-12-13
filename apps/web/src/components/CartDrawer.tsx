@@ -280,7 +280,7 @@ export function CartDrawer() {
                 </ul>
               </>
             ) : (
-              <p className="mt-2 text-sm text-ink-600">{t("None of the common allergens are listed for your dishes.")}</p>
+              <p className="mt-2 text-sm text-ink-600">{hoursKnown ? t("None of the common allergens are listed for your dishes.") : t("Allergen details are not listed on this menu — please tell us about any food allergy before ordering.")}</p>
             )}
             <p className="mt-4 text-sm text-ink-600">{t("Our kitchen also handles peanuts, shellfish, fish, egg, soy and gluten, so traces are possible. If you have an allergy, tell us and the kitchen will leave it out or suggest a safe swap.")}</p>
             <div className="mt-6 grid gap-2">

@@ -4,13 +4,13 @@ import { MenuText } from "@/i18n";
 
 export function DishCard({ dish }: { dish: Dish }) {
   return (
-    <a href={`/menu/?dish=${dish.id}`} className="group block overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
+    <a href={`${dish.id.startsWith("ps-") ? "/pink-salmon/menu/" : "/menu/"}?dish=${dish.id}`} className="group block overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-sand-200 transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
         <img
           src={dish.photo}
           alt={dish.name}
           loading="lazy"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className={`h-full w-full transition duration-500 group-hover:scale-105 ${dish.id.startsWith("ps-") ? "bg-white object-contain" : "object-cover"}`}
         />
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-price shadow">
           ฿{dish.price}

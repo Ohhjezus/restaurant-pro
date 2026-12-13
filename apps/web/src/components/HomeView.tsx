@@ -11,6 +11,10 @@ import { T } from "@/i18n";
 import { OpenToday } from "@/components/OpenToday";
 import { SpacesRow } from "@/components/SpacesRow";
 import { PINK_SALMON, SUNSET } from "@/data/brands";
+import { psDishes } from "@/data/pinkMenu";
+
+// Pink Salmon: the chef's recommendations from their menu, photos first.
+const psSignature = psDishes.filter((d) => d.tags.includes("signature") && d.photo).slice(0, 8);
 
 // Signature dishes first, then a few more favourites, for the side-scrolling row.
 const picks = ["green-curry", "massaman", "salmon", "satay"];
@@ -70,7 +74,7 @@ export function HomeView({ variant }: Props) {
           )}
         </div>
         {pink && (
-          <p className="absolute bottom-5 left-5 right-24 text-left text-xs text-white/75 sm:inset-x-0 sm:px-5 sm:text-center"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
+          <p className="absolute bottom-5 left-5 right-24 text-left text-xs text-white/75 sm:inset-x-0 sm:px-5 sm:text-center"><T>Website preview · opening hours and contact details awaiting confirmation</T></p>
         )}
       </section>
 
@@ -95,10 +99,10 @@ export function HomeView({ variant }: Props) {
           <h2 className="text-[1.9rem] font-semibold leading-tight sm:text-4xl md:text-6xl"><T>Signature dishes</T></h2>
           <Link href={brand.menuHref} className="shrink-0 whitespace-nowrap rounded-full bg-sea-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sea-800 md:px-6 md:py-3 md:text-base"><T>Full menu →</T></Link>
         </div>
-        {pink && <p className="mt-3 max-w-lg text-ink-600"><span className="mr-2 inline-block rounded-full bg-sand-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-accent-text ring-1 ring-sand-200"><T>Sample</T></span><T>{"Sample dishes showing how the menu will look. Pink Salmon's own dishes and prices will be added here."}</T></p>}
+        {pink && <p className="mt-3 max-w-lg text-ink-600"><T>{"Chef's recommendations from Pink Salmon's menu."}</T> <span className="text-sm"><T>Prices in THB · +10% service charge.</T></span></p>}
         </div>
         <div className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] md:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] [&::-webkit-scrollbar]:hidden">
-          {signature.map((d) => (
+          {(pink ? psSignature : signature).map((d) => (
             <div key={d.id} className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]"><DishCard dish={d} /></div>
           ))}
           <Link href={brand.menuHref} className="flex w-[50vw] max-w-[220px] shrink-0 snap-start items-center justify-center rounded-3xl border border-sea-900/15 text-lg font-semibold text-sea-900 transition hover:bg-sea-900/5 dark:border-white/15 dark:text-white"><T>Full menu →</T></Link>

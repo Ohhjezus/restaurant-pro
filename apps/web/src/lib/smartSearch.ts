@@ -1,5 +1,9 @@
 import { dishes, type Dish } from "@/data/restaurant";
 
+// Which menu to search (the demo or a client preview). Set by the search overlay.
+let MENU: Dish[] = dishes;
+export const setSearchMenu = (list: Dish[]) => { MENU = list; };
+
 // Same meaning, either direction (English + Thai).
 const EQUIVALENT: string[][] = [
   ["fish", "ปลา", "salmon", "seabass", "sea bass", "barramundi"],
@@ -66,7 +70,7 @@ export function smartSearch(query: string): Dish[] {
 
   const terms = q.split(/[\s,?!.]+/).filter((t) => t.length > 1 && !STOPWORDS.has(t));
   const phrase = terms.join(" ");
-  const scored = dishes
+  const scored = MENU
     .filter((d) => !(excludeSpicy && d.tags.includes("spicy")))
     .filter((d) => !excludeAllergens.some((a) => d.allergens.some((x) => x.includes(a)) || (a === "seafood" && d.category === "Seafood")))
     .map((d) => {

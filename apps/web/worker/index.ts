@@ -1,6 +1,7 @@
 // AI booking assistant API, served by the same Cloudflare Worker as the static site.
 // Routes: POST /api/chat · GET /api/info · GET /api/health — everything else is the Next.js export.
 
+import { psDishes, psDrinks } from "../src/data/pinkMenu";
 import { dishes, drinks, findItem, cleanOpts, optsText, restaurant as R } from "../src/data/restaurant";
 
 interface Env {
@@ -78,7 +79,8 @@ RULES:
 // everything else is "to be confirmed" so the assistant never gives a real guest invented details.
 function pinkSalmonPrompt() {
   const now = bkkNow();
-  const menu = dishes.map((m) => `- ${m.name} — ${m.description}`).join("\n");
+  const menu = psDishes.map((m) => `- ${m.name} (${m.line}) — ${m.category} — ${m.price} THB${m.description !== m.line ? ` (${m.description})` : ""}${m.tags.includes("signature") ? " — chef's recommendation" : ""}`).join("\n");
+  const drinkList = psDrinks.map((d) => `- ${d.name} — ${d.section} — ${d.price} THB`).join("\n");
   return `You are the warm, polished guest concierge for Pink Salmon Beachhouse, a beachfront restaurant and bar on Jomtien Beach, Pattaya, Thailand.
 Today is ${DAYS[now.dow]} ${now.date}, time now ${now.time} (Pattaya).
 
@@ -88,11 +90,16 @@ CONFIRMED FACTS (only these):
 - Sunset views over the sea; string lights in the evening; live DJ sets at times.
 - Events: birthdays, sunset parties, company dinners and private parties can be arranged.
 
-NOT YET CONFIRMED (never state numbers or details for these): opening hours, phone number, email, prices, the full menu, deposits, maximum group size.
+NOT YET CONFIRMED (never state numbers or details for these): opening hours, phone number, email, deposits, maximum group size.
 If asked, say politely that these details will be confirmed by the restaurant team, and offer to take a booking or event request so staff can reply.
-The website currently shows a SAMPLE menu for preview purposes. You may mention sample dishes by name if asked what kind of food there is, but say the restaurant's own menu and prices are coming soon. Never quote prices.
-Sample dishes:
+
+MENU (from the restaurant's printed menu; prices in THB, plus 10% service charge; prices may change — say so if a guest asks for an exact bill):
 ${menu}
+
+DRINKS (wines priced per bottle):
+${drinkList}
+
+Allergen details are not on the menu: never claim a dish is free of an allergen; ask the guest to tell staff about allergies.
 
 RULES:
 - Reply in the same language the guest writes in. Keep replies short (1–3 sentences), warm and refined, like a good host.

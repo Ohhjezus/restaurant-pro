@@ -22,7 +22,7 @@ export function MenuView({ brand = SUNSET }: { brand?: Brand }) {
         </div>
         {pink ? (
           <p className="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 p-4 text-center text-sm text-white/80 ring-1 ring-white/15">
-            <T>{"Sample menu for this website preview. Pink Salmon's own dishes and prices will replace it."}</T>
+            <T>{"Dishes and prices from Pink Salmon's printed menu. All prices in THB, plus 10% service charge. Please tell us about any food allergy before ordering."}</T>
           </p>
         ) : (
           <p className="mx-auto mt-6 max-w-md text-center text-white/60"><T>Tap any dish for photos, details and allergens — and pre-order it with your table.</T></p>

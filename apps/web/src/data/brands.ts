@@ -80,7 +80,7 @@ export const PINK_SALMON: Brand = {
   email: null,
   hoursConfirmed: false,
   tagline: "Beachfront dining on Jomtien Beach",
-  footerNote: "Website preview prepared for Pink Salmon Beachhouse. Menu, prices, opening hours and contact details are samples awaiting confirmation.",
+  footerNote: "Website preview prepared for Pink Salmon Beachhouse. Menu and prices from the restaurant's printed menu; opening hours and contact details awaiting confirmation.",
   credits: "Photos: Pink Salmon Beachhouse · Website & AI assistant by Burma Digital",
   chat: {
     name: "Pink Salmon Beachhouse",

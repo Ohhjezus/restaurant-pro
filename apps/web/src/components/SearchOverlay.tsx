@@ -3,20 +3,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dishes, type Dish } from "@/data/restaurant";
+import { psDishes } from "@/data/pinkMenu";
+import { useBrand } from "@/components/BrandProvider";
+import { setSearchMenu } from "@/lib/smartSearch";
 import { useCart } from "@/components/CartProvider";
 import { searchGrouped } from "@/lib/smartSearch";
 import { tasteSummary, type TasteSummary } from "@/lib/taste";
 import { useMenuText, useT } from "@/i18n";
 
 type AiResult = { q: string; answer: string; ids: string[] };
-const byId = new Map(dishes.map((d) => [d.id, d]));
+const byId = new Map([...dishes, ...psDishes].map((d) => [d.id, d]));
 const SUGGESTIONS = ["fish", "seafood", "sticky rice", "not spicy", "vegetarian", "rice, fish, beef, pork"];
 
 function DishRow({ d, onPick, badge }: { d: Dish; onPick: () => void; badge?: string }) {
   const mt = useMenuText();
   return (
-    <a href={`/menu/?dish=${d.id}`} onClick={onPick} className="flex items-center gap-4 rounded-2xl p-3 hover:bg-sand-50">
-      <img src={d.photo.replace("w=900", "w=200")} alt="" className="h-14 w-14 rounded-xl object-cover" />
+    <a href={`${d.id.startsWith("ps-") ? "/pink-salmon/menu/" : "/menu/"}?dish=${d.id}`} onClick={onPick} className="flex items-center gap-4 rounded-2xl p-3 hover:bg-sand-50">
+      {d.photo ? <img src={d.photo.replace("w=900", "w=200")} alt="" className="h-14 w-14 rounded-xl bg-white object-cover" /> : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sand-100 text-xl">🍽️</span>}
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
           {mt(d.id, "name", d.name)}
@@ -52,7 +55,8 @@ export function SearchOverlay() {
   // Ask the AI after the customer stops typing (understands full sentences in any language).
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 3) { setAi(null); setAiLoading(false); return; }
+    // The AI search knows the demo menu only, so client previews use the instant search.
+    if (term.length < 3 || document.documentElement.dataset.brand === "pink-salmon") { setAi(null); setAiLoading(false); return; }
     setAiLoading(true);
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
@@ -66,7 +70,10 @@ export function SearchOverlay() {
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [q]);
 
-  const found = useMemo(() => (q.trim() ? searchGrouped(q) : { groups: [], missing: [], flat: dishes.filter((d) => d.tags.includes("signature")) }), [q]);
+  const pinkMenu = useBrand().id === "pink-salmon";
+  const menu = pinkMenu ? psDishes : dishes;
+  setSearchMenu(menu);
+  const found = useMemo(() => (q.trim() ? searchGrouped(q) : { groups: [], missing: [], flat: menu.filter((d) => d.tags.includes("signature")) }), [q, menu]);
   const grouped = found.groups.length + found.missing.length > 1;
 
   // Single search: AI picks first, then the rest of the instant matches. Lists: one section per food.
