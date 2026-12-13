@@ -21,7 +21,7 @@ await p.getByRole("button",{name:"Where are you?"}).click(); await p.waitForTime
 ok("chat sends brand=pink-salmon", chatBody?.brand==="pink-salmon");
 await p.goto("http://localhost:4173/pink-salmon/menu/"); await p.waitForTimeout(600);
 ok("menu notice", await p.locator("text=from Pink Salmon's printed menu").isVisible());
-await p.locator('button[role=checkbox], input[type=checkbox]').first().click().catch(()=>{}); await p.waitForTimeout(300);
+await p.locator('button[role=checkbox], input[type=checkbox], button[aria-pressed][aria-label^="Add "]').first().click().catch(()=>{}); await p.waitForTimeout(300);
 await p.getByRole("button",{name:"Open cart"}).click(); await p.waitForTimeout(600);
 console.log("cart buttons:", (await p.$$eval("[role=dialog] button, aside button", bs=>bs.map(b=>b.innerText.trim()).filter(Boolean))).slice(-6));
 await p.locator("aside button, [role=dialog] button").filter({hasText:/order|Order|details|Next/}).last().click().catch(e=>console.log("no next", e.message.slice(0,60))); await p.waitForTimeout(600);

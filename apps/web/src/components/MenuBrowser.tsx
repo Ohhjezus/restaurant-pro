@@ -50,6 +50,25 @@ function LevelSlider({ label, values, value, onChange, icons }: { label: string;
   );
 }
 
+/** Pink Salmon add button: thin "+" ring; once added a filled Deep Ocean ✓ (or the count). 44px tap area. */
+function PinkAdd({ n, label, onToggle, onPhoto = false }: { n: number; label: string; onToggle: () => void; onPhoto?: boolean }) {
+  const t = useT();
+  return (
+    <button type="button" aria-pressed={n > 0} aria-label={t("Add {name} to pre-order", { name: label })} onClick={(e) => { e.stopPropagation(); onToggle(); }}
+      className="group/add -m-1.5 flex h-11 w-11 shrink-0 items-center justify-center">
+      <span aria-hidden className={`flex h-8 w-8 items-center justify-center rounded-full text-[15px] font-semibold transition duration-200 group-active/add:scale-90 ${
+        n > 0 ? "bg-sea-950 text-white" : onPhoto ? "bg-white/95 text-sea-950 shadow-sm" : "text-sea-950 ring-1 ring-sea-950/30 group-hover/add:ring-sea-950"
+      }`}>
+        {n > 1 ? n : n === 1 ? (
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7.5l2.6 2.5L11 4.5" /></svg>
+        ) : (
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M7 2.5v9M2.5 7h9" /></svg>
+        )}
+      </span>
+    </button>
+  );
+}
+
 /** Round select box. Ticked = in the cart. */
 function Tick({ on, label, onToggle, dark = true, light = false }: { on: boolean; label: string; onToggle: () => void; dark?: boolean; light?: boolean }) {
   const t = useT();
@@ -215,15 +234,21 @@ export function MenuBrowser() {
               <div className="mt-6">
                 {DRINKS.filter((d) => d.section === sec).map((d) => (
                   <div key={d.id} className="flex items-start gap-3 py-5">
-                  <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} light={pink} /></span>
+                  {!pink && <span className="pt-0.5"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>}
                   <button onClick={() => setDrinkOpen(d)} className="group block min-w-0 flex-1 text-left">
                     <p className="flex items-baseline justify-between gap-4">
                       <span className={`font-display text-xl font-semibold transition ${L.hover} ${pink ? "" : "lowercase"}`}>{mt(d.id, "name", d.name)}</span>
-                      <span className={pink ? "shrink-0 text-base font-medium tabular-nums text-accent-text" : "font-display text-xl font-semibold tabular-nums"}>{d.price}</span>
+                      {!pink && <span className="font-display text-xl font-semibold tabular-nums">{d.price}</span>}
                     </p>
                     <p className={`mt-2 text-[15px] ${L.soft} ${pink ? "" : "lowercase"}`}>{pink ? d.line : mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</p>
-                    {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
+                    {!pink && inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                   </button>
+                  {pink && (
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="pt-0.5 text-base font-medium tabular-nums text-accent-text">{d.price}</span>
+                      <PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} />
+                    </div>
+                  )}
                   </div>
                 ))}
               </div>
@@ -272,7 +297,7 @@ export function MenuBrowser() {
                 <div className="mt-6">
                   {rows.map((d) => (
                     <div key={d.id} className={`flex items-start gap-3 py-5 ${pink ? "max-lg:py-4" : ""}`}>
-                    <span className="pt-1"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} light={pink} /></span>
+                    {!pink && <span className="pt-1"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} /></span>}
                     <button onClick={() => setOpen(d)} className="group flex min-w-0 flex-1 gap-3 text-left">
                       {pink && (d.photo
                         ? <img src={cleanPhoto(d.photo)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-white object-cover ring-1 ring-sand-200 lg:hidden" />
@@ -285,12 +310,18 @@ export function MenuBrowser() {
                           {d.tags.includes("vegetarian") && <span title="Vegetarian" className="ml-1 text-xs">🌿</span>}
                           {d.tags.includes("signature") && <span title="Signature" className={`ml-1 text-xs ${L.heading}`}>★</span>}
                         </span>
-                        <span className={pink ? "shrink-0 text-base font-medium tabular-nums text-accent-text" : "font-display shrink-0 text-xl font-semibold tabular-nums"}>{d.price}</span>
+                        {!pink && <span className="font-display shrink-0 text-xl font-semibold tabular-nums">{d.price}</span>}
                       </span>
                       <span className={`mt-2 block text-[15px] ${L.soft} ${pink ? "" : "lowercase"}`}>{pink ? [d.line, d.description !== d.line ? d.description : ""].filter(Boolean).join(" · ") : mt(d.id, "line", d.line).replaceAll(" · ", " . ")}</span>
-                      {inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
+                      {!pink && inCart(d.id) > 1 ? <span className="mt-2 inline-block rounded-full bg-leaf-600 px-2.5 py-0.5 text-xs font-semibold">{t("{n} in cart", { n: inCart(d.id) })}</span> : null}
                       </span>
                     </button>
+                    {pink && (
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="pt-0.5 text-base font-medium tabular-nums text-accent-text">{d.price}</span>
+                      <PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} />
+                    </div>
+                  )}
                     </div>
                   ))}
                 </div>
@@ -305,7 +336,7 @@ export function MenuBrowser() {
       <div className={`mt-6 grid gap-6 pb-24 sm:grid-cols-2 lg:grid-cols-3 ${view === "list" ? "hidden" : ""}`}>
         {list.map((d) => (
           <div key={d.id} className="relative h-full">
-          <span className="absolute right-3 top-3 z-10"><Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} light={pink} /></span>
+          <span className="absolute right-3 top-3 z-10">{pink ? <PinkAdd n={inCart(d.id)} label={d.name} onToggle={() => toggleTick(d.id)} onPhoto /> : <Tick on={inCart(d.id) > 0} label={d.name} onToggle={() => toggleTick(d.id)} dark={false} />}</span>
           <button onClick={() => setOpen(d)} className={`group h-full w-full overflow-hidden rounded-3xl bg-card text-left text-ink-900 ring-1 ring-sand-200 transition ${pink ? "hover:ring-sea-950/30" : "shadow-sm hover:-translate-y-1 hover:shadow-xl"}`}>
             <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
               {d.photo ? (
