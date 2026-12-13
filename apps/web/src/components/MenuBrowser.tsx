@@ -189,11 +189,11 @@ export function MenuBrowser() {
   return (
     <>
       {/* Menus as a quiet vertical list of links (Girl & the Goat style) */}
-      <nav aria-label={t("Menu")} className={pink ? "mx-auto flex w-fit items-center gap-1 rounded-full bg-sand-50 p-1 ring-1 ring-sand-200 mt-10" : "flex flex-col items-center gap-7 pb-4 pt-6"}>
+      <nav aria-label={t("Menu")} className={pink ? "mx-auto flex w-fit items-center gap-1 rounded-full bg-sand-50 p-1 ring-1 ring-sand-200 mt-10 max-lg:mt-6 max-lg:w-full max-lg:max-w-md max-lg:bg-sand-100 max-lg:ring-0" : "flex flex-col items-center gap-7 pb-4 pt-6"}>
         {(pink ? ([["food", "food"], ["drinks", "drinks"]] as const) : ([["food", "food"], ["vegetarian", "vegetarian"], ["gluten", "gluten-friendly"], ["drinks", "drinks"]] as const)).map(([key, label]) => (
           <button key={key} onClick={() => { setTab(key); setCat("All"); document.getElementById("menu-start")?.scrollIntoView({ behavior: "smooth" }); }} aria-pressed={tab === key}
             className={pink
-              ? `font-display min-h-12 rounded-full px-6 text-2xl font-medium capitalize transition ${tab === key ? "bg-sea-950 text-white" : "text-ink-600 hover:text-sea-950"}`
+              ? `font-display min-h-12 rounded-full px-6 text-2xl font-medium capitalize transition max-lg:min-h-11 max-lg:flex-1 max-lg:font-sans max-lg:text-[15px] max-lg:font-semibold ${tab === key ? "bg-sea-950 text-white max-lg:bg-white max-lg:text-sea-950 max-lg:shadow-[0_1px_4px_rgb(20_44_50/0.15)]" : "text-ink-600 hover:text-sea-950"}`
               : `font-display lowercase transition text-2xl tracking-[0.28em] md:text-3xl ${tab === key ? "text-sun-300 underline decoration-1 underline-offset-[10px]" : "text-sun-300/60 hover:text-sun-300"}`}>
             {t(label)}
           </button>
@@ -235,11 +235,11 @@ export function MenuBrowser() {
       <div className={tab === "drinks" ? "hidden" : ""}>
       {!pink && <ForYou onPick={(id) => { const d = dishes.find((x) => x.id === id); if (d) setOpen(d); }} />}
       {/* Filters: small pinned Ask AI; chips bubble out of it and shrink back into it when swiped */}
-      <div className={`sticky z-20 -mx-5 mt-8 flex items-center gap-2 border-y py-2.5 pl-5 backdrop-blur ${pink ? "top-16 border-sand-200 bg-white/95" : "top-[60px] border-white/10 bg-sea-950/90"}`}>
-        <button data-open-chat="Can you recommend some dishes for me?" className={`relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 ${pink ? "min-h-11" : "py-2.5"} text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95`}>{t("✨ Ask AI")}</button>
-        <div ref={chipsRef} onScroll={bubbleChips} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden">
+      <div className={`sticky z-20 -mx-5 mt-8 flex items-center gap-2 border-y py-2.5 pl-5 backdrop-blur ${pink ? "top-14 lg:top-16 border-sand-200 bg-white/95" : "top-[60px] border-white/10 bg-sea-950/90"}`}>
+        <button data-open-chat="Can you recommend some dishes for me?" className={`relative z-10 shrink-0 rounded-full bg-sun-500 px-3.5 ${pink ? "min-h-11 max-lg:!shadow-none" : "py-2.5"} text-xs font-semibold text-on-cta shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 active:scale-95`}>{t("✨ Ask AI")}</button>
+        <div ref={chipsRef} onScroll={bubbleChips} className={`${pink ? "max-lg:pl-4" : ""} flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-5 text-[13px] [mask-image:linear-gradient(to_right,transparent,black_18px)] [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap [&::-webkit-scrollbar]:hidden`}>
           {CATEGORIES.map((c, i) => (
-            <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${pink ? (cat === c ? "bg-sea-950 text-white" : "bg-sand-50 text-sea-950 ring-1 ring-inset ring-sand-200 hover:bg-sand-100") : cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
+            <button key={c} data-chip style={{ animationDelay: `${i * 45}ms` }} onClick={() => setCat(c)} className={`bubble-in rounded-full px-3.5 py-2.5 font-medium transition-colors ${pink ? (cat === c ? "bg-sea-950 text-white" : "bg-sand-50 text-sea-950 ring-1 ring-inset ring-sand-200 hover:bg-sand-100 max-lg:bg-white") : cat === c ? "bg-white text-sea-950" : "bg-white/10 text-white hover:bg-white/20"}`}>{t(c)}</button>
           ))}
           {!pink && <span className="mx-0.5 w-px self-stretch bg-white/15" />}
           {!pink && ([["Veg only", vegOnly, setVegOnly], ["No peanuts", noNuts, setNoNuts], ["No shellfish", noShellfish, setNoShellfish]] as const).map(([label, on, set], i) => (

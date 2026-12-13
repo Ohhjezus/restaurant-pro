@@ -48,11 +48,11 @@ function PinkMenuView() {
   return (
     <div className="bg-white text-sea-950">
       <SiteHeader />
-      <section className="bg-sand-50 px-5 pb-12 pt-24 md:pb-16 md:pt-32">
-        <div className="mx-auto grid max-w-6xl items-end gap-8 md:grid-cols-[1fr_1.15fr] md:gap-14">
+      <section className="bg-white px-5 pb-6 pt-20 lg:bg-sand-50 lg:pb-16 lg:pt-32">
+        <div className="mx-auto grid max-w-6xl items-end gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
           <div>
-            <h1 className="text-[3.5rem] font-medium leading-none md:text-8xl"><T>Menu</T></h1>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-600">
+            <h1 className="text-[3rem] font-medium leading-none lg:text-8xl"><T>Menu</T></h1>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-600 lg:mt-5 lg:text-[17px]">
               <T>{"Dishes and prices from Pink Salmon's printed menu. All prices in THB, plus 10% service charge. Please tell us about any food allergy before ordering."}</T>
             </p>
             <p className="mt-4 text-sm text-ink-600"><T vars={{ dishes: PS_DISH_COUNT, drinks: PS_DRINK_COUNT }}>{"{dishes} dishes and {drinks} drinks. Tick a dish to add it to a pre-order with your table request."}</T></p>

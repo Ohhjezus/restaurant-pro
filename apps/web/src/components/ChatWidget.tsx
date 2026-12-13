@@ -119,6 +119,7 @@ export function ChatWidget({ startOpen = false }: { startOpen?: boolean }) {
   return (
     <>
       <button
+        data-chat-launcher
         onClick={() => setOpen(!open)}
         className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full font-semibold text-white shadow-xl transition-all duration-500 ${revealed || open ? "" : "pointer-events-none translate-y-[160%] opacity-0"} ${open ? "bg-sea-900 shadow-black/30 hover:bg-sea-800 max-sm:pointer-events-none max-sm:scale-75 max-sm:opacity-0" : "bg-sun-500 text-on-cta shadow-sun-600/30 hover:bg-sun-600"}`}
         aria-expanded={open}

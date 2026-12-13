@@ -32,23 +32,23 @@ export function BookView({ brand = SUNSET }: { brand?: Brand }) {
 /** Pink Salmon: light page, the request form first, the concierge as the alternative. */
 function PinkBook() {
   return (
-    <div className="bg-sand-50 text-sea-950">
+    <div className="bg-white text-sea-950 lg:bg-sand-50">
       <SiteHeader />
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-24 md:grid-cols-[1fr_1.1fr] md:gap-x-16 md:pb-24 md:pt-32">
-        <div className="md:col-start-1 md:row-start-1">
-          <h1 className="text-[3.25rem] font-medium leading-[1.02] md:text-7xl"><T>Request a table</T></h1>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-20 lg:grid-cols-[1fr_1.1fr] lg:gap-x-16 lg:pb-24 lg:pt-32">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <h1 className="max-lg:text-[2.75rem] text-[3.25rem] font-medium leading-[1.02] lg:text-7xl"><T>Request a table</T></h1>
           <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-600"><T>Fill in the form, or let our concierge take your request in any language. The team will confirm by phone.</T></p>
         </div>
-        <div className="md:col-start-2 md:row-span-3 md:row-start-1"><BookingForm /></div>
-        <div className="md:col-start-1 md:row-start-2">
-          <div className="border-y border-sand-200 py-6">
+        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1"><BookingForm /></div>
+        <div className="lg:col-start-1 lg:row-start-2">
+          <div className="border-y border-sand-200 py-6 max-lg:rounded-[1.5rem] max-lg:border-0 max-lg:bg-[#fbeee9] max-lg:p-6">
             <p className="font-display text-[1.75rem] font-semibold leading-tight"><T>Prefer to chat?</T></p>
             <p className="mt-1 text-ink-600"><T>Our AI concierge answers instantly and can note your seating wishes.</T></p>
-            <button data-open-chat="I would like to book a table" className="mt-5 inline-flex min-h-[52px] items-center rounded-full px-6 font-semibold text-sea-950 ring-1 ring-sea-950/25 transition hover:bg-sea-950/[0.04] hover:ring-sea-950/50"><T>Chat with the concierge</T></button>
+            <button data-open-chat="I would like to book a table" className="mt-5 inline-flex min-h-[52px] items-center rounded-full px-6 font-semibold text-sea-950 ring-1 ring-sea-950/25 transition hover:bg-sea-950/[0.04] hover:ring-sea-950/50 max-lg:bg-white"><T>Chat with the concierge</T></button>
           </div>
           <p className="mt-6 text-sm text-ink-600"><T>Preview: opening hours, group sizes and phone details are being confirmed with the restaurant.</T></p>
         </div>
-        <img src="/photos/ps-deck.jpg" srcSet="/photos/ps-deck-800.jpg 800w, /photos/ps-deck.jpg 1400w" sizes="(min-width: 768px) 45vw, 100vw" alt="Sofas and tables beside a pool under shade sails" className="aspect-[3/2] w-full rounded-[1.5rem] object-cover md:col-start-1 md:row-start-3" />
+        <img src="/photos/ps-deck.jpg" srcSet="/photos/ps-deck-800.jpg 800w, /photos/ps-deck.jpg 1400w" sizes="(min-width: 768px) 45vw, 100vw" alt="Sofas and tables beside a pool under shade sails" className="aspect-[3/2] w-full rounded-[1.5rem] object-cover lg:col-start-1 lg:row-start-3" />
       </section>
     </div>
   );

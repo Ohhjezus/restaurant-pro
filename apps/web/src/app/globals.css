@@ -162,3 +162,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @keyframes ps-settle { from { transform: scale(1.06); } to { transform: none; } }
 .ps-settle { animation: ps-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .ps-settle { animation: none; } }
+
+/* Pink Salmon phones/tablets: the bottom "Request a table" bar carries the chat button, so the round
+   chat launcher steps aside while the chat is closed (it still shows as the close button when open). */
+@media (max-width: 1023.98px) {
+  html[data-brand="pink-salmon"] body:has(#ps-bar) [data-chat-launcher][aria-expanded="false"] { display: none; }
+}
