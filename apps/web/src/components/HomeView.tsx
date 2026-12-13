@@ -27,18 +27,25 @@ export function HomeView({ variant }: Props) {
   return (
     <>
       <SiteHeader announce />
+      {pink ? <PinkHero brand={brand} /> : (
+      <>
       {/* Hero — full-bleed photo, pinned while the page scrolls over it */}
       <section className="relative h-[100lvh] min-h-[560px] overflow-hidden text-white [clip-path:inset(0)]">
-        <img src={pink ? "/photos/pink-salmon-hero.jpg" : photos.hero} {...(pink ? { srcSet: "/photos/pink-salmon-hero-800.jpg 800w, /photos/pink-salmon-hero.jpg 1440w", sizes: "100vw", fetchPriority: "high" as const } : {})} alt={pink ? "Pool deck, palm trees and string lights at sunset" : "Tables on a wooden deck overlooking the sea"} className="fixed inset-0 h-[100lvh] w-full object-cover" />
-        <div className={`absolute inset-0 bg-gradient-to-b ${pink ? "from-[#142c32]/60 via-[#142c32]/20 to-[#142c32]/75" : "from-sea-950/70 via-sea-950/40 to-sea-950/85"}`} />
-        <div className="relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col items-center justify-center px-5 pb-10 pt-28 text-center">
+        {pink ? (
+          // The restaurant's own sign wall: portrait shot on phones, landscape on wider screens.
+          <picture>
+            <source media="(min-aspect-ratio: 4/5)" srcSet="/photos/ps-sign-d-1200.jpg 1400w, /photos/ps-sign-d.jpg 2400w" sizes="100vw" />
+            <img src="/photos/ps-sign-m.jpg" srcSet="/photos/ps-sign-m-800.jpg 800w, /photos/ps-sign-m.jpg 1200w" sizes="100vw" fetchPriority="high" alt="The Pink Salmon Beachhouse sign on a driftwood wall framed by palms" className="fixed inset-0 h-[100lvh] w-full object-cover object-[50%_35%]" />
+          </picture>
+        ) : (
+          <img src={photos.hero} alt="Tables on a wooden deck overlooking the sea" className="fixed inset-0 h-[100lvh] w-full object-cover" />
+        )}
+        <div className={`absolute inset-0 bg-gradient-to-b ${pink ? "from-[#142c32]/45 via-transparent via-45% to-[#142c32]/90" : "from-sea-950/70 via-sea-950/40 to-sea-950/85"}`} />
+        <div className={`relative mx-auto flex h-[100svh] min-h-[560px] max-w-6xl flex-col items-center px-5 text-center ${pink ? "justify-end pb-14 pt-28" : "justify-center pb-10 pt-28"}`}>
           {pink ? (
             <>
-              <h1>
-                <img src="/photos/pink-salmon-logo-light.webp" alt="Pink Salmon Beachhouse" width={640} height={631} className="mx-auto w-[min(64vw,380px)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] lg:w-[440px] 2xl:w-[500px]" />
-              </h1>
-              <div aria-hidden className="mt-6 h-px w-16 bg-gold/80" />
-              <p className="font-display mt-5 text-balance text-4xl font-semibold leading-tight [text-shadow:0_2px_20px_rgb(0_0_0/0.35)] md:text-6xl"><T>Where the sea meets the table.</T></p>
+              <h1 className="sr-only">Pink Salmon Beachhouse</h1>
+              <p className="font-display text-balance text-4xl font-semibold leading-tight [text-shadow:0_2px_20px_rgb(0_0_0/0.35)] md:text-6xl"><T>Where the sea meets the table.</T></p>
               <p className="mt-3 text-balance text-xs font-semibold uppercase tracking-[0.2em] text-white/85 md:text-sm md:tracking-[0.3em]"><T>Beachfront dining · Jomtien Beach, Pattaya</T></p>
             </>
           ) : (
@@ -58,10 +65,13 @@ export function HomeView({ variant }: Props) {
             </>
           )}
           {pink ? (
-            <div className="mt-9 flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-              <Link href={brand.bookHref} className="rounded-full bg-sun-500 px-8 py-4 text-center text-base font-semibold text-on-cta shadow-lg shadow-black/20 transition hover:bg-sun-600"><T>Reserve a table</T></Link>
-              <Link href={brand.menuHref} className="rounded-full px-8 py-4 text-center text-base font-semibold text-white ring-1 ring-white/60 backdrop-blur-sm transition hover:bg-white/10"><T>Explore the menu</T></Link>
+            <>
+            <div className="mt-7 grid w-full max-w-sm grid-cols-2 gap-3 sm:flex sm:w-auto sm:max-w-none">
+              <Link href={brand.bookHref} className="rounded-full bg-sun-500 px-5 py-3.5 text-center text-[15px] font-semibold text-on-cta shadow-lg shadow-black/20 transition hover:bg-sun-600 sm:px-8 sm:py-4 sm:text-base"><T>Reserve a table</T></Link>
+              <Link href={brand.menuHref} className="rounded-full px-5 py-3.5 text-center text-[15px] font-semibold text-white ring-1 ring-white/60 backdrop-blur-sm transition hover:bg-white/10 sm:px-8 sm:py-4 sm:text-base"><T>Explore the menu</T></Link>
             </div>
+            <p className="mt-5 max-w-xs text-xs text-white/70 sm:max-w-none"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
+            </>
           ) : (
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
               <a href={brand.bookHref} data-open-chat="I would like to book a table" className="rounded-full bg-sun-500 px-8 py-4 text-lg font-semibold shadow-lg shadow-sun-600/30 transition hover:bg-sun-600 text-on-cta"><T>Book a table</T></a>
@@ -69,10 +79,9 @@ export function HomeView({ variant }: Props) {
             </div>
           )}
         </div>
-        {pink && (
-          <p className="absolute bottom-5 left-5 right-24 text-left text-xs text-white/75 sm:inset-x-0 sm:px-5 sm:text-center"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
-        )}
       </section>
+      </>
+      )}
 
       {/* What we're about — one quiet line */}
       <section className={pink ? "bg-sea-950" : "border-b border-sand-200 bg-card"}>
@@ -208,5 +217,34 @@ export function HomeView({ variant }: Props) {
       {/* Visit — address · hours · contact */}
       <VisitBlock id="visit" brand={brand} />
     </>
+  );
+}
+
+/** Pink Salmon hero: the restaurant's own sign wall (edited photo), text underneath so the sign stays readable. */
+function PinkHero({ brand }: { brand: typeof PINK_SALMON }) {
+  return (
+    <section className="relative overflow-hidden bg-sea-950 text-white">
+      <div className="relative pt-[6.75rem] md:pt-16">
+        <picture>
+          <source media="(min-aspect-ratio: 4/5)" srcSet="/photos/ps-sign-d-1200.jpg 1400w, /photos/ps-sign-d.jpg 2400w" sizes="100vw" />
+          <img
+            src="/photos/ps-sign-m.jpg" srcSet="/photos/ps-sign-m-800.jpg 800w, /photos/ps-sign-m.jpg 1200w" sizes="100vw" fetchPriority="high"
+            alt="The Pink Salmon Beachhouse sign on a driftwood wall framed by palms"
+            className="block h-auto max-h-[78vh] w-full object-cover object-[50%_35%] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
+          />
+        </picture>
+      </div>
+      <div className="relative mx-auto -mt-[18vw] max-w-6xl px-5 pb-14 text-center md:pb-20 [@media(min-aspect-ratio:4/5)]:-mt-[5vw]">
+        <h1 className="sr-only">Pink Salmon Beachhouse</h1>
+        <p className="font-display text-balance text-4xl font-semibold leading-tight md:text-6xl"><T>Where the sea meets the table.</T></p>
+        <div aria-hidden className="mx-auto mt-4 h-px w-16 bg-gold/80" />
+        <p className="mt-4 text-balance text-xs font-semibold uppercase tracking-[0.2em] text-white/85 md:text-sm md:tracking-[0.3em]"><T>Beachfront dining · Jomtien Beach, Pattaya</T></p>
+        <div className="mx-auto mt-7 grid w-full max-w-sm grid-cols-2 gap-3 sm:flex sm:w-auto sm:max-w-none sm:justify-center">
+          <Link href={brand.bookHref} className="rounded-full bg-sun-500 px-5 py-3.5 text-center text-[15px] font-semibold text-on-cta shadow-lg shadow-black/20 transition hover:bg-sun-600 sm:px-8 sm:py-4 sm:text-base"><T>Reserve a table</T></Link>
+          <Link href={brand.menuHref} className="rounded-full px-5 py-3.5 text-center text-[15px] font-semibold text-white ring-1 ring-white/60 transition hover:bg-white/10 sm:px-8 sm:py-4 sm:text-base"><T>Explore the menu</T></Link>
+        </div>
+        <p className="mx-auto mt-5 max-w-xs text-xs text-white/60 sm:max-w-none"><T>Website preview · menu, prices and opening hours awaiting confirmation</T></p>
+      </div>
+    </section>
   );
 }
